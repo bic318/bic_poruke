@@ -321,3 +321,35 @@ class LanguageTests(TestCase):
         self.assertContains(c.get("/compose/"), "Pregled primalaca")
         self.assertContains(c.get("/contacts/"), "Traži po prezimenu ili telefonu")
         self.assertContains(c.get("/join/"), "Prijava za SMS obavještenja")
+
+
+@EN
+@override_settings(SMS_BACKEND="console")
+class DeleteContactTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
+        self.vol = ContactList.objects.create(name="Volunteers")
+        self.c = make_contact("+13145550142", lists=[self.vol])
+        m = Message.objects.create(body="Hi")
+        Recipient.objects.create(message=m, contact=self.c, phone=self.c.phone, body="Hi", status="delivered")
+        Inbound.objects.create(phone=self.c.phone, contact=self.c, body="Thanks")
+
+    def test_admin_deletes_everything(self):
+        cl = Client()
+        cl.force_login(self.admin)
+        r = cl.get(f"/contacts/{self.c.pk}/delete/")
+        self.assertContains(r, "Delete permanently")
+        r = cl.post(f"/contacts/{self.c.pk}/delete/")
+        self.assertEqual(r.status_code, 302)
+        self.assertFalse(Contact.objects.filter(phone="+13145550142").exists())
+        self.assertFalse(Membership.objects.exists())
+        self.assertFalse(Recipient.objects.filter(phone="+13145550142").exists())
+        self.assertFalse(Inbound.objects.filter(phone="+13145550142").exists())
+        self.assertTrue(ContactList.objects.filter(name="Volunteers").exists())
+
+    def test_non_admin_cannot_delete(self):
+        user = User.objects.create_user("manager", password="pw-for-tests-123")
+        cl = Client()
+        cl.force_login(user)
+        self.assertEqual(cl.post(f"/contacts/{self.c.pk}/delete/").status_code, 403)
+        self.assertTrue(Contact.objects.filter(pk=self.c.pk).exists())

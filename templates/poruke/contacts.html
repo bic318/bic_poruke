@@ -109,6 +109,7 @@
         {% if is_admin and c.status == 'active' %}
         <form method="post" action="{% url 'contact_opt_out' c.pk %}" onsubmit="return confirm('{% translate "Stop all texts to this person? Only they can undo it by texting START." as q %}{{ q|escapejs }}')">{% csrf_token %}<button class="btn sm danger" type="submit">{% translate "Mark as opted out" %}</button></form>
         {% endif %}
+        {% if is_admin %}<a class="btn sm danger" href="{% url 'contact_delete' c.pk %}">{% translate "Delete contact" %}</a>{% endif %}
       </div>
     {% endwith %}{% else %}
       <p class="muted" style="text-align:center;padding:40px 0;margin:0">{% translate "Choose a contact to see their details." %}</p>

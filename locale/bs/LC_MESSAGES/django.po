@@ -1887,3 +1887,66 @@ msgstr "Lozinka"
 #: templates/registration/login.html
 msgid "Log in"
 msgstr "Prijavi se"
+
+#: poruke/views/contacts.py
+msgid "%(name)s was deleted completely."
+msgstr "%(name)s je potpuno obrisan/a."
+
+#: templates/poruke/contact_delete.html
+msgid "Delete contact"
+msgstr "Obriši kontakt"
+
+#: templates/poruke/contact_delete.html
+msgid "Back to contact"
+msgstr "Nazad na kontakt"
+
+#: templates/poruke/contact_delete.html
+msgid "This permanently deletes:"
+msgstr "Ovo trajno briše:"
+
+#: templates/poruke/contact_delete.html
+msgid "the contact (name, number, consent record)"
+msgstr "kontakt (ime, broj, zapis o saglasnosti)"
+
+#: templates/poruke/contact_delete.html
+msgid ""
+"It can't be undone. Totals on earlier sent messages will drop by this "
+"person."
+msgstr ""
+"Ovo se ne može poništiti. Ukupni brojevi kod ranije poslanih poruka smanjit "
+"će se za ovu osobu."
+
+#: templates/poruke/contact_delete.html
+msgid ""
+"This person opted out. After deleting, the app no longer remembers that. If "
+"the number is imported again, keep it opted out. (Twilio keeps blocking "
+"texts to them until they text START.)"
+msgstr ""
+"Ova osoba se odjavila. Nakon brisanja aplikacija to više ne pamti. Ako se "
+"broj ponovo uveze, ostavite ga odjavljenim. (Twilio i dalje blokira poruke "
+"na taj broj dok osoba ne pošalje START.)"
+
+#: templates/poruke/contact_delete.html
+msgid ""
+"To only stop texts to this person, use “Mark as opted out” instead. That "
+"keeps the record, so they can't be imported and texted again by mistake."
+msgstr ""
+"Ako samo želite prestati slati poruke ovoj osobi, koristite “Označi kao "
+"odjavljen/a”. Tako zapis ostaje i osoba se ne može greškom ponovo uvesti i "
+"dobiti poruke."
+
+#: templates/poruke/contact_delete.html
+msgid "Delete permanently"
+msgstr "Obriši trajno"
+
+#: templates/poruke/contact_delete.html
+msgid "membership in %(n)s list(s)"
+msgstr "članstvo na listama: %(n)s"
+
+#: templates/poruke/contact_delete.html
+msgid "%(n)s record(s) in sent messages"
+msgstr "zapise u poslanim porukama: %(n)s"
+
+#: templates/poruke/contact_delete.html
+msgid "%(n)s reply/replies they sent"
+msgstr "odgovore koje je poslao/la: %(n)s"

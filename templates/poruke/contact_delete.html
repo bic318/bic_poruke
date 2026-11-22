@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load i18n poruke_tags %}
+{% block title %}{% translate "Delete contact" %}{% endblock %}
+{% block content %}
+<a href="{% url 'contacts' %}?c={{ c.pk }}" style="text-decoration:none">← {% translate "Back to contact" %}</a>
+<div class="head"><div class="grow"><h1>{% translate "Delete contact" %}</h1></div></div>
+
+<div class="card pad" style="max-width:720px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;gap:14px;align-items:center">
+    <div class="avatar lg">{{ c.initials }}</div>
+    <div><div style="font-size:19px;font-weight:700">{% if c.has_name %}{{ c.first_name }} {{ c.last_name }}{% else %}{% translate "No name saved" %}{% endif %}</div>
+      <div style="font-variant-numeric:tabular-nums">+1 {{ c.phone|phone }}</div></div>
+  </div>
+
+  <div>
+    <b>{% translate "This permanently deletes:" %}</b>
+    <ul style="margin:6px 0 0;padding-left:20px">
+      <li>{% translate "the contact (name, number, consent record)" %}</li>
+      <li>{% blocktranslate trimmed with n=n_lists %}membership in {{ n }} list(s){% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed with n=n_received %}{{ n }} record(s) in sent messages{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed with n=n_replies %}{{ n }} reply/replies they sent{% endblocktranslate %}</li>
+    </ul>
+    <p class="small muted" style="margin:8px 0 0">{% translate "It can't be undone. Totals on earlier sent messages will drop by this person." %}</p>
+  </div>
+
+  {% if c.status == 'opted_out' %}
+  <div class="alert warning">{% translate "This person opted out. After deleting, the app no longer remembers that. If the number is imported again, keep it opted out. (Twilio keeps blocking texts to them until they text START.)" %}</div>
+  {% else %}
+  <div class="alert info">{% translate "To only stop texts to this person, use “Mark as opted out” instead. That keeps the record, so they can't be imported and texted again by mistake." %}</div>
+  {% endif %}
+
+  <form method="post" class="actions">
+    {% csrf_token %}
+    <button class="btn danger" type="submit" style="background:#B3261E;border-color:#B3261E;color:#fff">{% translate "Delete permanently" %}</button>
+    <a class="btn" href="{% url 'contacts' %}?c={{ c.pk }}">{% translate "Cancel" %}</a>
+  </form>
+</div>
+{% endblock %}

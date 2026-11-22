@@ -3,13 +3,14 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Case, IntegerField, Prefetch, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.utils.translation import gettext as _
 
 from ..forms import ContactForm
-from ..models import AuditLog, Contact, ContactList, Inbound, Membership
+from ..models import AuditLog, Contact, ContactList, Inbound, Membership, Recipient
 from ..permissions import can_manage_list, can_send, is_admin, require_admin, require_sender
 from ..services.phones import digits_only
 from ..services.text import ascii_fold
@@ -160,3 +161,24 @@ def contact_opt_out(request, pk):
     AuditLog.log(request.user, "opt_out", c.phone)
     messages.success(request, _("%(name)s won't get any more texts. Only they can opt back in by texting START.") % {"name": c.display_name})
     return redirect(f"/contacts/?c={c.pk}")
+
+
+@login_required
+def contact_delete(request, pk):
+    """Delete a contact completely: memberships, replies and their rows in sent messages."""
+    require_admin(request.user)
+    c = get_object_or_404(Contact, pk=pk)
+    replies = Inbound.objects.filter(phone=c.phone)
+    received = Recipient.objects.filter(contact=c) | Recipient.objects.filter(phone=c.phone)
+    if request.method == "POST":
+        name, last4 = c.display_name, c.phone[-4:]
+        with transaction.atomic():
+            received.delete()
+            replies.delete()
+            c.delete()  # memberships go with it
+        AuditLog.log(request.user, "contact_delete", f"…{last4}")
+        messages.success(request, _("%(name)s was deleted completely.") % {"name": name})
+        return redirect("contacts")
+    ctx = {"c": c, "n_lists": c.memberships.count(), "n_received": received.count(), "n_replies": replies.count(),
+           "nav": "contacts"}
+    return render(request, "poruke/contact_delete.html", ctx)

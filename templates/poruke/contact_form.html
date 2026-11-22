@@ -10,6 +10,7 @@
   <div class="actions">
     <button class="btn pri" type="submit">{% translate "Save contact" %}</button>
     <a class="btn" href="{% url 'contacts' %}{% if c %}?c={{ c.pk }}{% endif %}">{% translate "Cancel" %}</a>
+    {% if c %}<a class="btn danger" href="{% url 'contact_delete' c.pk %}" style="margin-left:auto">{% translate "Delete contact" %}</a>{% endif %}
   </div>
 </form>
 {% endblock %}

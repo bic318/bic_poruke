@@ -15,6 +15,7 @@ urlpatterns = [
     path("contacts/<int:pk>/edit/", contacts.contact_edit, name="contact_edit"),
     path("contacts/<int:pk>/lists/<int:list_pk>/", contacts.contact_membership, name="contact_membership"),
     path("contacts/<int:pk>/opt-out/", contacts.contact_opt_out, name="contact_opt_out"),
+    path("contacts/<int:pk>/delete/", contacts.contact_delete, name="contact_delete"),
 
     path("compose/", compose.compose, name="compose"),
     path("compose/<int:pk>/", compose.compose, name="compose_edit"),
