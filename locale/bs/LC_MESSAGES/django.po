@@ -1,0 +1,1889 @@
+#
+msgid ""
+msgstr ""
+"Language: bs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: templates/poruke/contacts.html
+msgid "Phone"
+msgstr "Telefon"
+
+#: poruke/forms.py
+msgid "US number, e.g. (314) 555-0142"
+msgstr "Američki broj, npr. (314) 555-0142"
+
+#: poruke/forms.py
+msgid ""
+"How they agreed to get texts, e.g. \"Paper form 11/22/2026\" or \"Told Amir "
+"in person\"."
+msgstr ""
+"Kako je osoba dala saglasnost, npr. \"Papirni obrazac 22.11.2026.\" ili "
+"\"Lično rekao Amiru\"."
+
+#: templates/poruke/compose.html
+msgid "Send to"
+msgstr "Kome šaljete"
+
+#: poruke/forms.py
+msgid "Leave out"
+msgstr "Izostavi"
+
+#: templates/poruke/compose.html
+msgid "Message"
+msgstr "Poruka"
+
+#: templates/poruke/compose.html
+msgid "Picture"
+msgstr "Slika"
+
+#: poruke/forms.py
+msgid "File"
+msgstr "Datoteka"
+
+#: poruke/forms.py
+msgid "CSV or Excel (.xlsx), e.g. the Textedly export."
+msgstr "CSV ili Excel (.xlsx), npr. izvoz iz Textedlyja."
+
+#: templates/poruke/compose.html
+msgid "First name"
+msgstr "Ime"
+
+#: poruke/forms.py
+msgid "Last name"
+msgstr "Prezime"
+
+#: poruke/forms.py
+msgid "Mobile number"
+msgstr "Broj mobitela"
+
+#: poruke/forms.py
+msgid "What would you like to get?"
+msgstr "Šta želite primati?"
+
+#: poruke/forms.py
+msgid ""
+"I agree to receive text messages from STLIC at this number. Message "
+"frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP "
+"for help."
+msgstr ""
+"Saglasan/na sam da primam SMS poruke od STLIC-a na ovaj broj. Broj poruka "
+"varira. Mogu se naplatiti troškovi poruka i podataka. Odgovorite STOP za "
+"odjavu, HELP za pomoć."
+
+#: poruke/forms.py
+msgid "One word, letters and numbers only."
+msgstr "Jedna riječ, samo slova i brojevi."
+
+#: poruke/forms.py
+msgid "That word is reserved for opting in or out."
+msgstr "Ta riječ je rezervisana za prijavu ili odjavu."
+
+#: poruke/forms.py
+msgid "A list can't be both included and left out."
+msgstr "Lista ne može biti istovremeno uključena i izostavljena."
+
+#: poruke/forms.py
+msgid "The line must tell people they can reply STOP."
+msgstr "Rečenica mora reći da mogu odgovoriti STOP."
+
+#: poruke/forms.py
+msgid "This number already belongs to %(name)s."
+msgstr "Ovaj broj već pripada kontaktu %(name)s."
+
+#: poruke/forms.py
+msgid "Send now"
+msgstr "Pošalji odmah"
+
+#: templates/poruke/preview.html
+msgid "Schedule"
+msgstr "Zakaži"
+
+#: poruke/forms.py
+msgid "Pick a date and time."
+msgstr "Odaberite datum i vrijeme."
+
+#: poruke/forms.py
+msgid "Pick a time in the future."
+msgstr "Odaberite vrijeme u budućnosti."
+
+#: poruke/models.py
+msgid "STOP line"
+msgstr "STOP rečenica"
+
+#: poruke/models.py
+msgid "Send without diacritics"
+msgstr "Šalji bez kvačica"
+
+#: poruke/models.py
+msgid "Send from"
+msgstr "Slanje od"
+
+#: poruke/models.py
+msgid "Send until"
+msgstr "Slanje do"
+
+#: poruke/models.py
+msgid "Daily limit"
+msgstr "Dnevni limit"
+
+#: poruke/models.py
+msgid "Reserve for Mekteb"
+msgstr "Rezerva za Mekteb"
+
+#: poruke/models.py
+msgid "SMS price"
+msgstr "Cijena SMS-a"
+
+#: poruke/models.py
+msgid "MMS price"
+msgstr "Cijena MMS-a"
+
+#: poruke/models.py
+msgid "Blocked link domains"
+msgstr "Blokirane domene linkova"
+
+#: poruke/models.py
+msgid "Language"
+msgstr "Jezik"
+
+#: poruke/models.py
+msgid "Opt-in source"
+msgstr "Izvor saglasnosti"
+
+#: poruke/models.py
+msgid "Notes"
+msgstr "Bilješke"
+
+#: templates/poruke/_import_stats.html
+msgid "Name"
+msgstr "Ime"
+
+#: poruke/models.py
+msgid "Description"
+msgstr "Opis"
+
+#: templates/poruke/list_detail.html
+msgid "Join keyword"
+msgstr "Ključna riječ za prijavu"
+
+#: poruke/models.py
+msgid "Show on the public sign-up page"
+msgstr "Prikaži na javnoj stranici za prijavu"
+
+#: poruke/models.py
+msgid "Welcome text"
+msgstr "Poruka dobrodošlice"
+
+#: poruke/models.py
+msgid "Urgent: messages may go out during quiet hours"
+msgstr "Hitna: poruke se mogu slati u tihim satima"
+
+#: poruke/models.py
+msgid "Active"
+msgstr "Aktivna"
+
+#: poruke/models.py
+msgid "Added to the end of every text."
+msgstr "Dodaje se na kraj svake poruke."
+
+#: poruke/models.py
+msgid "Send č ć š ž đ as c c s z dj so an SMS keeps 160 characters."
+msgstr "Šalji č ć š ž đ kao c c s z dj da SMS zadrži 160 znakova."
+
+#: poruke/models.py
+msgid "Start of sending hours (Central time)"
+msgstr "Početak vremena slanja (centralno vrijeme)"
+
+#: poruke/models.py
+msgid "End of sending hours (Central time)"
+msgstr "Kraj vremena slanja (centralno vrijeme)"
+
+#: poruke/models.py
+msgid "T-Mobile daily limit for the STLIC brand (SMS segments + MMS)."
+msgstr "Dnevni limit T-Mobilea za STLIC brend (dijelovi SMS-a + MMS)."
+
+#: poruke/models.py
+msgid "Kept free each day for Mekteb, which shares the same EIN and limit."
+msgstr "Svaki dan ostaje slobodno za Mekteb, koji dijeli isti EIN i limit."
+
+#: poruke/models.py
+msgid "Per SMS segment, incl. carrier fee"
+msgstr "Po dijelu SMS-a, uključujući naknadu operatera"
+
+#: poruke/models.py
+msgid "Per MMS, incl. carrier fee"
+msgstr "Po MMS-u, uključujući naknadu operatera"
+
+#: poruke/models.py
+msgid "Short-link domains that block sending. One per line."
+msgstr "Domene skraćenih linkova koje blokiraju slanje. Jedna po redu."
+
+#: templates/poruke/contacts.html
+msgid "Can receive"
+msgstr "Prima SMS"
+
+#: templates/poruke/contacts.html
+msgid "Opted out"
+msgstr "Odjavljeni"
+
+#: templates/poruke/contacts.html
+msgid "Invalid number"
+msgstr "Neispravan broj"
+
+#: poruke/models.py
+msgid "Bosnian"
+msgstr "Bosanski"
+
+#: poruke/models.py
+msgid "English"
+msgstr "Engleski"
+
+#: templates/poruke/contacts.html
+msgid "Not set"
+msgstr "Nije postavljeno"
+
+#: poruke/models.py
+msgid ""
+"People can text this word to join, e.g. VOLONTER. Leave empty for admin-only"
+" lists."
+msgstr ""
+"Slanjem ove riječi osoba se prijavljuje na listu, npr. VOLONTER. Ostavite "
+"prazno za liste koje vodi samo administrator."
+
+#: poruke/models.py
+msgid ""
+"Sent when someone joins by keyword or the sign-up page. The STOP line is "
+"added."
+msgstr ""
+"Šalje se kad se neko prijavi ključnom riječi ili preko stranice za prijavu. "
+"STOP rečenica se dodaje."
+
+#: poruke/models.py
+msgid "List managers"
+msgstr "Voditelji liste"
+
+#: poruke/models.py
+msgid "Users who may send to this list. Admins can always send."
+msgstr ""
+"Korisnici koji smiju slati ovoj listi. Administratori uvijek mogu slati."
+
+#: poruke/models.py
+msgid "Import"
+msgstr "Uvoz"
+
+#: poruke/models.py
+msgid "Keyword"
+msgstr "Ključna riječ"
+
+#: poruke/models.py
+msgid "Web form"
+msgstr "Web obrazac"
+
+#: poruke/models.py
+msgid "Admin"
+msgstr "Administrator"
+
+#: poruke/models.py
+msgid "To lists"
+msgstr "Listama"
+
+#: templates/poruke/replies.html
+msgid "Reply"
+msgstr "Odgovor"
+
+#: poruke/models.py
+msgid "Automatic"
+msgstr "Automatska"
+
+#: poruke/models.py
+msgid "Test"
+msgstr "Test"
+
+#: poruke/models.py
+msgid "Draft"
+msgstr "Nacrt"
+
+#: templates/poruke/message_list.html
+msgid "Scheduled"
+msgstr "Zakazano"
+
+#: poruke/models.py
+msgid "Sending"
+msgstr "Šalje se"
+
+#: templates/base.html
+msgid "Sent"
+msgstr "Poslano"
+
+#: poruke/models.py
+msgid "Cancelled"
+msgstr "Otkazano"
+
+#: poruke/models.py
+msgid "Waiting"
+msgstr "Čeka"
+
+#: templates/poruke/message_list.html
+msgid "Delivered"
+msgstr "Isporučeno"
+
+#: poruke/models.py
+msgid "Undelivered"
+msgstr "Nije isporučeno"
+
+#: poruke/models.py
+msgid "Failed"
+msgstr "Neuspješno"
+
+#: poruke/models.py
+msgid "Uploaded"
+msgstr "Učitano"
+
+#: poruke/models.py
+msgid "Imported"
+msgstr "Uvezeno"
+
+#: poruke/permissions.py
+msgid "Only admins can do this."
+msgstr "Ovo mogu samo administratori."
+
+#: poruke/permissions.py
+msgid "You can't send messages. Ask an admin to make you a list manager."
+msgstr ""
+"Ne možete slati poruke. Zamolite administratora da vas postavi za voditelja "
+"liste."
+
+#: poruke/services/importer.py
+msgid "Don't import"
+msgstr "Ne uvozi"
+
+#: poruke/services/importer.py
+msgid "Full name (split into first/last)"
+msgstr "Ime i prezime (razdvaja se)"
+
+#: poruke/services/importer.py
+msgid "Lists (comma separated)"
+msgstr "Liste (odvojene zarezom)"
+
+#: poruke/services/importer.py
+msgid "Consent status"
+msgstr "Status saglasnosti"
+
+#: poruke/services/importer.py
+msgid "Opt-in date"
+msgstr "Datum saglasnosti"
+
+#: poruke/services/importer.py
+msgid "The file is empty."
+msgstr "Datoteka je prazna."
+
+#: poruke/services/importer.py
+msgid "Choose which column holds the phone number."
+msgstr "Odaberite kolonu u kojoj je broj telefona."
+
+#: poruke/services/importer.py
+msgid "Upload a .csv or .xlsx file."
+msgstr "Učitajte .csv ili .xlsx datoteku."
+
+#: poruke/services/importer.py
+msgid "Same number as row %(row)s · merged"
+msgstr "Isti broj kao u redu %(row)s · spojeno"
+
+#: poruke/services/importer.py
+msgid "Opted out before import (%(file)s)"
+msgstr "Odjavljen/a prije uvoza (%(file)s)"
+
+#: poruke/services/inbound.py
+msgid "Opted out of all lists · Twilio sent the confirmation"
+msgstr "Odjava sa svih lista · Twilio je poslao potvrdu"
+
+#: poruke/services/inbound.py
+msgid "Keyword %(word)s · %(date)s"
+msgstr "Ključna riječ %(word)s · %(date)s"
+
+#: poruke/services/inbound.py
+msgid ""
+"Joined %(list)s by keyword %(word)s · consent recorded · welcome text sent"
+msgstr ""
+"Prijava na listu %(list)s ključnom riječi %(word)s · saglasnost zabilježena "
+"· poslana poruka dobrodošlice"
+
+#: poruke/services/inbound.py
+msgid "Opted back in · Twilio sent the confirmation"
+msgstr "Ponovo prijavljen/a · Twilio je poslao potvrdu"
+
+#: poruke/services/inbound.py
+msgid ""
+"Added to %(list)s, but they had opted out. They must text START before they "
+"can get texts."
+msgstr ""
+"Dodan/a na listu %(list)s, ali se ranije odjavio/la. Mora poslati START "
+"prije nego što može primati poruke."
+
+#: poruke/services/inbound.py
+msgid "Welcome to the %(list)s list from STLIC!"
+msgstr "Dobro došli na STLIC listu %(list)s!"
+
+#: poruke/services/inbound.py
+msgid "Replied %(word)s on %(when)s"
+msgstr "Odgovorio/la %(word)s %(when)s"
+
+#: poruke/services/inbound.py
+msgid "Asked for HELP · Twilio sent the help text"
+msgstr "Zatražena pomoć (HELP) · Twilio je poslao tekst pomoći"
+
+#: poruke/services/inbound.py
+msgid "Texted %(word)s · %(when)s"
+msgstr "Poslao/la %(word)s · %(when)s"
+
+#: poruke/services/inbound.py
+msgid "Opted back in on %(when)s"
+msgstr "Ponovo prijavljen/a %(when)s"
+
+#: poruke/services/links.py
+msgid "Open the link in a browser and paste the full address it goes to."
+msgstr "Otvorite link u pregledniku i zalijepite punu adresu na koju vodi."
+
+#: poruke/services/links.py
+msgid "Open the form and copy the full docs.google.com/forms/… address."
+msgstr "Otvorite obrazac i kopirajte punu adresu docs.google.com/forms/…."
+
+#: poruke/services/links.py
+msgid "Use the full youtube.com/watch?v=… address."
+msgstr "Koristite punu adresu youtube.com/watch?v=…."
+
+#: poruke/services/media.py
+msgid "Use a JPG, PNG or GIF picture."
+msgstr "Koristite JPG, PNG ili GIF sliku."
+
+#: poruke/services/media.py
+msgid "That file isn't a picture. Use JPG, PNG or GIF."
+msgstr "Datoteka nije slika. Koristite JPG, PNG ili GIF."
+
+#: poruke/services/phones.py
+msgid "Empty"
+msgstr "Prazno"
+
+#: poruke/services/phones.py
+msgid "Two numbers in one cell"
+msgstr "Dva broja u jednoj ćeliji"
+
+#: poruke/services/phones.py
+msgid "Not a US number"
+msgstr "Nije američki broj"
+
+#: poruke/services/phones.py
+msgid "Not a valid US number"
+msgstr "Nije ispravan američki broj"
+
+#: poruke/services/phones.py
+msgid "Not a phone number"
+msgstr "Nije broj telefona"
+
+#: poruke/services/phones.py
+msgid "Too short"
+msgstr "Prekratak"
+
+#: poruke/services/phones.py
+msgid "Too long"
+msgstr "Predug"
+
+#: poruke/services/sender.py
+msgid "Twilio 21610: this number had replied STOP"
+msgstr "Twilio 21610: ovaj broj je odgovorio STOP"
+
+#: poruke/services/sender.py
+msgid "Cancelled by admin"
+msgstr "Otkazao administrator"
+
+#: poruke/services/sender.py
+msgid "Twilio error %(code)s"
+msgstr "Twilio greška %(code)s"
+
+#: poruke/services/sender.py
+msgid "Unreachable 3 times in a row (last error %(code)s)"
+msgstr "Nedostupan 3 puta zaredom (zadnja greška %(code)s)"
+
+#: poruke/services/sender.py
+msgid "Opted out or invalid before sending"
+msgstr "Odjavljen/a ili neispravan broj prije slanja"
+
+#: poruke/views/compose.py
+msgid "One picture message per person"
+msgstr "Jedna poruka sa slikom po osobi"
+
+#: poruke/views/compose.py
+msgid "Fits in one SMS"
+msgstr "Stane u jedan SMS"
+
+#: poruke/views/compose.py
+msgid "Splits into %(n)s SMS per person"
+msgstr "Dijeli se na %(n)s SMS po osobi"
+
+#: poruke/views/compose.py
+msgid ": consider shortening"
+msgstr ": razmislite o skraćivanju"
+
+#: poruke/views/compose.py
+msgid "%(units)s characters with the STOP line, up to 1,600 allowed"
+msgstr "%(units)s znakova sa STOP rečenicom, dozvoljeno do 1.600"
+
+#: poruke/views/compose.py
+msgid ""
+"%(units)s of %(cap)s characters with the STOP line · %(left)s more fit "
+"before %(next)s SMS"
+msgstr ""
+"%(units)s od %(cap)s znakova sa STOP rečenicom · još %(left)s do %(next)s "
+"SMS"
+
+#: poruke/views/compose.py
+msgid "Standard characters: 160 for one SMS, 153 per part when longer"
+msgstr "Standardni znakovi: 160 za jedan SMS, 153 po dijelu kad je duža"
+
+#: poruke/views/compose.py
+msgid "Emoji or special characters found: 70 for one SMS, 67 per part"
+msgstr "Ima emojija ili posebnih znakova: 70 za jedan SMS, 67 po dijelu"
+
+#: poruke/views/compose.py
+msgid ""
+"About %(people)s people × %(each)s = %(total)s (exact number on the next "
+"screen)"
+msgstr ""
+"Oko %(people)s osoba × %(each)s = %(total)s (tačan broj na sljedećem ekranu)"
+
+#: poruke/views/compose.py
+msgid "Pick at least one list."
+msgstr "Odaberite barem jednu listu."
+
+#: poruke/views/compose.py
+msgid "Replace the current text with this template?"
+msgstr "Zamijeniti trenutni tekst ovim šablonom?"
+
+#: poruke/views/compose.py
+msgid "You can only send to lists you manage."
+msgstr "Možete slati samo listama koje vodite."
+
+#: poruke/views/compose.py
+msgid "Nobody on those lists can receive texts, so nothing was sent."
+msgstr "Niko na tim listama ne može primati poruke, pa ništa nije poslano."
+
+#: poruke/views/compose.py
+msgid "Test sent to %(phone)s."
+msgstr "Test je poslan na %(phone)s."
+
+#: poruke/views/compose.py
+msgid "Test number: %(why)s."
+msgstr "Broj za test: %(why)s."
+
+#: poruke/views/compose.py
+msgid "Scheduled for %(when)s to %(n)s people."
+msgstr "Zakazano za %(when)s, %(n)s osoba."
+
+#: poruke/views/compose.py
+msgid "Sending to %(n)s people."
+msgstr "Šalje se %(n)s osoba."
+
+#: poruke/views/compose.py
+msgid "Write a message."
+msgstr "Napišite poruku."
+
+#: poruke/views/compose.py
+msgid "%(host)s is a short link. Carriers block these."
+msgstr "%(host)s je skraćeni link. Operateri blokiraju takve linkove."
+
+#: poruke/views/compose.py
+msgid ""
+"You typed the STOP line; it's added automatically, so it will appear once."
+msgstr ""
+"Upisali ste STOP rečenicu; ona se dodaje automatski, pa će se pojaviti samo "
+"jednom."
+
+#: poruke/views/contacts.py
+msgid "Number corrected"
+msgstr "Broj ispravljen"
+
+#: poruke/views/contacts.py
+msgid "Contact saved."
+msgstr "Kontakt je sačuvan."
+
+#: poruke/views/contacts.py
+msgid "You can't change this list."
+msgstr "Ne možete mijenjati ovu listu."
+
+#: poruke/views/contacts.py
+msgid "Marked opted out by %(user)s"
+msgstr "Odjavio/la %(user)s"
+
+#: poruke/views/contacts.py
+msgid ""
+"%(name)s won't get any more texts. Only they can opt back in by texting "
+"START."
+msgstr ""
+"%(name)s više neće primati poruke. Samo ta osoba se može ponovo prijaviti "
+"slanjem poruke START."
+
+#: poruke/views/contacts.py
+msgid "Receiving"
+msgstr "Prima"
+
+#: poruke/views/contacts.py
+msgid "Paused · opted out"
+msgstr "Pauzirano · odjavljen/a"
+
+#: poruke/views/contacts.py
+msgid "Paused · bad number"
+msgstr "Pauzirano · neispravan broj"
+
+#: poruke/views/contacts.py
+msgid "Added by %(user)s"
+msgstr "Dodao/la %(user)s"
+
+#: poruke/views/contacts.py
+msgid "Paused · no consent"
+msgstr "Pauzirano · bez saglasnosti"
+
+#: poruke/views/contacts.py
+msgid "Not on list"
+msgstr "Nije na listi"
+
+#: poruke/views/imports.py
+msgid "That file is over 10 MB."
+msgstr "Datoteka je veća od 10 MB."
+
+#: poruke/views/imports.py
+msgid "Import finished."
+msgstr "Uvoz je završen."
+
+#: poruke/views/lists.py
+msgid ""
+"That number isn't a contact yet. Add them first, with how they agreed to get"
+" texts."
+msgstr ""
+"Taj broj još nije kontakt. Prvo ga dodajte i upišite kako je osoba dala "
+"saglasnost."
+
+#: poruke/views/lists.py
+msgid "Added %(name)s to %(list)s."
+msgstr "%(name)s je dodan/a na listu %(list)s."
+
+#: poruke/views/lists.py
+msgid "Saved “%(name)s”."
+msgstr "Sačuvano: “%(name)s”."
+
+#: poruke/views/lists.py
+msgid "Phone number: %(why)s."
+msgstr "Broj telefona: %(why)s."
+
+#: poruke/views/misc.py
+msgid "Settings saved."
+msgstr "Postavke su sačuvane."
+
+#: poruke/views/misc.py
+msgid "Web sign-up form · %(date)s"
+msgstr "Web obrazac za prijavu · %(date)s"
+
+#: poruke/views/misc.py
+msgid "Welcome! You'll get STLIC texts for: %(lists)s."
+msgstr "Dobro došli! Primat ćete STLIC poruke za: %(lists)s."
+
+#: poruke/views/replies.py
+msgid "Write a reply first."
+msgstr "Prvo napišite odgovor."
+
+#: poruke/views/replies.py
+msgid "This person opted out. They must text START before you can reply."
+msgstr ""
+"Ova osoba se odjavila. Mora poslati START prije nego što joj možete "
+"odgovoriti."
+
+#: poruke/views/replies.py
+msgid "Twilio couldn't send it (%(code)s): %(msg)s"
+msgstr "Twilio nije mogao poslati poruku (%(code)s): %(msg)s"
+
+#: poruke/views/sent.py
+msgid "Only the sender or an admin can cancel this."
+msgstr "Ovo može otkazati samo pošiljalac ili administrator."
+
+#: poruke/views/sent.py
+msgid "Cancelled. %(n)s people won't get it."
+msgstr "Otkazano. %(n)s osoba neće dobiti poruku."
+
+#: poruke/views/sent.py
+msgid "All %(n)s"
+msgstr "Svi %(n)s"
+
+#: poruke/views/sent.py
+msgid "Opted out after %(n)s"
+msgstr "Odjavili se nakon %(n)s"
+
+#: templates/base.html
+msgid "Main menu"
+msgstr "Glavni meni"
+
+#: templates/base.html
+msgid "Community messaging"
+msgstr "Poruke za džemat"
+
+#: templates/base.html
+msgid "Lists"
+msgstr "Liste"
+
+#: templates/base.html
+msgid "Contacts"
+msgstr "Kontakti"
+
+#: templates/base.html
+msgid "New message"
+msgstr "Nova poruka"
+
+#: templates/base.html
+msgid "Replies"
+msgstr "Odgovori"
+
+#: templates/base.html
+msgid "Import contacts"
+msgstr "Uvoz kontakata"
+
+#: templates/base.html
+msgid "Settings"
+msgstr "Postavke"
+
+#: templates/base.html
+msgid "SMS: live (Twilio)"
+msgstr "SMS: uključen (Twilio)"
+
+#: templates/base.html
+msgid "SMS: simulation"
+msgstr "SMS: simulacija"
+
+#: templates/base.html
+msgid "T-Mobile today:"
+msgstr "T-Mobile danas:"
+
+#: templates/base.html
+msgid "Sign out"
+msgstr "Odjavi se"
+
+#: templates/poruke/_import_stats.html
+msgid "New contacts"
+msgstr "Novi kontakti"
+
+#: templates/poruke/_import_stats.html
+msgid "Already here, lists added"
+msgstr "Već postoje, liste dodane"
+
+#: templates/poruke/_import_stats.html
+msgid "Opted out, kept blocked"
+msgstr "Odjavljeni, ostaju blokirani"
+
+#: templates/poruke/_import_stats.html
+msgid "Duplicate rows, merged"
+msgstr "Duplikati, spojeni"
+
+#: templates/poruke/_import_stats.html
+msgid "Invalid numbers, skipped"
+msgstr "Neispravni brojevi, preskočeni"
+
+#: templates/poruke/_import_stats.html
+msgid "No opt-in source"
+msgstr "Bez izvora saglasnosti"
+
+#: templates/poruke/_import_stats.html
+msgid "saved, but can't be texted"
+msgstr "sačuvani, ali ne mogu primati poruke"
+
+#: templates/poruke/_import_stats.html
+msgid "Found in the file:"
+msgstr "Pronađeno u datoteci:"
+
+#: templates/poruke/_import_stats.html
+msgid "Created:"
+msgstr "Napravljene:"
+
+#: templates/poruke/_import_stats.html
+msgid "Will be created:"
+msgstr "Bit će napravljene:"
+
+#: templates/poruke/_import_stats.html
+msgid "Rows that need a look"
+msgstr "Redovi koje treba provjeriti"
+
+#: templates/poruke/_import_stats.html
+msgid "Row"
+msgstr "Red"
+
+#: templates/poruke/_import_stats.html
+msgid "Phone in file"
+msgstr "Telefon u datoteci"
+
+#: templates/poruke/_import_stats.html
+msgid "Problem"
+msgstr "Problem"
+
+#: templates/poruke/compose.html
+msgid "Edit draft"
+msgstr "Uredi nacrt"
+
+#: templates/poruke/compose.html
+msgid ""
+"Next you'll see exactly who gets it, how many texts that is and what it "
+"costs, before anything is sent."
+msgstr ""
+"Na sljedećem koraku vidite tačno ko dobija poruku, koliko je to SMS-ova i "
+"koliko košta, prije nego što se išta pošalje."
+
+#: templates/poruke/compose.html
+msgid "You don't manage any lists yet."
+msgstr "Još ne vodite nijednu listu."
+
+#: templates/poruke/compose.html
+msgid "Leave out a list (optional)"
+msgstr "Izostavi listu (neobavezno)"
+
+#: templates/poruke/compose.html
+msgid "Template"
+msgstr "Šablon"
+
+#: templates/poruke/compose.html
+msgid "Choose a template…"
+msgstr "Odaberite šablon…"
+
+#: templates/poruke/compose.html
+msgid "Insert:"
+msgstr "Ubaci:"
+
+#: templates/poruke/compose.html
+msgid "List name"
+msgstr "Naziv liste"
+
+#: templates/poruke/compose.html
+msgid "Always added at the end:"
+msgstr "Uvijek se dodaje na kraj:"
+
+#: templates/poruke/compose.html
+msgid ""
+"You typed the STOP line yourself. It's added automatically, so it will only "
+"appear once."
+msgstr ""
+"Sami ste upisali STOP rečenicu. Ona se dodaje automatski, pa će se pojaviti "
+"samo jednom."
+
+#: templates/poruke/compose.html
+msgid "is a short link."
+msgstr "je skraćeni link."
+
+#: templates/poruke/compose.html
+msgid ""
+"Carriers block short links that hide where they go. Paste the full address "
+"instead (for Google Forms: docs.google.com/forms/…)."
+msgstr ""
+"Operateri blokiraju skraćene linkove koji skrivaju odredište. Zalijepite "
+"punu adresu (za Google Forms: docs.google.com/forms/…)."
+
+#: templates/poruke/compose.html
+msgid "{ime} is counted as 10 letters."
+msgstr "{ime} se računa kao 10 slova."
+
+#: templates/poruke/compose.html
+msgid ""
+"č ć š ž đ are sent as c c s z dj, and curly quotes as straight ones, so they"
+" don't shrink the SMS to 70 characters."
+msgstr ""
+"č ć š ž đ šalju se kao c c s z dj, a zaobljeni navodnici kao ravni, pa ne "
+"smanjuju SMS na 70 znakova."
+
+#: templates/poruke/compose.html
+msgid "Attached picture"
+msgstr "Priložena slika"
+
+#: templates/poruke/compose.html
+msgid "sent as a picture message"
+msgstr "šalje se kao poruka sa slikom"
+
+#: templates/poruke/compose.html
+msgid "Remove"
+msgstr "Ukloni"
+
+#: templates/poruke/compose.html
+msgid ""
+"A picture makes it one MMS (about 3¢) instead of SMS (about 1¢ per part). "
+"It's resized to about 600 KB."
+msgstr ""
+"Uz sliku poruka postaje jedan MMS (oko 3¢) umjesto SMS-a (oko 1¢ po dijelu)."
+" Slika se smanjuje na oko 600 KB."
+
+#: templates/poruke/compose.html
+msgid "When"
+msgstr "Kada"
+
+#: templates/poruke/compose.html
+msgid "Send at"
+msgstr "Vrijeme slanja"
+
+#: templates/poruke/compose.html
+msgid "Urgent (e.g. janaza): may send during quiet hours"
+msgstr "Hitno (npr. dženaza): može se slati u tihim satima"
+
+#: templates/poruke/compose.html
+msgid "Preview recipients"
+msgstr "Pregled primalaca"
+
+#: templates/poruke/compose.html
+msgid "Cancel"
+msgstr "Odustani"
+
+#: templates/poruke/compose.html
+msgid "Tips"
+msgstr "Savjeti"
+
+#: templates/poruke/compose.html
+msgid "Start with STLIC so people know who's texting."
+msgstr "Počnite sa STLIC da ljudi znaju ko šalje."
+
+#: templates/poruke/compose.html
+msgid ""
+"One SMS holds 160 characters, including the STOP line. Longer texts are "
+"split and cost more."
+msgstr ""
+"Jedan SMS ima 160 znakova, uključujući STOP rečenicu. Duže poruke se dijele "
+"i koštaju više."
+
+#: templates/poruke/compose.html
+msgid "Emoji cut an SMS to 70 characters."
+msgstr "Emoji smanjuju SMS na 70 znakova."
+
+#: templates/poruke/compose.html
+msgid ""
+"Paste full links (docs.google.com/forms/…, youtube.com/watch?v=…). Short "
+"links like bit.ly or forms.gle are blocked."
+msgstr ""
+"Zalijepite pune linkove (docs.google.com/forms/…, youtube.com/watch?v=…). "
+"Skraćeni linkovi poput bit.ly ili forms.gle su blokirani."
+
+#: templates/poruke/compose.html
+msgid "Each person gets the message once, even if they're on several lists."
+msgstr "Svaka osoba dobija poruku jednom, čak i ako je na više lista."
+
+#: templates/poruke/compose.html
+msgid "Quiet hours: texts go out between %(a)s and %(b)s Central."
+msgstr ""
+"Tihi sati: poruke se šalju između %(a)s i %(b)s po centralnom vremenu."
+
+#: templates/poruke/contact_form.html
+msgid "Edit contact"
+msgstr "Uredi kontakt"
+
+#: templates/poruke/contact_form.html
+msgid "Add contact"
+msgstr "Dodaj kontakt"
+
+#: templates/poruke/contact_form.html
+msgid ""
+"Only add people who agreed to get texts from STLIC, and say how they agreed."
+msgstr ""
+"Dodajte samo osobe koje su pristale primati STLIC poruke i upišite kako su "
+"pristale."
+
+#: templates/poruke/contact_form.html
+msgid "Save contact"
+msgstr "Sačuvaj kontakt"
+
+#: templates/poruke/contacts.html
+msgid "Search last name or phone"
+msgstr "Traži po prezimenu ili telefonu"
+
+#: templates/poruke/contacts.html
+msgid "Search last name or phone, e.g. Begić or 555-77"
+msgstr "Traži po prezimenu ili telefonu, npr. Begić ili 555-77"
+
+#: templates/poruke/contacts.html
+msgid "Search"
+msgstr "Traži"
+
+#: templates/poruke/contacts.html
+msgid "Filter by status"
+msgstr "Filtriraj po statusu"
+
+#: templates/poruke/contacts.html
+msgid "All"
+msgstr "Sve"
+
+#: templates/poruke/contacts.html
+msgid "Invalid"
+msgstr "Neispravni"
+
+#: templates/poruke/contacts.html
+msgid "Last name, first"
+msgstr "Prezime, ime"
+
+#: templates/poruke/contacts.html
+msgid "Status"
+msgstr "Status"
+
+#: templates/poruke/contacts.html
+msgid "no name"
+msgstr "bez imena"
+
+#: templates/poruke/contacts.html
+msgid "No lists"
+msgstr "Nema lista"
+
+#: templates/poruke/contacts.html
+msgid "No consent"
+msgstr "Bez saglasnosti"
+
+#: templates/poruke/contacts.html
+msgid "No contacts yet."
+msgstr "Još nema kontakata."
+
+#: templates/poruke/contacts.html
+msgid "Previous"
+msgstr "Prethodna"
+
+#: templates/poruke/contacts.html
+msgid "Next"
+msgstr "Sljedeća"
+
+#: templates/poruke/contacts.html
+msgid "Contact details"
+msgstr "Detalji kontakta"
+
+#: templates/poruke/contacts.html
+msgid "No name saved"
+msgstr "Ime nije upisano"
+
+#: templates/poruke/contacts.html
+msgid "Edit"
+msgstr "Uredi"
+
+#: templates/poruke/contacts.html
+msgid "Can receive texts"
+msgstr "Prima poruke"
+
+#: templates/poruke/contacts.html
+msgid "Gets messages sent to the lists below."
+msgstr "Prima poruke poslane listama ispod."
+
+#: templates/poruke/contacts.html
+msgid "No consent recorded"
+msgstr "Saglasnost nije zabilježena"
+
+#: templates/poruke/contacts.html
+msgid ""
+"Add how they agreed to get texts (Edit) before they can receive messages."
+msgstr ""
+"Upišite kako je osoba dala saglasnost (Uredi) prije nego što može primati "
+"poruke."
+
+#: templates/poruke/contacts.html
+msgid "Opted out of all texts"
+msgstr "Odjavljen/a sa svih poruka"
+
+#: templates/poruke/contacts.html
+msgid "Only they can opt back in, by texting START."
+msgstr "Samo ta osoba se može ponovo prijaviti slanjem poruke START."
+
+#: templates/poruke/contacts.html
+msgid "Twilio reported this number can't get texts."
+msgstr "Twilio javlja da ovaj broj ne može primati poruke."
+
+#: templates/poruke/contacts.html
+msgid "Fix the number (Edit) to send again."
+msgstr "Ispravite broj (Uredi) da biste ponovo slali."
+
+#: templates/poruke/contacts.html
+msgid "Opt-in:"
+msgstr "Saglasnost:"
+
+#: templates/poruke/contacts.html
+msgid "Language:"
+msgstr "Jezik:"
+
+#: templates/poruke/contacts.html
+msgid "Notes:"
+msgstr "Bilješke:"
+
+#: templates/poruke/contacts.html
+msgid "Joined"
+msgstr "Prijavljen/a"
+
+#: templates/poruke/contacts.html
+msgid "Not on this list"
+msgstr "Nije na ovoj listi"
+
+#: templates/poruke/contacts.html
+msgid "Add"
+msgstr "Dodaj"
+
+#: templates/poruke/contacts.html
+msgid "Recent texts"
+msgstr "Nedavne poruke"
+
+#: templates/poruke/contacts.html
+msgid "No texts yet."
+msgstr "Još nema poruka."
+
+#: templates/poruke/contacts.html
+msgid "Open conversation"
+msgstr "Otvori prepisku"
+
+#: templates/poruke/contacts.html
+msgid "Stop all texts to this person? Only they can undo it by texting START."
+msgstr ""
+"Prestati slati poruke ovoj osobi? Samo ona to može poništiti slanjem poruke "
+"START."
+
+#: templates/poruke/contacts.html
+msgid "Mark as opted out"
+msgstr "Označi kao odjavljen/a"
+
+#: templates/poruke/contacts.html
+msgid "Choose a contact to see their details."
+msgstr "Odaberite kontakt da vidite detalje."
+
+#: templates/poruke/contacts.html
+msgid "%(a)s contacts · %(b)s can receive · %(c)s opted out · %(d)s invalid"
+msgstr ""
+"%(a)s kontakata · %(b)s prima SMS · %(c)s odjavljeno · %(d)s neispravno"
+
+#: templates/poruke/contacts.html
+msgid "No contacts match “%(q)s”."
+msgstr "Nema kontakata za “%(q)s”."
+
+#: templates/poruke/contacts.html
+msgid "%(n)s shown"
+msgstr "Prikazano: %(n)s"
+
+#: templates/poruke/contacts.html
+msgid "Page %(a)s of %(b)s"
+msgstr "Stranica %(a)s od %(b)s"
+
+#: templates/poruke/import_done.html
+msgid "Import finished"
+msgstr "Uvoz završen"
+
+#: templates/poruke/import_done.html
+msgid "See contacts"
+msgstr "Pogledaj kontakte"
+
+#: templates/poruke/import_done.html
+msgid "Back to lists"
+msgstr "Nazad na liste"
+
+#: templates/poruke/import_done.html
+msgid "Upload file"
+msgstr "Učitavanje datoteke"
+
+#: templates/poruke/import_done.html
+msgid "Match columns and check"
+msgstr "Uparivanje kolona i provjera"
+
+#: templates/poruke/import_done.html
+msgid "Done"
+msgstr "Gotovo"
+
+#: templates/poruke/import_map.html
+msgid "Import steps"
+msgstr "Koraci uvoza"
+
+#: templates/poruke/import_map.html
+msgid "Columns"
+msgstr "Kolone"
+
+#: templates/poruke/import_map.html
+msgid "Column in file"
+msgstr "Kolona u datoteci"
+
+#: templates/poruke/import_map.html
+msgid "Example"
+msgstr "Primjer"
+
+#: templates/poruke/import_map.html
+msgid "Saved as"
+msgstr "Sačuvaj kao"
+
+#: templates/poruke/import_map.html
+msgid "Opt-in source for rows that don't have one"
+msgstr "Izvor saglasnosti za redove koji ga nemaju"
+
+#: templates/poruke/import_map.html
+msgid ""
+"How these people agreed to get texts. Without it they're saved but can't be "
+"texted."
+msgstr ""
+"Kako su ove osobe dale saglasnost. Bez toga se sačuvaju, ali im se ne mogu "
+"slati poruke."
+
+#: templates/poruke/import_map.html
+msgid "Also add everyone to"
+msgstr "Dodaj sve i na listu"
+
+#: templates/poruke/import_map.html
+msgid "No extra list (use the Lists column)"
+msgstr "Bez dodatne liste (koristi kolonu Liste)"
+
+#: templates/poruke/import_map.html
+msgid "Check results"
+msgstr "Provjeri rezultat"
+
+#: templates/poruke/import_map.html
+msgid "%(n)s rows"
+msgstr "%(n)s redova"
+
+#: templates/poruke/import_map.html
+msgid "Import %(n)s contacts"
+msgstr "Uvezi %(n)s kontakata"
+
+#: templates/poruke/import_upload.html
+msgid ""
+"Upload a CSV or Excel file, such as the Textedly export. Nothing is texted "
+"while importing."
+msgstr ""
+"Učitajte CSV ili Excel datoteku, npr. izvoz iz Textedlyja. Tokom uvoza se "
+"ništa ne šalje."
+
+#: templates/poruke/import_upload.html
+msgid "Upload and continue"
+msgstr "Učitaj i nastavi"
+
+#: templates/poruke/import_upload.html
+msgid ""
+"Tips: export each Textedly group and the unsubscribed contacts. Opted-out "
+"people are imported as opted out, so they can never be texted by accident. A"
+" column with the group name becomes the list."
+msgstr ""
+"Savjet: izvezite svaku Textedly grupu i odjavljene kontakte. Odjavljeni se "
+"uvoze kao odjavljeni, pa im se poruka nikad ne može slučajno poslati. Kolona"
+" s nazivom grupe postaje lista."
+
+#: templates/poruke/import_upload.html
+msgid "Earlier imports"
+msgstr "Raniji uvozi"
+
+#: templates/poruke/import_upload.html
+msgid "New"
+msgstr "Novi"
+
+#: templates/poruke/import_upload.html
+msgid "Updated"
+msgstr "Ažurirani"
+
+#: templates/poruke/list_detail.html
+msgid "All lists"
+msgstr "Sve liste"
+
+#: templates/poruke/list_detail.html
+msgid "may send during quiet hours"
+msgstr "može slati u tihim satima"
+
+#: templates/poruke/list_detail.html
+msgid "Export CSV"
+msgstr "Izvoz CSV"
+
+#: templates/poruke/list_detail.html
+msgid "Edit list"
+msgstr "Uredi listu"
+
+#: templates/poruke/list_detail.html
+msgid "Message this list"
+msgstr "Pošalji poruku listi"
+
+#: templates/poruke/list_detail.html
+msgid "Nobody on this list yet."
+msgstr "Na ovoj listi još nema nikoga."
+
+#: templates/poruke/list_detail.html
+msgid "showing the first 500"
+msgstr "prikazano prvih 500"
+
+#: templates/poruke/list_detail.html
+msgid "Add someone"
+msgstr "Dodaj osobu"
+
+#: templates/poruke/list_detail.html
+msgid "Phone number"
+msgstr "Broj telefona"
+
+#: templates/poruke/list_detail.html
+msgid "Add to list"
+msgstr "Dodaj na listu"
+
+#: templates/poruke/list_detail.html
+msgid "New numbers need a contact first, with how they agreed to get texts."
+msgstr ""
+"Za novi broj prvo napravite kontakt i upišite kako je osoba dala saglasnost."
+
+#: templates/poruke/list_detail.html
+msgid "Nobody matches “%(q)s”."
+msgstr "Niko ne odgovara pretrazi “%(q)s”."
+
+#: templates/poruke/list_detail.html
+msgid "On this list: %(n)s"
+msgstr "Na ovoj listi: %(n)s"
+
+#: templates/poruke/list_form.html
+msgid "New list"
+msgstr "Nova lista"
+
+#: templates/poruke/list_form.html
+msgid ""
+"A keyword lets people join by texting it to the STLIC number. Leave it empty"
+" for admin-only lists like Board."
+msgstr ""
+"Ključna riječ omogućava prijavu slanjem te riječi na STLIC broj. Ostavite "
+"prazno za liste koje vodi samo administrator, npr. Upravni odbor."
+
+#: templates/poruke/list_form.html
+msgid "Save list"
+msgstr "Sačuvaj listu"
+
+#: templates/poruke/lists.html
+msgid ""
+"One person can be on many lists but gets each message once. STOP removes "
+"them from every list."
+msgstr ""
+"Osoba može biti na više lista, ali svaku poruku dobija jednom. STOP je "
+"odjavljuje sa svih lista."
+
+#: templates/poruke/lists.html
+msgid "Active contacts"
+msgstr "Aktivni kontakti"
+
+#: templates/poruke/lists.html
+msgid "with SMS consent"
+msgstr "sa SMS saglasnošću"
+
+#: templates/poruke/lists.html
+msgid "never texted again"
+msgstr "više ne primaju poruke"
+
+#: templates/poruke/lists.html
+msgid "Unread replies"
+msgstr "Nepročitani odgovori"
+
+#: templates/poruke/lists.html
+msgid "Open replies"
+msgstr "Otvori odgovore"
+
+#: templates/poruke/lists.html
+msgid "T-Mobile limit today"
+msgstr "T-Mobile limit danas"
+
+#: templates/poruke/lists.html
+msgid "List"
+msgstr "Lista"
+
+#: templates/poruke/lists.html
+msgid "Last message"
+msgstr "Zadnja poruka"
+
+#: templates/poruke/lists.html
+msgid "Actions"
+msgstr "Akcije"
+
+#: templates/poruke/lists.html
+msgid "Archived"
+msgstr "Arhivirana"
+
+#: templates/poruke/lists.html
+msgid "Urgent"
+msgstr "Hitno"
+
+#: templates/poruke/lists.html
+msgid "Admin only"
+msgstr "Samo administrator"
+
+#: templates/poruke/lists.html
+msgid "None yet"
+msgstr "Još nijedna"
+
+#: templates/poruke/lists.html
+msgid "No lists yet."
+msgstr "Još nema lista."
+
+#: templates/poruke/lists.html
+msgid "Create one"
+msgstr "Napravite listu"
+
+#: templates/poruke/lists.html
+msgid "Import the Textedly export"
+msgstr "Uvezite izvoz iz Textedlyja"
+
+#: templates/poruke/lists.html
+msgid "%(n)s kept free for Mekteb · resets midnight Pacific"
+msgstr ""
+"%(n)s rezervisano za Mekteb · resetuje se u ponoć po pacifičkom vremenu"
+
+#: templates/poruke/message_detail.html
+msgid "All sent messages"
+msgstr "Sve poslane poruke"
+
+#: templates/poruke/message_detail.html
+msgid "Scheduled for"
+msgstr "Zakazano za"
+
+#: templates/poruke/message_detail.html
+msgid "urgent"
+msgstr "hitno"
+
+#: templates/poruke/message_detail.html
+msgid "Stop sending? People who haven't got it yet won't get it."
+msgstr "Zaustaviti slanje? Osobe koje poruku još nisu dobile neće je dobiti."
+
+#: templates/poruke/message_detail.html
+msgid "Picture sent with the message"
+msgstr "Slika poslana uz poruku"
+
+#: templates/poruke/message_detail.html
+msgid "Filter recipients"
+msgstr "Filtriraj primaoce"
+
+#: templates/poruke/message_detail.html
+msgid "Detail"
+msgstr "Detalji"
+
+#: templates/poruke/message_detail.html
+msgid "Nobody in this group."
+msgstr "Niko u ovoj grupi."
+
+#: templates/poruke/message_detail.html
+msgid ""
+"30003 = phone off or unreachable · 30005 = unknown number · 30006 = landline"
+" · 30007 = filtered by carrier · 21610 = had replied STOP. Numbers that keep"
+" failing are marked invalid."
+msgstr ""
+"30003 = telefon isključen ili nedostupan · 30005 = nepoznat broj · 30006 = "
+"fiksni telefon · 30007 = operater filtrirao poruku · 21610 = osoba je "
+"odgovorila STOP. Brojevi koji stalno ne rade označe se kao neispravni."
+
+#: templates/poruke/message_detail.html
+msgid "Nobody could receive this message."
+msgstr "Niko nije mogao primiti ovu poruku."
+
+#: templates/poruke/message_detail.html
+msgid "%(n)s SMS each"
+msgstr "%(n)s SMS po osobi"
+
+#: templates/poruke/message_detail.html
+msgid "Cancel the %(n)s not sent yet"
+msgstr "Otkaži %(n)s još neposlanih"
+
+#: templates/poruke/message_list.html
+msgid "Sent messages"
+msgstr "Poslane poruke"
+
+#: templates/poruke/message_list.html
+msgid "Drafts"
+msgstr "Nacrti"
+
+#: templates/poruke/message_list.html
+msgid "To"
+msgstr "Kome"
+
+#: templates/poruke/message_list.html
+msgid "People"
+msgstr "Osobe"
+
+#: templates/poruke/message_list.html
+msgid "Problems"
+msgstr "Problemi"
+
+#: templates/poruke/message_list.html
+msgid "Sent by"
+msgstr "Poslao/la"
+
+#: templates/poruke/message_list.html
+msgid "Nothing sent yet."
+msgstr "Još ništa nije poslano."
+
+#: templates/poruke/message_list.html
+msgid "Newer"
+msgstr "Novije"
+
+#: templates/poruke/message_list.html
+msgid "Older"
+msgstr "Starije"
+
+#: templates/poruke/preview.html
+msgid "Check before sending"
+msgstr "Provjera prije slanja"
+
+#: templates/poruke/preview.html
+msgid "Back to editing"
+msgstr "Nazad na uređivanje"
+
+#: templates/poruke/preview.html
+msgid "scheduled for"
+msgstr "zakazano za"
+
+#: templates/poruke/preview.html
+msgid "Recipients"
+msgstr "Primaoci"
+
+#: templates/poruke/preview.html
+msgid "On selected lists"
+msgstr "Na odabranim listama"
+
+#: templates/poruke/preview.html
+msgid "On more than one list (sent once)"
+msgstr "Na više lista (šalje se jednom)"
+
+#: templates/poruke/preview.html
+msgid "On a list you left out"
+msgstr "Na izostavljenoj listi"
+
+#: templates/poruke/preview.html
+msgid "Will receive"
+msgstr "Primit će"
+
+#: templates/poruke/preview.html
+msgid "Each person gets"
+msgstr "Svaka osoba dobija"
+
+#: templates/poruke/preview.html
+msgid "longer names need more"
+msgstr "duža imena traže više"
+
+#: templates/poruke/preview.html
+msgid "Total to send"
+msgstr "Ukupno za slanje"
+
+#: templates/poruke/preview.html
+msgid "Estimated cost"
+msgstr "Procijenjena cijena"
+
+#: templates/poruke/preview.html
+msgid "T-Mobile daily limit"
+msgstr "Dnevni limit T-Mobilea"
+
+#: templates/poruke/preview.html
+msgid "Send"
+msgstr "Pošalji"
+
+#: templates/poruke/preview.html
+msgid "Nobody on these lists can receive texts."
+msgstr "Niko na ovim listama ne može primati poruke."
+
+#: templates/poruke/preview.html
+msgid "Choose other lists"
+msgstr "Odaberite druge liste"
+
+#: templates/poruke/preview.html
+msgid "How it will look"
+msgstr "Kako će izgledati"
+
+#: templates/poruke/preview.html
+msgid "standard characters"
+msgstr "standardni znakovi"
+
+#: templates/poruke/preview.html
+msgid "contains emoji/special characters (70 per SMS)"
+msgstr "sadrži emoji/posebne znakove (70 po SMS-u)"
+
+#: templates/poruke/preview.html
+msgid "Send a test first"
+msgstr "Prvo pošaljite test"
+
+#: templates/poruke/preview.html
+msgid "Your mobile number"
+msgstr "Vaš broj mobitela"
+
+#: templates/poruke/preview.html
+msgid "Send test to me"
+msgstr "Pošalji test meni"
+
+#: templates/poruke/preview.html
+msgid "%(n)s people"
+msgstr "%(n)s osoba"
+
+#: templates/poruke/preview.html
+msgid "%(a)s / %(b)s after this send, with %(c)s kept for Mekteb."
+msgstr "%(a)s / %(b)s nakon ovog slanja, uz %(c)s rezervisano za Mekteb."
+
+#: templates/poruke/preview.html
+msgid ""
+"Today's limit runs out before everyone gets it. About %(n)s texts will go "
+"out after midnight Pacific, when it resets."
+msgstr ""
+"Današnji limit se potroši prije nego što svi dobiju poruku. Oko %(n)s poruka"
+" otići će nakon ponoći po pacifičkom vremenu, kad se limit resetuje."
+
+#: templates/poruke/preview.html
+msgid ""
+"It's quiet hours. Sending starts %(t)s unless the message is marked urgent."
+msgstr ""
+"Sada su tihi sati. Slanje počinje %(t)s, osim ako je poruka označena kao "
+"hitna."
+
+#: templates/poruke/preview.html
+msgid "%(n)s characters with the STOP line"
+msgstr "%(n)s znakova sa STOP rečenicom"
+
+#: templates/poruke/replies.html
+msgid "No replies yet. When someone texts the STLIC number, it shows up here."
+msgstr ""
+"Još nema odgovora. Kad neko pošalje poruku na STLIC broj, pojavit će se "
+"ovdje."
+
+#: templates/poruke/replies.html
+msgid "Conversations"
+msgstr "Prepiske"
+
+#: templates/poruke/replies.html
+msgid "Unread"
+msgstr "Nepročitano"
+
+#: templates/poruke/replies.html
+msgid "Conversation"
+msgstr "Prepiska"
+
+#: templates/poruke/replies.html
+msgid "not a contact"
+msgstr "nije kontakt"
+
+#: templates/poruke/replies.html
+msgid "Add as contact"
+msgstr "Dodaj kao kontakt"
+
+#: templates/poruke/replies.html
+msgid "Picture sent"
+msgstr "Poslana slika"
+
+#: templates/poruke/replies.html
+msgid "This person opted out. You can reply only after they text START."
+msgstr "Ova osoba se odjavila. Možete odgovoriti tek kad pošalje START."
+
+#: templates/poruke/replies.html
+msgid "Write a reply… The STOP line is added automatically."
+msgstr "Napišite odgovor… STOP rečenica se dodaje automatski."
+
+#: templates/poruke/settings.html
+msgid "Users, templates and passwords are managed in"
+msgstr "Korisnici, šabloni i lozinke uređuju se u"
+
+#: templates/poruke/settings.html
+msgid "Save settings"
+msgstr "Sačuvaj postavke"
+
+#: templates/poruke/settings.html
+msgid "Sending mode"
+msgstr "Način slanja"
+
+#: templates/poruke/settings.html
+msgid "Live"
+msgstr "Uživo"
+
+#: templates/poruke/settings.html
+msgid "Simulation"
+msgstr "Simulacija"
+
+#: templates/poruke/settings.html
+msgid "Incoming messages webhook (HTTP POST):"
+msgstr "Webhook za dolazne poruke (HTTP POST):"
+
+#: templates/poruke/settings.html
+msgid "Delivery status (sent automatically with each text):"
+msgstr "Status isporuke (šalje se automatski uz svaku poruku):"
+
+#: templates/poruke/settings.html
+msgid "Change the mode with SMS_BACKEND in Render → Environment."
+msgstr "Način slanja mijenja se postavkom SMS_BACKEND u Render → Environment."
+
+#: templates/poruke/settings.html
+msgid "Recent activity"
+msgstr "Nedavne aktivnosti"
+
+#: templates/poruke/settings.html
+msgid "Nothing yet."
+msgstr "Još ništa."
+
+#: templates/public/base.html
+msgid "Sign up for texts"
+msgstr "Prijava za SMS obavještenja"
+
+#: templates/public/base.html
+msgid "SMS terms"
+msgstr "Uslovi za SMS"
+
+#: templates/public/base.html
+msgid "Privacy"
+msgstr "Privatnost"
+
+#: templates/public/join.html
+msgid "Thank you!"
+msgstr "Hvala!"
+
+#: templates/public/join.html
+msgid ""
+"This number had opted out of STLIC texts. To start getting them again, text "
+"START to our number."
+msgstr ""
+"Ovaj broj je bio odjavljen sa STLIC poruka. Da ih ponovo primate, pošaljite "
+"START na naš broj."
+
+#: templates/public/join.html
+msgid ""
+"You're signed up. A welcome text is on its way. Reply STOP at any time to "
+"opt out."
+msgstr ""
+"Prijavljeni ste. Poruka dobrodošlice je na putu. Odgovorite STOP u bilo "
+"kojem trenutku za odjavu."
+
+#: templates/public/join.html
+msgid "Get STLIC texts"
+msgstr "Primajte STLIC poruke"
+
+#: templates/public/join.html
+msgid ""
+"Announcements, events and notices from the St. Louis Islamic Center. Message"
+" frequency varies."
+msgstr ""
+"Obavještenja, događaji i vijesti St. Louis Islamskog centra. Broj poruka "
+"varira."
+
+#: templates/public/join.html
+msgid "Sign up"
+msgstr "Prijavi se"
+
+#: templates/public/privacy.html
+msgid "Privacy policy"
+msgstr "Politika privatnosti"
+
+#: templates/public/privacy.html
+msgid "Privacy policy for STLIC texts"
+msgstr "Politika privatnosti za STLIC poruke"
+
+#: templates/public/privacy.html
+msgid ""
+"The St. Louis Islamic Center collects your name, mobile number and the lists"
+" you join so we can send you the texts you asked for. We also keep a record "
+"of when and how you agreed, the messages we sent you and your replies."
+msgstr ""
+"St. Louis Islamski centar prikuplja vaše ime, broj mobitela i liste na koje "
+"se prijavite kako bismo vam slali poruke koje ste tražili. Čuvamo i zapis o "
+"tome kada i kako ste dali saglasnost, poruke koje smo vam poslali i vaše "
+"odgovore."
+
+#: templates/public/privacy.html
+msgid ""
+"We use this information only to run our community text messages. We do not "
+"sell, rent or share your mobile number or consent with third parties or "
+"affiliates for marketing or promotional purposes. Text messaging originator "
+"opt-in data and consent will not be shared with any third parties."
+msgstr ""
+"Ove podatke koristimo samo za slanje poruka džematu. Vaš broj mobitela i "
+"saglasnost ne prodajemo, ne iznajmljujemo i ne dijelimo s trećim stranama "
+"ili povezanim organizacijama u marketinške ili promotivne svrhe. Podaci o "
+"prijavi i saglasnosti za SMS poruke neće se dijeliti ni s jednom trećom "
+"stranom."
+
+#: templates/public/privacy.html
+msgid ""
+"Our texting provider (Twilio) processes your number only to deliver messages"
+" for us."
+msgstr ""
+"Naš pružalac SMS usluge (Twilio) koristi vaš broj samo da isporuči naše "
+"poruke."
+
+#: templates/public/privacy.html
+msgid ""
+"You can stop texts at any time by replying STOP. To ask us to update or "
+"delete your information, contact the STLIC office."
+msgstr ""
+"Poruke možete prekinuti u bilo kojem trenutku odgovorom STOP. Za izmjenu ili"
+" brisanje vaših podataka obratite se STLIC uredu."
+
+#: templates/public/terms.html
+msgid "Program:"
+msgstr "Program:"
+
+#: templates/public/terms.html
+msgid ""
+"STLIC community texts from the St. Louis Islamic Center: announcements, "
+"events, prayer and janaza notices, programs and volunteer requests."
+msgstr ""
+"STLIC poruke za džemat od St. Louis Islamskog centra: obavještenja, "
+"događaji, obavještenja o namazu i dženazama, programi i pozivi volonterima."
+
+#: templates/public/terms.html
+msgid "How you join:"
+msgstr "Kako se prijaviti:"
+
+#: templates/public/terms.html
+msgid ""
+"by texting a list keyword to our number, by signing up on our sign-up page, "
+"or by giving us your consent in writing or in person."
+msgstr ""
+"slanjem ključne riječi liste na naš broj, prijavom na našoj stranici za "
+"prijavu ili davanjem saglasnosti pismeno ili lično."
+
+#: templates/public/terms.html
+msgid "Frequency:"
+msgstr "Učestalost:"
+
+#: templates/public/terms.html
+msgid "message frequency varies, usually a few messages a month."
+msgstr "broj poruka varira, obično nekoliko mjesečno."
+
+#: templates/public/terms.html
+msgid "Cost:"
+msgstr "Cijena:"
+
+#: templates/public/terms.html
+msgid "message and data rates may apply."
+msgstr "mogu se naplatiti troškovi poruka i podataka."
+
+#: templates/public/terms.html
+msgid "Opt out:"
+msgstr "Odjava:"
+
+#: templates/public/terms.html
+msgid ""
+"reply STOP at any time to stop all texts. You'll get one confirmation and "
+"nothing more. Reply START to sign up again."
+msgstr ""
+"odgovorite STOP u bilo kojem trenutku da prekinete sve poruke. Dobit ćete "
+"jednu potvrdu i ništa više. Odgovorite START za ponovnu prijavu."
+
+#: templates/public/terms.html
+msgid "Help:"
+msgstr "Pomoć:"
+
+#: templates/public/terms.html
+msgid "reply HELP"
+msgstr "odgovorite HELP"
+
+#: templates/public/terms.html
+msgid "Carriers are not liable for delayed or undelivered messages."
+msgstr "Operateri ne odgovaraju za zakašnjele ili neisporučene poruke."
+
+#: templates/registration/login.html
+msgid "Sign in"
+msgstr "Prijava"
+
+#: templates/registration/login.html
+msgid ""
+"Announcements, events and janaza notices by text message for the whole "
+"community."
+msgstr "Obavještenja, događaji i dženaze putem SMS poruka za cijeli džemat."
+
+#: templates/registration/login.html
+msgid "Enter the username and password you got from the administrator."
+msgstr "Unesite korisničko ime i lozinku koje ste dobili od administratora."
+
+#: templates/registration/login.html
+msgid "Wrong username or password."
+msgstr "Pogrešno korisničko ime ili lozinka."
+
+#: templates/registration/login.html
+msgid "Username"
+msgstr "Korisničko ime"
+
+#: templates/registration/login.html
+msgid "Password"
+msgstr "Lozinka"
+
+#: templates/registration/login.html
+msgid "Log in"
+msgstr "Prijavi se"

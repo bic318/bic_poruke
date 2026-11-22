@@ -1,0 +1,10 @@
+{% extends "public/base.html" %}{% load i18n %}
+{% block title %}{% translate "Privacy policy" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Privacy policy for STLIC texts" %}</h1>
+<p>{% translate "The St. Louis Islamic Center collects your name, mobile number and the lists you join so we can send you the texts you asked for. We also keep a record of when and how you agreed, the messages we sent you and your replies." %}</p>
+<p>{% translate "We use this information only to run our community text messages. We do not sell, rent or share your mobile number or consent with third parties or affiliates for marketing or promotional purposes. Text messaging originator opt-in data and consent will not be shared with any third parties." %}</p>
+<p>{% translate "Our texting provider (Twilio) processes your number only to deliver messages for us." %}</p>
+<p>{% translate "You can stop texts at any time by replying STOP. To ask us to update or delete your information, contact the STLIC office." %}{% if ORG_CONTACT_EMAIL %} {{ ORG_CONTACT_EMAIL }}{% endif %}</p>
+<p><a href="{% url 'terms' %}">{% translate "SMS terms" %}</a></p>
+{% endblock %}

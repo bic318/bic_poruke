@@ -1,0 +1,323 @@
+import io
+from unittest import mock
+
+from django.contrib.auth.models import User
+from django.test import Client, TestCase, override_settings
+
+from .models import AppSettings, Contact, ContactList, ImportJob, Inbound, Membership, Message, Recipient
+from .services import importer, links, sender
+from .services.inbound import handle_inbound, handle_status
+from .services.phones import PhoneError, normalize
+from .services.text import count_segments, estimate, strip_stop_line, transliterate, with_footer
+
+FOOTER = "Reply STOP to opt out."
+EN = override_settings(LANGUAGE_CODE="en")  # assertions below use the English texts
+
+
+@EN
+class TextTests(TestCase):
+    def test_footer_added_once(self):
+        self.assertEqual(with_footer("Hello", FOOTER), "Hello\nReply STOP to opt out.")
+        self.assertEqual(with_footer("Hello\nReply STOP to opt out.", FOOTER), "Hello\nReply STOP to opt out.")
+        self.assertEqual(with_footer("Hello. stop to opt out", FOOTER), "Hello.\nReply STOP to opt out.")
+        self.assertEqual(with_footer("Hello Odgovorite STOP za odjavu.", FOOTER), "Hello\nReply STOP to opt out.")
+
+    def test_strip_reports_duplicate(self):
+        self.assertEqual(strip_stop_line("Hi Reply STOP to opt out"), ("Hi", True))
+        self.assertEqual(strip_stop_line("Please STOP by the office"), ("Please STOP by the office", False))
+
+    def test_segments(self):
+        self.assertEqual(count_segments("a" * 160).segments, 1)
+        self.assertEqual(count_segments("a" * 161).segments, 2)
+        self.assertEqual(count_segments("a" * 306).segments, 2)
+        self.assertEqual(count_segments("a" * 307).segments, 3)
+        self.assertEqual(count_segments("{" * 80).units, 160)
+        emoji = count_segments("Hi 🙂")
+        self.assertFalse(emoji.gsm)
+        self.assertEqual(emoji.single_limit, 70)
+
+    def test_transliteration_keeps_gsm(self):
+        self.assertTrue(count_segments(transliterate("Hodžić đak’s “test”")).gsm)
+        self.assertFalse(count_segments("Hodžić").gsm)
+
+    def test_estimate_counts_footer_and_name(self):
+        e = estimate("Selam {ime}!", FOOTER)
+        self.assertEqual(e.units, len("Selam XXXXXXXXXX!\nReply STOP to opt out."))
+
+
+@EN
+class LinkTests(TestCase):
+    def test_blocks_short_links(self):
+        blocked = AppSettings.get().blocked_domains
+        self.assertEqual(links.blocked_hosts("Sign up https://forms.gle/abc", blocked), ["forms.gle"])
+        self.assertEqual(links.blocked_hosts("see bit.ly/xyz now", blocked), ["bit.ly"])
+        self.assertEqual(links.blocked_hosts("https://docs.google.com/forms/d/e/1/viewform", blocked), [])
+        self.assertEqual(links.blocked_hosts("https://www.stlic.org/events", blocked), [])
+
+
+@EN
+class PhoneTests(TestCase):
+    def test_normalize(self):
+        self.assertEqual(normalize("(314) 555-0142"), "+13145550142")
+        self.assertEqual(normalize("314.555.0142"), "+13145550142")
+        self.assertEqual(normalize("+1 314 555 0142"), "+13145550142")
+        for bad in ["314-555-01", "+44 20 7946 0000", "", "(314) 555-0199 / (314) 555-0188"]:
+            with self.assertRaises(PhoneError):
+                normalize(bad)
+
+
+def make_contact(phone, first="Amina", last="Hodžić", status="active", lists=()):
+    c = Contact.objects.create(phone=phone, first_name=first, last_name=last, status=status, opt_in_source="Test")
+    for lst in lists:
+        Membership.objects.create(contact=c, contact_list=lst)
+    return c
+
+
+@EN
+class SendingTests(TestCase):
+    def setUp(self):
+        self.vol = ContactList.objects.create(name="Volunteers", keyword="VOLONTER")
+        self.ann = ContactList.objects.create(name="Announcements")
+        self.board = ContactList.objects.create(name="Board")
+        self.a = make_contact("+13145550142", lists=[self.vol, self.ann])
+        self.b = make_contact("+13145557720", "Emir", "Begić", lists=[self.vol])
+        self.c = make_contact("+13145556634", "Merima", "T", status="opted_out", lists=[self.ann])
+        self.d = make_contact("+13145553017", "Jasmina", "S", lists=[self.ann, self.board])
+        self.e = Contact.objects.create(phone="+13145558841", opt_in_source="")
+        Membership.objects.create(contact=self.e, contact_list=self.ann)
+
+    def _msg(self, body="Selam {ime}! Iftar Saturday."):
+        m = Message.objects.create(body=body)
+        m.include_lists.set([self.vol, self.ann])
+        m.exclude_lists.set([self.board])
+        return m
+
+    def test_audience_dedupes_and_filters(self):
+        p = sender.preview(self._msg())
+        aud = p["audience"]
+        self.assertEqual(aud.on_lists, 6)
+        self.assertEqual(aud.duplicates, 1)
+        self.assertEqual(aud.left_out, 1)
+        self.assertEqual(aud.opted_out, 1)
+        self.assertEqual(aud.missing_consent, 1)
+        self.assertEqual(sorted(c.phone for c in aud.contacts), ["+13145550142", "+13145557720"])
+
+    @override_settings(SMS_BACKEND="console")
+    def test_queue_and_send(self):
+        m = self._msg()
+        self.assertEqual(sender.queue_message(m), 2)
+        with mock.patch("poruke.services.limits.in_quiet_hours", return_value=False):
+            self.assertEqual(sender.process_queue(), 2)
+        m.refresh_from_db()
+        self.assertEqual(m.status, Message.Status.SENT)
+        r = m.recipients.get(phone="+13145557720")
+        self.assertEqual(r.body, "Selam Emir! Iftar Saturday.\nReply STOP to opt out.")
+        self.assertEqual(r.status, "delivered")
+
+    @override_settings(SMS_BACKEND="console")
+    def test_quiet_hours_hold_non_urgent(self):
+        m = self._msg()
+        sender.queue_message(m)
+        with mock.patch("poruke.services.limits.in_quiet_hours", return_value=True):
+            self.assertEqual(sender.process_queue(), 0)
+
+    @override_settings(SMS_BACKEND="console")
+    def test_daily_limit_respected(self):
+        s = AppSettings.get()
+        s.daily_limit, s.mekteb_reserve = 301, 300
+        s.save()
+        sender.queue_message(self._msg())
+        with mock.patch("poruke.services.limits.in_quiet_hours", return_value=False):
+            self.assertEqual(sender.process_queue(), 1)
+
+
+@EN
+@override_settings(SMS_BACKEND="console")
+class InboundTests(TestCase):
+    def setUp(self):
+        self.vol = ContactList.objects.create(name="Volunteers", keyword="VOLONTER", welcome_text="Welcome!")
+        self.a = make_contact("+13145550142", lists=[self.vol])
+
+    def test_stop_opts_out(self):
+        handle_inbound({"From": "+13145550142", "Body": "Stop", "MessageSid": "SM1", "OptOutType": "STOP"})
+        self.a.refresh_from_db()
+        self.assertEqual(self.a.status, "opted_out")
+
+    def test_start_opts_back_in(self):
+        self.a.opt_out("x")
+        handle_inbound({"From": "+13145550142", "Body": "START", "MessageSid": "SM2"})
+        self.a.refresh_from_db()
+        self.assertEqual(self.a.status, "active")
+
+    def test_keyword_join_new_number(self):
+        ib = handle_inbound({"From": "+16365552290", "Body": " volonter ", "MessageSid": "SM3"})
+        c = Contact.objects.get(phone="+16365552290")
+        self.assertTrue(c.memberships.filter(contact_list=self.vol).exists())
+        self.assertIn("Keyword VOLONTER", c.opt_in_source)
+        self.assertEqual(ib.keyword_list, self.vol)
+        self.assertTrue(Recipient.objects.filter(phone="+16365552290", body__startswith="Welcome!").exists())
+
+    def test_reply_saved_unread(self):
+        ib = handle_inbound({"From": "+13145550142", "Body": "Count me in", "MessageSid": "SM4"})
+        self.assertIsNone(ib.read_at)
+        self.assertIsNone(handle_inbound({"From": "+13145550142", "Body": "Count me in", "MessageSid": "SM4"}))
+
+    def test_status_callback_and_errors(self):
+        m = Message.objects.create(body="x")
+        r = Recipient.objects.create(message=m, contact=self.a, phone=self.a.phone, body="x", twilio_sid="SMx",
+                                     status="sent")
+        handle_status({"MessageSid": "SMx", "MessageStatus": "undelivered", "ErrorCode": "21610"})
+        r.refresh_from_db()
+        self.a.refresh_from_db()
+        self.assertEqual(r.status, "undelivered")
+        self.assertEqual(self.a.status, "opted_out")
+
+
+@EN
+class ImportTests(TestCase):
+    CSV = (
+        "Phone Number,First Name,Last Name,Groups,Status,Created At\n"
+        "(314) 555-0142,Amina,Hodžić,\"Volunteers, Announcements\",Subscribed,2024-03-10\n"
+        "314-555-01,Dino,K,Announcements,Subscribed,\n"
+        "+1 314 555 0142,Amina,Hodžić,Sisters,Subscribed,\n"
+        "6185552266,Mirza,H,Announcements,Unsubscribed,\n"
+    ).encode()
+
+    def test_import(self):
+        ContactList.objects.create(name="Announcements")
+        job = ImportJob.objects.create(file_name="textedly.csv", data=self.CSV, options={"default_source": "Textedly"})
+        headers, _ = importer.read_table(job.data, job.file_name)
+        job.mapping = importer.guess_mapping(headers)
+        self.assertEqual(job.mapping["Groups"], "lists")
+        res = importer.analyze(job)
+        st = res["stats"]
+        self.assertEqual((st["new"], st["duplicates"], st["invalid"], st["opted_out"]), (2, 1, 1, 1))
+        self.assertEqual(res["new_lists"], ["Sisters", "Volunteers"])
+        importer.analyze(job, commit=True)
+        a = Contact.objects.get(phone="+13145550142")
+        self.assertEqual(sorted(m.contact_list.name for m in a.memberships.all()), ["Announcements", "Sisters", "Volunteers"])
+        self.assertEqual(Contact.objects.get(phone="+16185552266").status, "opted_out")
+
+    def test_existing_opt_out_not_reactivated(self):
+        c = make_contact("+13145550142")
+        c.opt_out("STOP")
+        job = ImportJob.objects.create(file_name="x.csv", data=self.CSV, options={"default_source": "T"})
+        job.mapping = importer.guess_mapping(importer.read_table(job.data, job.file_name)[0])
+        importer.analyze(job, commit=True)
+        c.refresh_from_db()
+        self.assertEqual(c.status, "opted_out")
+
+
+@EN
+@override_settings(SMS_BACKEND="console")
+class ScreenTests(TestCase):
+    """Every screen loads, and the main flow works through the web pages."""
+
+    def setUp(self):
+        self.user = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
+        self.client = Client()
+        self.client.force_login(self.user)
+        self.vol = ContactList.objects.create(name="Volunteers", keyword="VOLONTER")
+        self.a = make_contact("+13145550142", lists=[self.vol])
+        Inbound.objects.create(phone=self.a.phone, contact=self.a, body="Hi")
+
+    def test_pages_load(self):
+        for url in ["/", "/contacts/", f"/contacts/?c={self.a.pk}&q=hodzic", "/contacts/?sort=phone&dir=desc",
+                    "/compose/", "/messages/", "/replies/13145550142/", "/import/", "/settings/",
+                    f"/lists/{self.vol.pk}/", "/lists/new/", "/contacts/new/", f"/contacts/{self.a.pk}/edit/",
+                    "/join/", "/privacy/", "/terms/", "/healthz"]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_search_last_name_without_diacritics_and_phone(self):
+        b = make_contact("+16365559902", "Nermin", "Čaušević")
+        r = self.client.get("/contacts/?q=causevic")
+        self.assertContains(r, "Čaušević")
+        self.assertNotContains(r, "Hodžić, Amina")
+        r = self.client.get("/contacts/?q=555-99")
+        self.assertContains(r, "Čaušević")
+        self.assertTrue(b.pk)
+
+    def test_compose_preview_send(self):
+        r = self.client.post("/compose/", {"include_lists": [self.vol.pk], "body": "Sign up https://bit.ly/x",
+                                           "when": "now"})
+        self.assertContains(r, "short link")
+        r = self.client.post("/compose/", {"include_lists": [self.vol.pk],
+                                           "body": "Selam {ime}! Iftar Sat. Reply STOP to opt out", "when": "now"})
+        self.assertEqual(r.status_code, 302)
+        msg = Message.objects.get(kind="broadcast")
+        self.assertEqual(msg.body, "Selam {ime}! Iftar Sat.")
+        r = self.client.get(f"/messages/{msg.pk}/preview/")
+        self.assertContains(r, "Send 1 SMS · 1 people")
+        self.client.post(f"/messages/{msg.pk}/send/")
+        self.assertEqual(msg.recipients.count(), 1)
+        self.assertEqual(msg.recipients.get().body, "Selam Amina! Iftar Sat.\nReply STOP to opt out.")
+        self.assertContains(self.client.get(f"/messages/{msg.pk}/"), "Iftar Sat.")
+
+    def test_picture_upload_and_public_url(self):
+        from PIL import Image
+
+        buf = io.BytesIO()
+        Image.new("RGB", (2400, 1800), (11, 61, 42)).save(buf, "PNG")
+        buf.seek(0)
+        buf.name = "flyer.png"
+        r = self.client.post("/compose/", {"include_lists": [self.vol.pk], "body": "Flyer", "when": "now",
+                                           "picture": buf})
+        self.assertEqual(r.status_code, 302)
+        msg = Message.objects.get(kind="broadcast")
+        self.assertTrue(msg.is_mms)
+        self.assertLessEqual(msg.media.size, 600 * 1024)
+        resp = Client().get(msg.media.path)
+        self.assertEqual(resp["Content-Type"], "image/jpeg")
+
+    @override_settings(SMS_BACKEND="twilio", TWILIO_AUTH_TOKEN="secret", TWILIO_SKIP_SIGNATURE=False)
+    def test_webhook_rejects_bad_signature(self):
+        r = Client().post("/twilio/odgovor/", {"From": "+13145550142", "Body": "hi"})
+        self.assertEqual(r.status_code, 403)
+
+    def test_webhook_inbound(self):
+        r = Client().post("/twilio/odgovor/", {"From": "+13145550142", "Body": "STOP", "MessageSid": "SMz"})
+        self.assertEqual(r.status_code, 200)
+        self.a.refresh_from_db()
+        self.assertEqual(self.a.status, "opted_out")
+
+    def test_reply(self):
+        r = self.client.post("/replies/13145550142/send/", {"body": "Jazakallah khair!"})
+        self.assertEqual(r.status_code, 302)
+        rec = Recipient.objects.get(message__kind="reply")
+        self.assertEqual(rec.body, "Jazakallah khair!\nReply STOP to opt out.")
+
+    def test_join_page(self):
+        self.vol.public_join = True
+        self.vol.save()
+        r = Client().post("/join/", {"first_name": "Tarik", "last_name": "V", "phone": "(636) 555-2290",
+                                    "lists": [self.vol.pk], "consent": "on"})
+        self.assertContains(r, "Thank you")
+        c = Contact.objects.get(phone="+16365552290")
+        self.assertIn("Web sign-up form", c.opt_in_source)
+
+
+@override_settings(SMS_BACKEND="console")
+class LanguageTests(TestCase):
+    def test_home_is_bosnian_by_default_with_switch(self):
+        r = Client().get("/")
+        self.assertContains(r, "Prijava")
+        self.assertContains(r, "Korisničko ime")
+        self.assertContains(r, 'value="en"')
+        self.assertContains(r, "poruke/logo.png")
+
+    def test_switch_to_english_and_back(self):
+        c = Client()
+        c.post("/i18n/setlang/", {"language": "en", "next": "/"})
+        self.assertContains(c.get("/"), "Username")
+        c.post("/i18n/setlang/", {"language": "bs", "next": "/"})
+        self.assertContains(c.get("/"), "Korisničko ime")
+
+    def test_app_screens_in_bosnian(self):
+        user = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
+        c = Client()
+        c.force_login(user)
+        ContactList.objects.create(name="Volunteers")
+        self.assertContains(c.get("/"), "Nova poruka")
+        self.assertContains(c.get("/compose/"), "Pregled primalaca")
+        self.assertContains(c.get("/contacts/"), "Traži po prezimenu ili telefonu")
+        self.assertContains(c.get("/join/"), "Prijava za SMS obavještenja")

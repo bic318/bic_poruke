@@ -1,0 +1,15 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestEnabled": false,
+  "files.exclude": {
+    "**/__pycache__": true,
+    "staticfiles": true
+  },
+  "emmet.includeLanguages": {
+    "django-html": "html"
+  },
+  "files.associations": {
+    "**/templates/**/*.html": "django-html"
+  }
+}

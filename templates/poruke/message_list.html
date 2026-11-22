@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load humanize i18n %}
+{% block title %}{% translate "Sent messages" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Sent messages" %}</h1></div><a class="btn pri" href="{% url 'compose' %}">{% translate "New message" %}</a></div>
+
+{% if drafts %}
+<div class="card">
+  <div class="pad" style="padding-bottom:0"><h2>{% translate "Drafts" %}</h2></div>
+  <div class="tbl-wrap"><table class="tbl"><tbody>
+  {% for m in drafts %}<tr><td><a class="namelink" href="{% url 'message_preview' m.pk %}">{{ m.title }}</a></td><td class="small muted">{{ m.audience_label }}</td><td class="small muted">{{ m.created_at|date:"SHORT_DATETIME_FORMAT" }}</td><td class="num"><a href="{% url 'compose_edit' m.pk %}">{% translate "Edit" %}</a></td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endif %}
+
+<div class="card tbl-wrap">
+  <table class="tbl">
+    <thead><tr><th>{% translate "Message" %}</th><th>{% translate "To" %}</th><th>{% translate "Status" %}</th><th class="num">{% translate "People" %}</th><th class="num">{% translate "Delivered" %}</th><th class="num">{% translate "Problems" %}</th><th>{% translate "Sent by" %}</th></tr></thead>
+    <tbody>
+    {% for m in page %}
+      <tr>
+        <td><a class="namelink" href="{% url 'message_detail' m.pk %}">{{ m.title }}</a>{% if m.media_id %} <span class="pill neutral">{% translate "Picture" %}</span>{% endif %}<div class="small muted">{% if m.status == 'scheduled' %}{% translate "Scheduled" %} {{ m.scheduled_at|date:"SHORT_DATETIME_FORMAT" }}{% else %}{{ m.queued_at|default:m.created_at|date:"SHORT_DATETIME_FORMAT" }}{% endif %}</div></td>
+        <td class="small">{{ m.audience_label }}</td>
+        <td><span class="pill {% if m.status == 'sent' %}good{% elif m.status == 'cancelled' %}muted{% else %}neutral{% endif %}">{{ m.get_status_display }}</span></td>
+        <td class="num">{{ m.n|intcomma }}</td><td class="num">{{ m.n_delivered|intcomma }}</td><td class="num">{{ m.n_problem|intcomma }}</td>
+        <td class="small muted">{{ m.created_by.get_username|default:"—" }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="muted" style="padding:28px">{% translate "Nothing sent yet." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.paginator.num_pages > 1 %}<div class="actions">{% if page.has_previous %}<a class="btn sm" href="?page={{ page.previous_page_number }}">← {% translate "Newer" %}</a>{% endif %}{% if page.has_next %}<a class="btn sm" href="?page={{ page.next_page_number }}">{% translate "Older" %} →</a>{% endif %}</div>{% endif %}
+{% endblock %}

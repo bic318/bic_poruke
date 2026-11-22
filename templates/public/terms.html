@@ -1,0 +1,13 @@
+{% extends "public/base.html" %}{% load i18n %}
+{% block title %}{% translate "SMS terms" %}{% endblock %}
+{% block content %}
+<h1>{% translate "SMS terms" %}</h1>
+<p><b>{% translate "Program:" %}</b> {% translate "STLIC community texts from the St. Louis Islamic Center: announcements, events, prayer and janaza notices, programs and volunteer requests." %}{% if lists %} ({% for l in lists %}{{ l.name }}{% if not forloop.last %}, {% endif %}{% endfor %}){% endif %}</p>
+<p><b>{% translate "How you join:" %}</b> {% translate "by texting a list keyword to our number, by signing up on our sign-up page, or by giving us your consent in writing or in person." %} <a href="{% url 'join' %}">{% translate "Sign up for texts" %}</a></p>
+<p><b>{% translate "Frequency:" %}</b> {% translate "message frequency varies, usually a few messages a month." %}</p>
+<p><b>{% translate "Cost:" %}</b> {% translate "message and data rates may apply." %}</p>
+<p><b>{% translate "Opt out:" %}</b> {% translate "reply STOP at any time to stop all texts. You'll get one confirmation and nothing more. Reply START to sign up again." %}</p>
+<p><b>{% translate "Help:" %}</b> {% translate "reply HELP" %}{% if ORG_CONTACT_EMAIL %}, {{ ORG_CONTACT_EMAIL }}{% endif %}{% if ORG_CONTACT_PHONE %}, {{ ORG_CONTACT_PHONE }}{% endif %}.</p>
+<p>{% translate "Carriers are not liable for delayed or undelivered messages." %}</p>
+<p><a href="{% url 'privacy' %}">{% translate "Privacy policy" %}</a></p>
+{% endblock %}

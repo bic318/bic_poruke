@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Settings" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Settings" %}</h1><p>{% translate "Users, templates and passwords are managed in" %} <a href="/admin/">Admin</a>.</p></div></div>
+<div class="two">
+  <form method="post" class="a card pad">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}{% include "poruke/_field.html" %}{% endfor %}
+    <button class="btn pri" type="submit">{% translate "Save settings" %}</button>
+  </form>
+  <aside class="b" style="display:flex;flex-direction:column;gap:16px">
+    <div class="card pad small">
+      <h2>Twilio</h2>
+      <div class="row"><span class="muted">{% translate "Sending mode" %}</span><b>{% if backend == 'twilio' %}{% translate "Live" %}{% else %}{% translate "Simulation" %}{% endif %}</b></div>
+      <div style="margin-top:8px">{% translate "Incoming messages webhook (HTTP POST):" %}<br><code>{{ webhook }}</code></div>
+      <div style="margin-top:8px">{% translate "Delivery status (sent automatically with each text):" %}<br><code>{{ status_url }}</code></div>
+      <p class="muted">{% translate "Change the mode with SMS_BACKEND in Render → Environment." %}</p>
+    </div>
+    <div class="card pad small">
+      <h2>{% translate "Recent activity" %}</h2>
+      {% for a in audit %}<div style="padding:4px 0;border-bottom:1px solid var(--line2)"><span class="muted">{{ a.created_at|date:"SHORT_DATETIME_FORMAT" }}</span> · {{ a.user.get_username|default:"system" }} · {{ a.action }} {{ a.detail }}</div>{% empty %}<div class="muted">{% translate "Nothing yet." %}</div>{% endfor %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

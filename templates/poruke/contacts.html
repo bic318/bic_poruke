@@ -1,0 +1,118 @@
+{% extends "base.html" %}{% load humanize poruke_tags i18n %}
+{% block title %}{% translate "Contacts" %}{% endblock %}
+{% block content %}
+<div class="head">
+  <div class="grow"><h1>{% translate "Contacts" %}</h1>
+    <p>{% blocktranslate trimmed with a=counts.all|intcomma b=counts.active|intcomma c=counts.opted_out|intcomma d=counts.invalid|intcomma %}{{ a }} contacts · {{ b }} can receive · {{ c }} opted out · {{ d }} invalid{% endblocktranslate %}</p></div>
+  {% if is_admin %}<a class="btn" href="{% url 'import' %}">{% translate "Import contacts" %}</a>{% endif %}
+  {% if can_send %}<a class="btn pri" href="{% url 'contact_new' %}">{% translate "Add contact" %}</a>{% endif %}
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+  <form method="get" style="flex:1 1 320px;display:flex;gap:8px">
+    <label class="sr-only" for="q">{% translate "Search last name or phone" %}</label>
+    <input type="search" id="q" name="q" value="{{ q }}" placeholder="{% translate 'Search last name or phone, e.g. Begić or 555-77' %}" style="flex:1" autofocus>
+    <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="dir" value="{% if desc %}desc{% else %}asc{% endif %}"><input type="hidden" name="status" value="{{ status }}">
+    <button class="btn" type="submit">{% translate "Search" %}</button>
+  </form>
+  <div class="chips" role="group" aria-label="{% translate 'Filter by status' %}">
+    <a class="chip {% if status == 'all' %}on{% endif %}" href="{{ status_urls.all }}">{% translate "All" %} {{ counts.all|intcomma }}</a>
+    <a class="chip {% if status == 'active' %}on{% endif %}" href="{{ status_urls.active }}">{% translate "Can receive" %} {{ counts.active|intcomma }}</a>
+    <a class="chip {% if status == 'opted_out' %}on{% endif %}" href="{{ status_urls.opted_out }}">{% translate "Opted out" %} {{ counts.opted_out|intcomma }}</a>
+    <a class="chip {% if status == 'invalid' %}on{% endif %}" href="{{ status_urls.invalid }}">{% translate "Invalid" %} {{ counts.invalid|intcomma }}</a>
+  </div>
+</div>
+
+<div class="two">
+  <div class="a card">
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr>
+        <th aria-sort="{% if sort == 'last' %}{% if desc %}descending{% else %}ascending{% endif %}{% else %}none{% endif %}"><a class="sortlink" href="{{ sort_last_url }}">{% translate "Last name, first" %} <span aria-hidden="true">{% if sort == 'last' %}{% if desc %}▼{% else %}▲{% endif %}{% else %}↕{% endif %}</span></a></th>
+        <th aria-sort="{% if sort == 'phone' %}{% if desc %}descending{% else %}ascending{% endif %}{% else %}none{% endif %}"><a class="sortlink" href="{{ sort_phone_url }}">{% translate "Phone" %} <span aria-hidden="true">{% if sort == 'phone' %}{% if desc %}▼{% else %}▲{% endif %}{% else %}↕{% endif %}</span></a></th>
+        <th>{% translate "Lists" %}</th><th>{% translate "Status" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for c in page %}
+        <tr {% if c.pk == selected_id %}class="sel"{% endif %}>
+          <td><a class="namelink" href="{{ row_url }}{{ c.pk }}">{% if c.has_name %}{{ c.sort_name }}{% else %}({% translate "no name" %}){% endif %}</a></td>
+          <td class="nowrap" style="font-variant-numeric:tabular-nums">{{ c.phone|phone }}</td>
+          <td class="small muted">{% for m in c.memberships.all %}{{ m.contact_list.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "No lists" %}{% endfor %}</td>
+          <td><span class="pill {% if c.status == 'active' and c.opt_in_source %}good{% elif c.status == 'invalid' %}warn{% else %}muted{% endif %}">{% if c.status == 'active' and not c.opt_in_source %}{% translate "No consent" %}{% else %}{{ c.get_status_display }}{% endif %}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="muted" style="padding:28px;text-align:center">{% if q %}{% blocktranslate trimmed %}No contacts match “{{ q }}”.{% endblocktranslate %}{% else %}{% translate "No contacts yet." %}{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <div class="pad small muted" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      {% blocktranslate trimmed with n=page.paginator.count|intcomma %}{{ n }} shown{% endblocktranslate %}
+      {% if page.has_previous %}<a href="{{ row_url|cut:'&c=' }}&page={{ page.previous_page_number }}">← {% translate "Previous" %}</a>{% endif %}
+      {% if page.paginator.num_pages > 1 %}{% blocktranslate trimmed with a=page.number b=page.paginator.num_pages %}Page {{ a }} of {{ b }}{% endblocktranslate %}{% endif %}
+      {% if page.has_next %}<a href="{{ row_url|cut:'&c=' }}&page={{ page.next_page_number }}">{% translate "Next" %} →</a>{% endif %}
+    </div>
+  </div>
+
+  <aside class="b card pad" aria-label="{% translate 'Contact details' %}">
+    {% if sel %}{% with c=sel.c %}
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:16px">
+        <div class="avatar lg">{{ c.initials }}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:19px;font-weight:700">{% if c.has_name %}{{ c.first_name }} {{ c.last_name }}{% else %}{% translate "No name saved" %}{% endif %}</div>
+          <div style="font-size:16px;font-variant-numeric:tabular-nums">+1 {{ c.phone|phone }}</div>
+        </div>
+        {% if is_admin %}<a class="btn sm" href="{% url 'contact_edit' c.pk %}">{% translate "Edit" %}</a>{% endif %}
+      </div>
+
+      {% if c.status == 'active' and c.opt_in_source %}
+        <div class="alert success"><b>{% translate "Can receive texts" %}</b><br><span class="small">{% translate "Gets messages sent to the lists below." %}</span></div>
+      {% elif c.status == 'active' %}
+        <div class="alert warning"><b>{% translate "No consent recorded" %}</b><br><span class="small">{% translate "Add how they agreed to get texts (Edit) before they can receive messages." %}</span></div>
+      {% elif c.status == 'opted_out' %}
+        <div class="alert info"><b>{% translate "Opted out of all texts" %}</b><br><span class="small">{{ c.status_note }}{% if c.opted_out_at %} ({{ c.opted_out_at|date:"SHORT_DATE_FORMAT" }}){% endif %}. {% translate "Only they can opt back in, by texting START." %}</span></div>
+      {% else %}
+        <div class="alert warning"><b>{% translate "Invalid number" %}</b><br><span class="small">{% if c.status_note %}{{ c.status_note }}{% else %}{% translate "Twilio reported this number can't get texts." %}{% endif %} {% translate "Fix the number (Edit) to send again." %}</span></div>
+      {% endif %}
+
+      <div class="small" style="margin:14px 0;display:flex;flex-direction:column;gap:4px">
+        <div><span class="muted">{% translate "Opt-in:" %}</span> {{ c.opt_in_source|default:"—" }}{% if c.opted_in_at %} · {{ c.opted_in_at|date:"SHORT_DATE_FORMAT" }}{% endif %}</div>
+        <div><span class="muted">{% translate "Language:" %}</span> {% if c.language %}{{ c.get_language_display }}{% else %}{% translate "Not set" %}{% endif %}</div>
+        {% if c.email %}<div><span class="muted">Email:</span> {{ c.email }}</div>{% endif %}
+        {% if c.notes %}<div><span class="muted">{% translate "Notes:" %}</span> {{ c.notes }}</div>{% endif %}
+      </div>
+
+      <h2>{% translate "Lists" %}</h2>
+      {% for row in sel.lists %}
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)">
+          <div style="flex:1;min-width:0"><div style="font-weight:600">{{ row.list.name }}</div>
+            <div class="small muted">{% if row.m %}{% translate "Joined" %} {{ row.m.joined_at|date:"SHORT_DATE_FORMAT" }} · {{ row.m.get_source_display }}{% if row.m.source_detail %} ({{ row.m.source_detail }}){% endif %}{% else %}{% translate "Not on this list" %}{% endif %}</div></div>
+          <span class="pill {% if row.state == 'on' %}good{% elif row.state == 'paused' %}muted{% else %}off{% endif %}">{{ row.label }}</span>
+          {% if row.can_manage %}
+          <form method="post" action="{% url 'contact_membership' c.pk row.list.pk %}">{% csrf_token %}
+            <input type="hidden" name="action" value="{% if row.m %}remove{% else %}add{% endif %}">
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="btn sm" type="submit" aria-label="{% if row.m %}{% translate 'Remove' %}{% else %}{% translate 'Add' %}{% endif %}: {{ row.list.name }}">{% if row.m %}{% translate "Remove" %}{% else %}{% translate "Add" %}{% endif %}</button>
+          </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <h2 style="margin-top:18px">{% translate "Recent texts" %}</h2>
+      {% for r in sel.recent %}
+        <div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0" class="small">
+          <a href="{% url 'message_detail' r.message_id %}">{{ r.message.title|truncatechars:34 }}</a>
+          <span class="muted nowrap">{{ r.get_status_display }}{% if r.error_code %} · {{ r.error_code }}{% endif %}</span>
+        </div>
+      {% empty %}<div class="small muted">{% translate "No texts yet." %}</div>{% endfor %}
+
+      <div class="actions" style="margin-top:16px">
+        <a class="btn sm" href="{% url 'conversation' c.phone|slice:'1:' %}">{% translate "Open conversation" %}{% if sel.inbound_count %} ({{ sel.inbound_count }}){% endif %}</a>
+        {% if is_admin and c.status == 'active' %}
+        <form method="post" action="{% url 'contact_opt_out' c.pk %}" onsubmit="return confirm('{% translate "Stop all texts to this person? Only they can undo it by texting START." as q %}{{ q|escapejs }}')">{% csrf_token %}<button class="btn sm danger" type="submit">{% translate "Mark as opted out" %}</button></form>
+        {% endif %}
+      </div>
+    {% endwith %}{% else %}
+      <p class="muted" style="text-align:center;padding:40px 0;margin:0">{% translate "Choose a contact to see their details." %}</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

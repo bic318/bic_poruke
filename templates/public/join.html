@@ -1,0 +1,27 @@
+{% extends "public/base.html" %}{% load i18n %}
+{% block title %}{% translate "Sign up for texts" %}{% endblock %}
+{% block content %}
+{% if done %}
+  <h1>{% translate "Thank you!" %}</h1>
+  {% if opted_out %}
+    <p>{% translate "This number had opted out of STLIC texts. To start getting them again, text START to our number." %}</p>
+  {% else %}
+    <p>{% translate "You're signed up. A welcome text is on its way. Reply STOP at any time to opt out." %}</p>
+  {% endif %}
+{% else %}
+  <h1>{% translate "Get STLIC texts" %}</h1>
+  <p class="muted">{% translate "Announcements, events and notices from the St. Louis Islamic Center. Message frequency varies." %}</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div class="field" style="flex:1 1 200px"><label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>{{ form.first_name }}{{ form.first_name.errors }}</div>
+      <div class="field" style="flex:1 1 200px"><label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>{{ form.last_name }}{{ form.last_name.errors }}</div>
+    </div>
+    <div class="field"><label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>{{ form.phone }}{{ form.phone.errors }}</div>
+    <div class="field"><span class="lbl">{{ form.lists.label }}</span><div class="checks">{% for cb in form.lists %}<label>{{ cb.tag }} <span>{{ cb.choice_label }}</span></label>{% endfor %}</div>{{ form.lists.errors }}</div>
+    <div class="field"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:500">{{ form.consent }} <span>{{ form.consent.label }} <a href="{% url 'terms' %}">{% translate "SMS terms" %}</a> · <a href="{% url 'privacy' %}">{% translate "Privacy" %}</a></span></label>{{ form.consent.errors }}</div>
+    <button class="btn pri" type="submit">{% translate "Sign up" %}</button>
+  </form>
+{% endif %}
+{% endblock %}

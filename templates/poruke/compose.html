@@ -1,0 +1,105 @@
+{% extends "base.html" %}{% load static poruke_tags i18n %}
+{% block title %}{% translate "New message" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% if draft %}{% translate "Edit draft" %}{% else %}{% translate "New message" %}{% endif %}</h1>
+  <p>{% translate "Next you'll see exactly who gets it, how many texts that is and what it costs, before anything is sent." %}</p></div></div>
+
+<form method="post" enctype="multipart/form-data" class="two" novalidate>
+  {% csrf_token %}
+  <div class="a card pad">
+    {{ form.non_field_errors }}
+    <div class="field">
+      <span class="lbl">{% translate "Send to" %}</span>
+      <div class="checks">
+        {% for cb in form.include_lists %}<label data-size="{{ sizes|get:cb.data.value.value }}">{{ cb.tag }} <span>{{ cb.choice_label }} · {{ sizes|get:cb.data.value.value }}</span></label>{% empty %}<span class="muted">{% translate "You don't manage any lists yet." %}</span>{% endfor %}
+      </div>
+      {{ form.include_lists.errors }}
+    </div>
+    <details class="field" {% if form.exclude_lists.value %}open{% endif %}>
+      <summary class="lbl" style="cursor:pointer;min-height:32px">{% translate "Leave out a list (optional)" %}</summary>
+      <div class="checks ex" style="margin-top:8px">{% for cb in form.exclude_lists %}<label>{{ cb.tag }} <span>{{ cb.choice_label }}</span></label>{% endfor %}</div>
+      {{ form.exclude_lists.errors }}
+    </details>
+
+    {% if templates %}
+    <div class="field">
+      <label for="template">{% translate "Template" %}</label>
+      <select id="template" style="max-width:360px"><option value="">{% translate "Choose a template…" %}</option>{% for t in templates %}<option value="{{ t.pk }}">{{ t.name }}</option>{% endfor %}</select>
+    </div>
+    {% endif %}
+
+    <div class="field">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+        <label for="msg">{% translate "Message" %}</label>
+        <div class="small muted" style="display:flex;gap:6px;align-items:center">{% translate "Insert:" %}
+          <button class="btn sm" type="button" data-insert="{ime}" title="{% translate 'First name' %}">{ime}</button>
+          <button class="btn sm" type="button" data-insert="{org}">{org}</button>
+          <button class="btn sm" type="button" data-insert="{lista}" title="{% translate 'List name' %}">{lista}</button>
+        </div>
+      </div>
+      {{ form.body }}
+      {{ form.body.errors }}
+      <div class="footer-lock">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00552A" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span><span class="muted">{% translate "Always added at the end:" %}</span> <b>{{ settings.footer }}</b></span>
+      </div>
+      <div id="dup-note" class="small" style="color:var(--green-ink)" hidden>{% translate "You typed the STOP line yourself. It's added automatically, so it will only appear once." %}</div>
+      <div class="linkwarn" id="link-warn" role="alert"><b><span id="link-host"></span> {% translate "is a short link." %}</b> {% translate "Carriers block short links that hide where they go. Paste the full address instead (for Google Forms: docs.google.com/forms/…)." %}</div>
+      <div class="counter" id="counter" aria-live="polite">
+        <div class="badge" id="count-badge">1 SMS</div>
+        <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:3px">
+          <div style="font-weight:600" id="count-title"></div>
+          <div class="small" id="count-detail" style="color:var(--gray-ink)"></div>
+          <div class="small muted" id="count-enc"></div>
+        </div>
+      </div>
+      <div class="small" id="count-total" style="font-weight:600"></div>
+      <div class="help">{% translate "{ime} is counted as 10 letters." %}{% if settings.transliterate %} {% translate "č ć š ž đ are sent as c c s z dj, and curly quotes as straight ones, so they don't shrink the SMS to 70 characters." %}{% endif %}</div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">{% translate "Picture" %}</span>
+      {% if draft.media %}
+        <div id="has-picture" style="display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px">
+          <img src="{{ draft.media.path }}" alt="{% translate 'Attached picture' %}" style="width:64px;height:80px;object-fit:cover;border-radius:6px">
+          <div class="small" style="flex:1"><b>{{ draft.media.original_name }}</b><br><span class="muted">{{ draft.media.size|filesizeformat }} · {% translate "sent as a picture message" %}</span></div>
+          <label style="font-weight:500"><input type="checkbox" name="remove_picture" id="id_remove_picture"> {% translate "Remove" %}</label>
+        </div>
+      {% endif %}
+      {{ form.picture }}
+      <div class="help">{% translate "A picture makes it one MMS (about 3¢) instead of SMS (about 1¢ per part). It's resized to about 600 KB." %}</div>
+      {{ form.picture.errors }}
+    </div>
+
+    <fieldset class="field" style="border:0;padding:0;margin:0 0 16px">
+      <legend class="lbl" style="padding:0;margin-bottom:6px">{% translate "When" %}</legend>
+      <div class="inline-radios">
+        {% for r in form.when %}<label>{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}
+        <span id="send-at-wrap"><label class="sr-only" for="id_send_at">{% translate "Send at" %}</label>{{ form.send_at }}</span>
+      </div>
+      {{ form.send_at.errors }}
+      <div class="help">{% blocktranslate trimmed with a=settings.quiet_start|time:"TIME_FORMAT" b=settings.quiet_end|time:"TIME_FORMAT" %}Quiet hours: texts go out between {{ a }} and {{ b }} Central.{% endblocktranslate %}</div>
+      {% if is_admin %}<label style="font-weight:500;display:flex;gap:8px;align-items:center;margin-top:6px">{{ form.urgent }} {% translate "Urgent (e.g. janaza): may send during quiet hours" %}</label>{% endif %}
+    </fieldset>
+
+    <div class="actions">
+      <button class="btn pri" type="submit" id="preview-btn">{% translate "Preview recipients" %} →</button>
+      <a class="btn" href="{% url 'messages' %}">{% translate "Cancel" %}</a>
+    </div>
+  </div>
+
+  <aside class="b card pad">
+    <h2>{% translate "Tips" %}</h2>
+    <ul class="small" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:6px">
+      <li>{% translate "Start with STLIC so people know who's texting." %}</li>
+      <li>{% translate "One SMS holds 160 characters, including the STOP line. Longer texts are split and cost more." %}</li>
+      <li>{% translate "Emoji cut an SMS to 70 characters." %}</li>
+      <li>{% translate "Paste full links (docs.google.com/forms/…, youtube.com/watch?v=…). Short links like bit.ly or forms.gle are blocked." %}</li>
+      <li>{% translate "Each person gets the message once, even if they're on several lists." %}</li>
+    </ul>
+  </aside>
+</form>
+{{ js_config|json_script:"compose-config" }}
+{{ templates_map|json_script:"templates-data" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'poruke/compose.js' %}"></script>{% endblock %}

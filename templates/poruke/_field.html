@@ -1,0 +1,10 @@
+<div class="field">
+  {% if field.field.widget.input_type == "checkbox" and not field.field.widget.allow_multiple_selected %}
+    <label style="display:flex;gap:10px;align-items:center;font-weight:500">{{ field }} {{ field.label }}</label>
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% if field.field.widget.allow_multiple_selected %}<div class="checks">{% for cb in field %}<label>{{ cb.tag }} <span>{{ cb.choice_label }}</span></label>{% empty %}<span class="muted small">None available.</span>{% endfor %}</div>{% else %}{{ field }}{% endif %}
+  {% endif %}
+  {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+  {{ field.errors }}
+</div>

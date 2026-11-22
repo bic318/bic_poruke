@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load humanize poruke_tags i18n %}
+{% block title %}{{ msg.title }}{% endblock %}
+{% block content %}
+<a href="{% url 'messages' %}" style="text-decoration:none">← {% translate "All sent messages" %}</a>
+<div class="head">
+  <div class="grow"><h1>{{ msg.title }}</h1>
+    <p>{% if msg.status == 'scheduled' %}{% translate "Scheduled for" %} {{ msg.scheduled_at|date:"SHORT_DATETIME_FORMAT" }}{% else %}{{ msg.queued_at|default:msg.created_at|date:"SHORT_DATETIME_FORMAT" }}{% endif %} · {{ msg.created_by.get_username|default:"system" }}{% if msg.audience_label %} · {{ msg.audience_label }}{% endif %} · {% if msg.is_mms %}MMS{% else %}{% blocktranslate trimmed with n=segments %}{{ n }} SMS each{% endblocktranslate %}{% endif %}{% if msg.urgent %} · {% translate "urgent" %}{% endif %}</p></div>
+  {% if queued %}<form method="post" action="{% url 'message_cancel' msg.pk %}" onsubmit="return confirm('{% translate "Stop sending? People who haven't got it yet won't get it." as q %}{{ q|escapejs }}')">{% csrf_token %}<button class="btn danger" type="submit">{% blocktranslate trimmed with n=queued|intcomma %}Cancel the {{ n }} not sent yet{% endblocktranslate %}</button></form>{% endif %}
+  <a class="btn" href="{% url 'message_export' msg.pk %}">{% translate "Export CSV" %}</a>
+</div>
+
+<div class="card pad" style="display:flex;flex-wrap:wrap;gap:16px">
+  {% if msg.media %}<img src="{{ msg.media.path }}" alt="{% translate 'Picture sent with the message' %}" style="width:72px;height:90px;object-fit:cover;border-radius:6px">{% endif %}
+  <div style="flex:1 1 400px;white-space:pre-line">{{ msg.body }}
+<span class="muted">{{ footer }}</span></div>
+</div>
+
+{% if total %}
+<div>
+  <div class="bar" style="height:14px;border-radius:7px">{% for b in bars %}<div class="bg-{{ b.color }}" style="width:{{ b.pct }}%" title="{{ b.label }} {{ b.n }}"></div>{% endfor %}</div>
+  <div class="grid-stats" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+    {% for b in bars %}<div class="stat"><div class="k"><span class="bg-{{ b.color }}" style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px"></span>{{ b.label }}</div><div class="v" style="font-size:24px">{{ b.n|intcomma }}</div></div>{% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="pad chips" role="group" aria-label="{% translate 'Filter recipients' %}" style="border-bottom:1px solid var(--line)">
+    {% for key, label in filters %}<a class="chip {% if status == key %}on{% endif %}" href="?status={{ key }}">{{ label }}</a>{% endfor %}
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Phone" %}</th><th>{% translate "Status" %}</th><th>{% translate "Detail" %}</th></tr></thead>
+    <tbody>
+    {% for r in page %}
+      <tr>
+        <td>{% if r.contact %}<a class="namelink" href="{% url 'contacts' %}?c={{ r.contact_id }}">{% if r.contact.has_name %}{{ r.contact.sort_name }}{% else %}({% translate "no name" %}){% endif %}</a>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td class="nowrap">{{ r.phone|phone }}</td>
+        <td><span class="pill {{ colors|get:r.status }}">{{ r.get_status_display }}</span></td>
+        <td class="small muted">{% if r.error_code %}{{ r.error_code }} · {% endif %}{{ r.error_message }}{% if r.contact and r.contact.status == 'opted_out' and r.contact.opted_out_at > msg.created_at %} {% translate "Opted out" %} {{ r.contact.opted_out_at|date:"SHORT_DATETIME_FORMAT" }}{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="4" class="muted" style="padding:24px">{% translate "Nobody in this group." %}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% if page.paginator.num_pages > 1 %}<div class="pad actions">{% if page.has_previous %}<a class="btn sm" href="?status={{ status }}&page={{ page.previous_page_number }}">← {% translate "Previous" %}</a>{% endif %}<span class="small muted">{% blocktranslate trimmed with a=page.number b=page.paginator.num_pages %}Page {{ a }} of {{ b }}{% endblocktranslate %}</span>{% if page.has_next %}<a class="btn sm" href="?status={{ status }}&page={{ page.next_page_number }}">{% translate "Next" %} →</a>{% endif %}</div>{% endif %}
+  <p class="pad small muted" style="margin:0">{% translate "30003 = phone off or unreachable · 30005 = unknown number · 30006 = landline · 30007 = filtered by carrier · 21610 = had replied STOP. Numbers that keep failing are marked invalid." %}</p>
+</div>
+{% else %}
+<div class="alert info">{% translate "Nobody could receive this message." %}</div>
+{% endif %}
+{% endblock %}

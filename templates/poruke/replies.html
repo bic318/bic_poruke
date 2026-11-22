@@ -1,0 +1,62 @@
+{% extends "base.html" %}{% load poruke_tags i18n %}
+{% block title %}{% translate "Replies" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Replies" %}</h1>
+{% if not threads %}
+  <div class="card pad muted">{% translate "No replies yet. When someone texts the STLIC number, it shows up here." %}</div>
+{% else %}
+<div class="card" style="display:flex;flex-wrap:wrap;overflow:hidden;min-height:600px">
+  <nav class="thread-list" aria-label="{% translate 'Conversations' %}">
+    {% for t in threads %}
+      <a class="thread {% if t.phone == phone %}on{% endif %}" href="{% url 'conversation' t.slug %}" {% if t.phone == phone %}aria-current="page"{% endif %}>
+        <span class="avatar">{{ t.initials }}</span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+          <span style="display:flex;justify-content:space-between;gap:8px"><b>{{ t.name }}</b><span class="small muted nowrap">{{ t.last|date:"SHORT_DATE_FORMAT" }}</span></span>
+          <span class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.preview }}</span>
+        </span>
+        {% if t.unread and t.phone != phone %}<span aria-label="{% translate 'Unread' %}" style="width:10px;height:10px;border-radius:50%;background:var(--green);margin-top:6px;flex:none"></span>{% endif %}
+      </a>
+    {% endfor %}
+  </nav>
+  {% if phone %}
+  <section class="convo" aria-label="{% translate 'Conversation' %}">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)">
+      <div style="flex:1 1 200px">
+        <div style="font-weight:700;font-size:17px">{% if contact and contact.has_name %}{{ contact.display_name }}{% else %}{{ phone_display }}{% endif %}</div>
+        <div class="small muted">+1 {{ phone_display }}{% if not contact %} · {% translate "not a contact" %}{% endif %}</div>
+      </div>
+      {% if contact %}
+        <div class="chips">{% for m in contact.memberships.all %}<span class="pill good">{{ m.contact_list.name }}</span>{% endfor %}{% if contact.status != 'active' %}<span class="pill muted">{{ contact.get_status_display }}</span>{% endif %}</div>
+        <a class="btn sm" href="{% url 'contacts' %}?c={{ contact.pk }}">{% translate "Contact details" %}</a>
+      {% else %}
+        <a class="btn sm" href="{% url 'contact_new' %}?phone={{ phone|urlencode }}">{% translate "Add as contact" %}</a>
+      {% endif %}
+    </div>
+    <div class="msgs" id="msgs">
+      {% for it in items %}
+        {% if it.dir == 'in' %}
+          {% if it.body %}<div class="m-in">{% for md in it.media %}<a href="{{ md.url }}" target="_blank" rel="noopener">{% translate "Picture" %} {{ forloop.counter }}</a><br>{% endfor %}<div class="b">{{ it.body }}</div><div class="m-meta">{{ it.t|date:"SHORT_DATETIME_FORMAT" }}</div></div>{% endif %}
+          {% if it.note %}<div class="m-note">{{ it.note }}</div>{% endif %}
+        {% else %}
+          <div class="m-out">{% for md in it.media %}<img src="{{ md.url }}" alt="{% translate 'Picture sent' %}">{% endfor %}<div class="b">{{ it.body }}</div><div class="m-meta">{{ it.t|date:"SHORT_DATETIME_FORMAT" }} · {{ it.kind }} · {{ it.status }}</div></div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% if can_reply %}
+      {% if blocked %}
+        <div class="pad small muted" style="border-top:1px solid var(--line)">{% translate "This person opted out. You can reply only after they text START." %}</div>
+      {% else %}
+      <form method="post" action="{% url 'reply' slug %}" style="display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--line);align-items:flex-end;flex-wrap:wrap">
+        {% csrf_token %}
+        <label class="sr-only" for="reply">{% translate "Reply" %}</label>
+        <textarea id="reply" name="body" rows="2" placeholder="{% translate 'Write a reply… The STOP line is added automatically.' %}" style="flex:1 1 260px" required></textarea>
+        <button class="btn pri" type="submit">{% translate "Send" %}</button>
+      </form>
+      {% endif %}
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script>const m=document.getElementById("msgs");if(m)m.scrollTop=m.scrollHeight;</script>{% endblock %}

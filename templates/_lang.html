@@ -1,0 +1,7 @@
+{% load i18n %}{% get_current_language as LANG %}
+<form action="{% url 'set_language' %}" method="post" class="lang {{ lang_class }}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" name="language" value="bs" class="{% if LANG == 'bs' %}on{% endif %}" aria-pressed="{% if LANG == 'bs' %}true{% else %}false{% endif %}" lang="bs">Bosanski</button>
+  <button type="submit" name="language" value="en" class="{% if LANG == 'en' %}on{% endif %}" aria-pressed="{% if LANG == 'en' %}true{% else %}false{% endif %}" lang="en">English</button>
+</form>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load humanize i18n %}
+{% block title %}{% translate "Lists" %}{% endblock %}
+{% block content %}
+<div class="head">
+  <div class="grow"><h1>{% translate "Lists" %}</h1><p>{% translate "One person can be on many lists but gets each message once. STOP removes them from every list." %}</p></div>
+  {% if is_admin %}<a class="btn" href="{% url 'import' %}">{% translate "Import contacts" %}</a><a class="btn" href="{% url 'list_new' %}">{% translate "New list" %}</a>{% endif %}
+  <a class="btn pri" href="{% url 'compose' %}">{% translate "New message" %}</a>
+</div>
+
+<div class="grid-stats">
+  <div class="stat"><div class="k">{% translate "Active contacts" %}</div><div class="v">{{ n_active|intcomma }}</div><div class="small muted">{% translate "with SMS consent" %}</div></div>
+  <div class="stat"><div class="k">{% translate "Opted out" %}</div><div class="v">{{ n_opted_out|intcomma }}</div><div class="small muted">{% translate "never texted again" %}</div></div>
+  <div class="stat"><div class="k">{% translate "Unread replies" %}</div><div class="v">{{ unread_replies|default:0 }}</div><a class="small" href="{% url 'replies' %}">{% translate "Open replies" %}</a></div>
+  <div class="stat"><div class="k">{% translate "T-Mobile limit today" %}</div>
+    <div class="v">{{ used|intcomma }} <span class="muted" style="font-size:15px;font-weight:500">/ {{ settings.daily_limit|intcomma }}</span></div>
+    <div class="bar"><div class="bg-good" style="width:{{ used_pct }}%"></div><div style="width:{{ reserve_pct }}%;background:var(--gold)"></div></div>
+    <div class="small muted" style="margin-top:6px">{% blocktranslate trimmed with n=settings.mekteb_reserve %}{{ n }} kept free for Mekteb · resets midnight Pacific{% endblocktranslate %}</div>
+  </div>
+</div>
+
+<div class="card tbl-wrap">
+  <table class="tbl">
+    <thead><tr><th>{% translate "List" %}</th><th>{% translate "Join keyword" %}</th><th class="num">{% translate "Can receive" %}</th><th class="num">{% translate "Opted out" %}</th><th>{% translate "Last message" %}</th><th><span class="sr-only">{% translate "Actions" %}</span></th></tr></thead>
+    <tbody>
+    {% for lst in lists %}
+      <tr>
+        <td><a class="namelink" href="{% url 'list_detail' lst.pk %}">{{ lst.name }}</a>{% if not lst.is_active %} <span class="pill muted">{% translate "Archived" %}</span>{% endif %}{% if lst.urgent %} <span class="pill warn">{% translate "Urgent" %}</span>{% endif %}
+          <div class="small muted">{{ lst.description }}</div></td>
+        <td>{% if lst.keyword %}<span class="kw">{{ lst.keyword }}</span>{% else %}<span class="muted small">{% translate "Admin only" %}</span>{% endif %}</td>
+        <td class="num">{{ lst.active|intcomma }}</td>
+        <td class="num">{{ lst.opted_out|intcomma }}</td>
+        <td>{% if lst.last_message %}<a href="{% url 'message_detail' lst.last_message.pk %}">{{ lst.last_message.created_at|date:"j.n." }} · {{ lst.last_message.title|truncatechars:32 }}</a>{% else %}<span class="muted">{% translate "None yet" %}</span>{% endif %}</td>
+        <td class="num"><a href="{% url 'compose' %}?list={{ lst.pk }}">{% translate "Message" %}</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="muted" style="padding:28px">{% translate "No lists yet." %} {% if is_admin %}<a href="{% url 'list_new' %}">{% translate "Create one" %}</a> · <a href="{% url 'import' %}">{% translate "Import the Textedly export" %}</a>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

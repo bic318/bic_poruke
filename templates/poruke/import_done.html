@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Import finished" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Import finished" %}</h1><p>{{ job.file_name }} · {{ job.created_at|date:"SHORT_DATETIME_FORMAT" }}</p></div>
+  <a class="btn" href="{% url 'contacts' %}">{% translate "See contacts" %}</a><a class="btn pri" href="{% url 'lists' %}">{% translate "Back to lists" %}</a></div>
+<ol class="steps"><li class="done"><span class="n">✓</span>{% translate "Upload file" %}</li><li class="done"><span class="n">✓</span>{% translate "Match columns and check" %}</li><li class="cur" aria-current="step"><span class="n">3</span>{% translate "Done" %}</li></ol>
+{% with done=True %}{% include "poruke/_import_stats.html" %}{% endwith %}
+{% endblock %}

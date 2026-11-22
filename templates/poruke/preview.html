@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% load humanize poruke_tags i18n %}
+{% block title %}{% translate "Check before sending" %}{% endblock %}
+{% block content %}
+<a href="{% url 'compose_edit' msg.pk %}" style="text-decoration:none">← {% translate "Back to editing" %}</a>
+<div class="head"><div class="grow"><h1>{% translate "Check before sending" %}</h1>
+  <p>{% translate "To" %}: {{ msg.audience_label }}{% if msg.scheduled_at %} · {% translate "scheduled for" %} {{ msg.scheduled_at|date:"SHORT_DATETIME_FORMAT" }}{% endif %}</p></div></div>
+
+<div class="two">
+  <div class="a" style="display:flex;flex-direction:column;gap:16px">
+    <div class="card pad">
+      <h2>{% translate "Recipients" %}</h2>
+      <div class="row"><span class="muted">{% translate "On selected lists" %}</span><span>{{ p.audience.on_lists|intcomma }}</span></div>
+      <div class="row"><span class="muted">{% translate "On more than one list (sent once)" %}</span><span>− {{ p.audience.duplicates|intcomma }}</span></div>
+      {% if p.audience.left_out %}<div class="row"><span class="muted">{% translate "On a list you left out" %}</span><span>− {{ p.audience.left_out|intcomma }}</span></div>{% endif %}
+      <div class="row"><span class="muted">{% translate "Opted out" %}</span><span>− {{ p.audience.opted_out|intcomma }}</span></div>
+      <div class="row"><span class="muted">{% translate "Invalid number" %}</span><span>− {{ p.audience.invalid|intcomma }}</span></div>
+      <div class="row"><span class="muted">{% translate "No consent recorded" %}</span><span>− {{ p.audience.missing_consent|intcomma }}</span></div>
+      <div class="row total"><span>{% translate "Will receive" %}</span><span>{% blocktranslate trimmed with n=p.audience.count|intcomma %}{{ n }} people{% endblocktranslate %}</span></div>
+      <div class="row"><span class="muted">{% translate "Each person gets" %}</span><span style="font-weight:600">{% if msg.is_mms %}1 MMS{% elif p.min_segments != p.max_segments %}{{ p.min_segments }}–{{ p.max_segments }} SMS <span class="muted" style="font-weight:400">({% translate "longer names need more" %})</span>{% else %}{{ p.max_segments }} SMS{% endif %}</span></div>
+      <div class="row"><span class="muted">{% translate "Total to send" %}</span><span style="font-weight:700">{{ p.total_units|intcomma }} {% if msg.is_mms %}MMS{% else %}SMS{% endif %}</span></div>
+      <div class="row"><span class="muted">{% translate "Estimated cost" %}</span><span>{{ p.cost|money }}</span></div>
+    </div>
+
+    <div class="card pad">
+      <h2>{% translate "T-Mobile daily limit" %}</h2>
+      <div>{% blocktranslate trimmed with a=after|intcomma b=settings.daily_limit|intcomma c=settings.mekteb_reserve %}{{ a }} / {{ b }} after this send, with {{ c }} kept for Mekteb.{% endblocktranslate %}</div>
+      {% if p.over_by %}<div class="alert warning" style="margin-top:10px">{% blocktranslate trimmed with n=p.over_by|intcomma %}Today's limit runs out before everyone gets it. About {{ n }} texts will go out after midnight Pacific, when it resets.{% endblocktranslate %}</div>{% endif %}
+      {% if p.quiet_now and not msg.urgent and not msg.scheduled_at %}<div class="alert warning" style="margin-top:10px">{% blocktranslate trimmed with t=p.next_start|date:"SHORT_DATETIME_FORMAT" %}It's quiet hours. Sending starts {{ t }} unless the message is marked urgent.{% endblocktranslate %}</div>{% endif %}
+    </div>
+
+    {% if p.audience.count %}
+    <form method="post" action="{% url 'message_send' msg.pk %}" class="actions" onsubmit="this.querySelector('button').disabled=true">
+      {% csrf_token %}
+      <button class="btn pri" type="submit">{% if msg.scheduled_at %}{% translate "Schedule" %}{% else %}{% translate "Send" %}{% endif %} {{ p.total_units|intcomma }} {% if msg.is_mms %}MMS{% else %}SMS{% endif %} · {% blocktranslate trimmed with n=p.audience.count|intcomma %}{{ n }} people{% endblocktranslate %}</button>
+      <a class="btn" href="{% url 'compose_edit' msg.pk %}">{% translate "Edit" %}</a>
+    </form>
+    {% else %}
+    <div class="alert warning">{% translate "Nobody on these lists can receive texts." %} <a href="{% url 'compose_edit' msg.pk %}">{% translate "Choose other lists" %}</a>.</div>
+    {% endif %}
+  </div>
+
+  <aside class="b" style="display:flex;flex-direction:column;gap:16px">
+    <div class="card pad">
+      <h2>{% translate "How it will look" %}{% if sample_contact and sample_contact.first_name %} ({{ sample_contact.first_name }}){% endif %}</h2>
+      <div class="phone">
+        {% if msg.media %}<img src="{{ msg.media.path }}" alt="{% translate 'Attached picture' %}">{% endif %}
+        <div class="bubble">{{ full_text }}</div>
+      </div>
+      {% if est %}<p class="small muted" style="margin-bottom:0">{% blocktranslate trimmed with n=est.units %}{{ n }} characters with the STOP line{% endblocktranslate %} · {% if est.gsm %}{% translate "standard characters" %}{% else %}{% translate "contains emoji/special characters (70 per SMS)" %}{% endif %}</p>{% endif %}
+    </div>
+    <form method="post" action="{% url 'message_test' msg.pk %}" class="card pad">
+      {% csrf_token %}
+      <h2>{% translate "Send a test first" %}</h2>
+      <div class="field"><label for="test-phone">{% translate "Your mobile number" %}</label><input type="tel" id="test-phone" name="phone" value="{{ test_phone|phone }}" placeholder="(314) 555-0142" required></div>
+      <button class="btn" type="submit">{% translate "Send test to me" %}</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

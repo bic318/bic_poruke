@@ -1,0 +1,24 @@
+{% load humanize i18n %}
+<div class="grid-stats" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+  <div class="stat"><div class="k">{% translate "New contacts" %}</div><div class="v" style="font-size:24px">{{ result.stats.new|intcomma }}</div></div>
+  <div class="stat"><div class="k">{% translate "Already here, lists added" %}</div><div class="v" style="font-size:24px">{{ result.stats.existing|intcomma }}</div></div>
+  <div class="stat"><div class="k">{% translate "Opted out, kept blocked" %}</div><div class="v" style="font-size:24px">{{ result.stats.opted_out|add:result.stats.kept_opted_out|intcomma }}</div></div>
+  <div class="stat"><div class="k">{% translate "Duplicate rows, merged" %}</div><div class="v" style="font-size:24px">{{ result.stats.duplicates|intcomma }}</div></div>
+  <div class="stat" {% if result.stats.invalid %}style="border-color:var(--warn-line);background:#FFF8F2"{% endif %}><div class="k">{% translate "Invalid numbers, skipped" %}</div><div class="v" style="font-size:24px">{{ result.stats.invalid|intcomma }}</div></div>
+  {% if result.stats.missing_consent %}<div class="stat" style="border-color:var(--warn-line);background:#FFF8F2"><div class="k">{% translate "No opt-in source" %}</div><div class="v" style="font-size:24px">{{ result.stats.missing_consent|intcomma }}</div><div class="small muted">{% translate "saved, but can't be texted" %}</div></div>{% endif %}
+</div>
+{% if result.lists_found %}
+<div class="card pad">
+  <h2>{% translate "Lists" %}</h2>
+  <div>{% translate "Found in the file:" %} {{ result.lists_found|join:", " }}.</div>
+  {% if result.new_lists %}<div class="muted">{% if done %}{% translate "Created:" %}{% else %}{% translate "Will be created:" %}{% endif %} <b style="color:var(--ink)">{{ result.new_lists|join:", " }}</b>.</div>{% endif %}
+</div>
+{% endif %}
+{% if result.problems %}
+<div class="card tbl-wrap">
+  <div class="pad" style="padding-bottom:0"><h2>{% translate "Rows that need a look" %} ({{ result.problem_count|intcomma }})</h2></div>
+  <table class="tbl"><thead><tr><th>{% translate "Row" %}</th><th>{% translate "Name" %}</th><th>{% translate "Phone in file" %}</th><th>{% translate "Problem" %}</th></tr></thead><tbody>
+  {% for p in result.problems %}<tr><td>{{ p.row }}</td><td>{{ p.name }}</td><td>{{ p.phone }}</td><td {% if p.kind == 'invalid' %}style="color:var(--warn-ink)"{% else %}class="muted"{% endif %}>{{ p.problem }}</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endif %}

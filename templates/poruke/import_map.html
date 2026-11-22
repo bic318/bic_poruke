@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load humanize i18n %}
+{% block title %}{% translate "Import contacts" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Import contacts" %}</h1><p>{{ job.file_name }} · {% blocktranslate trimmed with n=rows|intcomma %}{{ n }} rows{% endblocktranslate %}</p></div></div>
+<ol class="steps" aria-label="{% translate 'Import steps' %}"><li class="done"><span class="n">✓</span>{% translate "Upload file" %}</li><li class="cur" aria-current="step"><span class="n">2</span>{% translate "Match columns and check" %}</li><li><span class="n">3</span>{% translate "Done" %}</li></ol>
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+
+<form method="post" style="display:flex;flex-direction:column;gap:20px">
+  {% csrf_token %}
+  <div class="card tbl-wrap">
+    <div class="pad" style="padding-bottom:0"><h2>{% translate "Columns" %}</h2></div>
+    <table class="tbl">
+      <thead><tr><th>{% translate "Column in file" %}</th><th>{% translate "Example" %}</th><th>{% translate "Saved as" %}</th></tr></thead>
+      <tbody>
+      {% for col in columns %}
+        <tr><td>{{ col.header }}</td><td class="muted">{{ col.example|truncatechars:40 }}</td>
+          <td><label class="sr-only" for="map_{{ col.i }}">{{ col.header }}</label>
+            <select id="map_{{ col.i }}" name="map_{{ col.i }}">{% for key, label in fields %}<option value="{{ key }}" {% if key == col.field %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card pad">
+    <div class="field"><label for="default_source">{% translate "Opt-in source for rows that don't have one" %}</label>
+      <input type="text" id="default_source" name="default_source" value="{{ opts.default_source }}" placeholder="Textedly subscriber" style="max-width:420px">
+      <div class="help">{% translate "How these people agreed to get texts. Without it they're saved but can't be texted." %}</div></div>
+    <div class="field"><label for="target_list">{% translate "Also add everyone to" %}</label>
+      <select id="target_list" name="target_list" style="max-width:420px"><option value="">{% translate "No extra list (use the Lists column)" %}</option>{% for l in lists %}<option value="{{ l.pk }}" {% if opts.target_list|stringformat:"s" == l.pk|stringformat:"s" %}selected{% endif %}>{{ l.name }}</option>{% endfor %}</select></div>
+    <button class="btn" type="submit" name="action" value="check">{% translate "Check results" %}</button>
+  </div>
+
+  {% if result %}
+    {% include "poruke/_import_stats.html" %}
+    <div class="actions" style="justify-content:flex-end">
+      <button class="btn pri" type="submit" name="action" value="import">{% blocktranslate trimmed with n=result.stats.will_import|intcomma %}Import {{ n }} contacts{% endblocktranslate %}</button>
+    </div>
+  {% endif %}
+</form>
+{% endblock %}

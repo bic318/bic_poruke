@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load humanize poruke_tags i18n %}
+{% block title %}{{ lst.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'lists' %}" style="text-decoration:none">← {% translate "All lists" %}</a>
+<div class="head">
+  <div class="grow"><h1>{{ lst.name }}</h1>
+    <p>{{ lst.description }}{% if lst.keyword %} · {% translate "Join keyword" %} <span class="kw">{{ lst.keyword }}</span>{% endif %}{% if lst.urgent %} · {% translate "may send during quiet hours" %}{% endif %}</p></div>
+  {% if is_admin %}<a class="btn" href="{% url 'list_export' lst.pk %}">{% translate "Export CSV" %}</a><a class="btn" href="{% url 'list_edit' lst.pk %}">{% translate "Edit list" %}</a>{% endif %}
+  <a class="btn pri" href="{% url 'compose' %}?list={{ lst.pk }}">{% translate "Message this list" %}</a>
+</div>
+
+<div class="two">
+  <div class="a card">
+    <form method="get" class="pad" style="display:flex;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)">
+      <label class="sr-only" for="q">{% translate "Search last name or phone" %}</label>
+      <input type="search" id="q" name="q" value="{{ q }}" placeholder="{% translate 'Search last name or phone' %}" style="flex:1 1 240px">
+      <button class="btn" type="submit">{% translate "Search" %}</button>
+    </form>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Phone" %}</th><th>{% translate "Status" %}</th><th>{% translate "Joined" %}</th>{% if can_manage %}<th><span class="sr-only">{% translate "Remove" %}</span></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for m in members %}
+        <tr>
+          <td><a class="namelink" href="{% url 'contacts' %}?c={{ m.contact.pk }}&q={{ m.contact.last_name|urlencode }}">{{ m.contact.sort_name }}</a></td>
+          <td class="nowrap">{{ m.contact.phone|phone }}</td>
+          <td><span class="pill {% if m.contact.status == 'active' %}good{% elif m.contact.status == 'invalid' %}warn{% else %}muted{% endif %}">{{ m.contact.get_status_display }}</span></td>
+          <td class="small muted">{{ m.joined_at|date:"j.n.Y." }} · {{ m.get_source_display }}</td>
+          {% if can_manage %}<td class="num"><form method="post" action="{% url 'contact_membership' m.contact.pk lst.pk %}">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn sm" type="submit">{% translate "Remove" %}</button></form></td>{% endif %}
+        </tr>
+      {% empty %}<tr><td colspan="5" class="muted" style="padding:24px">{% if q %}{% blocktranslate trimmed %}Nobody matches “{{ q }}”.{% endblocktranslate %}{% else %}{% translate "Nobody on this list yet." %}{% endif %}</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+    <div class="pad small muted">{% blocktranslate trimmed with n=count %}On this list: {{ n }}{% endblocktranslate %}{% if count > 500 %} · {% translate "showing the first 500" %}{% endif %}</div>
+  </div>
+  {% if can_manage %}
+  <div class="b card pad">
+    <h2>{% translate "Add someone" %}</h2>
+    <form method="post" action="{% url 'list_add_member' lst.pk %}">
+      {% csrf_token %}
+      <div class="field"><label for="add-phone">{% translate "Phone number" %}</label><input type="tel" id="add-phone" name="phone" placeholder="(314) 555-0142" required></div>
+      <button class="btn pri" type="submit">{% translate "Add to list" %}</button>
+    </form>
+    <p class="small muted">{% translate "New numbers need a contact first, with how they agreed to get texts." %}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

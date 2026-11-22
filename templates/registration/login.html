@@ -1,0 +1,48 @@
+{% load static i18n %}{% get_current_language as LANG %}<!doctype html>
+<html lang="{{ LANG }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% translate "Sign in" %} · {{ APP_NAME }}</title>
+<link rel="icon" href="{% static 'poruke/favicon.png' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'poruke/app.css' %}">
+</head>
+<body class="home">
+<div class="home-shell">
+  <section class="home-hero">
+    <div class="home-hero-inner">
+      <div class="logo-ring"><div class="logo-disc"><img src="{% static 'poruke/logo.png' %}" alt="{{ ORG_FULL_NAME }}"></div></div>
+      <p class="home-org">{{ ORG_FULL_NAME }}</p>
+      <h1 class="home-title">{{ APP_NAME }}</h1>
+      <p class="home-sub">{% translate "Announcements, events and janaza notices by text message for the whole community." %}</p>
+      <a class="home-cta" href="{% url 'join' %}">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/><path d="M9 8h6M9 11h4"/></svg>
+        <span class="home-cta-text"><b>Prijava za SMS obavještenja</b><span>Sign up for text messages</span></span>
+        <svg aria-hidden="true" width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h27M21 1.5 28 8l-7 6.5"/></svg>
+      </a>
+      <p class="home-cta-note">Obavještenja, događaji i dženaze džemata<br>Community news, events and janaza notices</p>
+    </div>
+  </section>
+
+  <section class="home-panel">
+    <div class="home-form">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:22px">{% include "_lang.html" %}</div>
+      <h2>{% translate "Sign in" %}</h2>
+      <p class="muted">{% translate "Enter the username and password you got from the administrator." %}</p>
+      {% if form.errors %}<div class="alert error" role="alert">{% translate "Wrong username or password." %}</div>{% endif %}
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div class="field"><label for="id_username">{% translate "Username" %}</label><input type="text" name="username" id="id_username" autocomplete="username" autofocus required></div>
+        <div class="field"><label for="id_password">{% translate "Password" %}</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+        <input type="hidden" name="next" value="{{ next|default:'/' }}">
+        <button class="btn pri block" type="submit">{% translate "Log in" %}</button>
+      </form>
+      <hr>
+      <p class="home-alt">Želite primati poruke? <a href="{% url 'join' %}">Prijava za obavještenja</a><br>Want our texts? <a href="{% url 'join' %}">Sign up</a></p>
+    </div>
+  </section>
+</div>
+</body>
+</html>

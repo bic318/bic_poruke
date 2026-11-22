@@ -1,0 +1,42 @@
+{% load static i18n %}{% get_current_language as LANG %}<!doctype html>
+<html lang="{{ LANG }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ APP_NAME }}{% endblock %} · {{ APP_NAME }}</title>
+<link rel="icon" href="{% static 'poruke/favicon.png' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'poruke/app.css' %}">
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="{% translate 'Main menu' %}">
+    <a class="brand" href="{% url 'lists' %}"><span class="mark"><img src="{% static 'poruke/logo.png' %}" alt=""></span><span><b>{{ APP_NAME }}</b><span>{% translate "Community messaging" %}</span></span></a>
+    <a class="nav {% if nav == 'lists' %}on{% endif %}" href="{% url 'lists' %}">{% translate "Lists" %}</a>
+    <a class="nav {% if nav == 'contacts' %}on{% endif %}" href="{% url 'contacts' %}">{% translate "Contacts" %}</a>
+    <a class="nav {% if nav == 'compose' %}on{% endif %}" href="{% url 'compose' %}">{% translate "New message" %}</a>
+    <a class="nav {% if nav == 'sent' %}on{% endif %}" href="{% url 'messages' %}">{% translate "Sent" %}</a>
+    <a class="nav {% if nav == 'replies' %}on{% endif %}" href="{% url 'replies' %}">{% translate "Replies" %}{% if unread_replies %} <span class="badge">{{ unread_replies }}</span>{% endif %}</a>
+    {% if user.is_staff %}
+    <a class="nav {% if nav == 'import' %}on{% endif %}" href="{% url 'import' %}">{% translate "Import contacts" %}</a>
+    <a class="nav {% if nav == 'settings' %}on{% endif %}" href="{% url 'settings' %}">{% translate "Settings" %}</a>
+    {% endif %}
+    <div class="side-foot">
+      <div>{% if SMS_LIVE %}<span class="dot" style="background:#5FD18B"></span>{% translate "SMS: live (Twilio)" %}{% else %}<span class="dot" style="background:#E0B45A"></span>{% translate "SMS: simulation" %}{% endif %}</div>
+      <div>{% translate "T-Mobile today:" %} {{ limit_used|default:0 }} / {{ limit_total }}</div>
+      <div class="meter"><div style="width: {{ limit_pct }}%"></div></div>
+      {% include "_lang.html" %}
+      <div class="signout">{{ user.get_username }} · <form method="post" action="{% url 'logout' %}" style="display:inline">{% csrf_token %}<button type="submit">{% translate "Sign out" %}</button></form></div>
+    </div>
+  </nav>
+  <main class="main">
+    <div class="wrap">
+      {% for m in messages %}<div class="alert {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

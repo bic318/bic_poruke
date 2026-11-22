@@ -1,0 +1,78 @@
+# Render Blueprint for STLIC Poruke (community messaging).
+# Deploy: Render Dashboard -> New -> Blueprint -> pick this repository.
+#
+# Lean setup (about $13/month): one web service + one Postgres database.
+# The web service also runs the sender loop (see bin/start.sh), so no separate
+# worker is needed. If sends get large, uncomment the worker below and set
+# SENDER_IN_WEB=0 on the web service.
+
+services:
+  - type: web
+    name: stlic-poruke
+    runtime: python
+    plan: starter
+    region: ohio
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: bash bin/start.sh
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: stlic-poruke-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PUBLIC_BASE_URL
+        value: https://poruke.stlic.org
+      - key: ALLOWED_HOSTS
+        value: poruke.stlic.org
+      - key: SENDER_IN_WEB
+        value: "1"
+      # Set these in the dashboard (Environment). sync:false keeps Blueprint
+      # syncs from overwriting them – especially SMS_BACKEND.
+      - key: SMS_BACKEND
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_MESSAGING_SERVICE_SID
+        sync: false
+      - key: ORG_CONTACT_EMAIL
+        sync: false
+      - key: ORG_CONTACT_PHONE
+        sync: false
+
+  # - type: worker
+  #   name: stlic-poruke-sender
+  #   runtime: python
+  #   plan: starter
+  #   region: ohio
+  #   buildCommand: pip install -r requirements.txt
+  #   startCommand: python manage.py send_queue --loop
+  #   envVars:
+  #     - key: DATABASE_URL
+  #       fromDatabase:
+  #         name: stlic-poruke-db
+  #         property: connectionString
+  #     - key: SECRET_KEY
+  #       sync: false
+  #     - key: PUBLIC_BASE_URL
+  #       value: https://poruke.stlic.org
+  #     - key: SMS_BACKEND
+  #       sync: false
+  #     - key: TWILIO_ACCOUNT_SID
+  #       sync: false
+  #     - key: TWILIO_AUTH_TOKEN
+  #       sync: false
+  #     - key: TWILIO_MESSAGING_SERVICE_SID
+  #       sync: false
+
+databases:
+  - name: stlic-poruke-db
+    plan: basic-256mb
+    region: ohio
+    databaseName: stlic_poruke
+    user: stlic_poruke

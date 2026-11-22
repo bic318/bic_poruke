@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load humanize i18n %}
+{% block title %}{% translate "Import contacts" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Import contacts" %}</h1>
+  <p>{% translate "Upload a CSV or Excel file, such as the Textedly export. Nothing is texted while importing." %}</p></div></div>
+<ol class="steps" aria-label="{% translate 'Import steps' %}"><li class="cur" aria-current="step"><span class="n">1</span>{% translate "Upload file" %}</li><li><span class="n">2</span>{% translate "Match columns and check" %}</li><li><span class="n">3</span>{% translate "Done" %}</li></ol>
+<form method="post" enctype="multipart/form-data" class="card pad" style="max-width:720px">
+  {% csrf_token %}
+  {% for field in form %}{% include "poruke/_field.html" %}{% endfor %}
+  <button class="btn pri" type="submit">{% translate "Upload and continue" %}</button>
+  <p class="small muted">{% translate "Tips: export each Textedly group and the unsubscribed contacts. Opted-out people are imported as opted out, so they can never be texted by accident. A column with the group name becomes the list." %}</p>
+</form>
+{% if recent %}
+<div class="card tbl-wrap"><table class="tbl"><thead><tr><th>{% translate "Earlier imports" %}</th><th>{% translate "When" %}</th><th class="num">{% translate "New" %}</th><th class="num">{% translate "Updated" %}</th></tr></thead><tbody>
+{% for j in recent %}<tr><td><a href="{% url 'import_done' j.pk %}">{{ j.file_name }}</a></td><td class="small muted">{{ j.created_at|date:"SHORT_DATETIME_FORMAT" }}</td><td class="num">{{ j.result.stats.new|intcomma }}</td><td class="num">{{ j.result.stats.existing|intcomma }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endblock %}

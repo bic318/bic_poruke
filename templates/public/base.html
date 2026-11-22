@@ -1,0 +1,22 @@
+{% load static i18n %}{% get_current_language as LANG %}<!doctype html>
+<html lang="{{ LANG }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} · {{ ORG_FULL_NAME }}</title>
+<link rel="icon" href="{% static 'poruke/favicon.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'poruke/app.css' %}">
+</head>
+<body class="home">
+<div class="public">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap">
+    <a href="/" class="mark" style="width:48px;height:48px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(176,152,114,.35)"><img src="{% static 'poruke/logo.png' %}" alt="" style="width:34px;height:34px"></a>
+    <b style="font-size:18px;flex:1">{{ ORG_FULL_NAME }}</b>
+    {% include "_lang.html" %}
+  </div>
+  <div class="card">{% block content %}{% endblock %}</div>
+  <p class="small muted" style="text-align:center"><a href="{% url 'join' %}">{% translate "Sign up for texts" %}</a> · <a href="{% url 'terms' %}">{% translate "SMS terms" %}</a> · <a href="{% url 'privacy' %}">{% translate "Privacy" %}</a></p>
+</div>
+</body>
+</html>
