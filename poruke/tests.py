@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.test import Client, TestCase, override_settings
 
 from .models import AppSettings, Contact, ContactList, ImportJob, Inbound, Membership, Message, Recipient
-from .services import importer, links, sender
+from .services import importer, links, sender  # noqa: F401
 from .services.inbound import handle_inbound, handle_status
 from .services.phones import PhoneError, normalize
 from .services.text import count_segments, estimate, strip_stop_line, transliterate, with_footer
@@ -261,12 +261,13 @@ class ScreenTests(TestCase):
         buf.seek(0)
         buf.name = "flyer.png"
         r = self.client.post("/compose/", {"include_lists": [self.vol.pk], "body": "Flyer", "when": "now",
-                                           "picture": buf})
+                                           "pictures": buf})
         self.assertEqual(r.status_code, 302)
         msg = Message.objects.get(kind="broadcast")
         self.assertTrue(msg.is_mms)
-        self.assertLessEqual(msg.media.size, 600 * 1024)
-        resp = Client().get(msg.media.path)
+        pic = msg.pictures()[0]
+        self.assertLessEqual(pic.size, 600 * 1024)
+        resp = Client().get(pic.path)
         self.assertEqual(resp["Content-Type"], "image/jpeg")
 
     @override_settings(SMS_BACKEND="twilio", TWILIO_AUTH_TOKEN="secret", TWILIO_SKIP_SIGNATURE=False)
@@ -353,3 +354,70 @@ class DeleteContactTests(TestCase):
         cl.force_login(user)
         self.assertEqual(cl.post(f"/contacts/{self.c.pk}/delete/").status_code, 403)
         self.assertTrue(Contact.objects.filter(pk=self.c.pk).exists())
+
+
+def _png(name, color=(11, 61, 42), size=(2400, 1800)):
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.effect_noise(size, 60).convert("RGB").save(buf, "PNG") if color is None else Image.new("RGB", size, color).save(buf, "PNG")
+    buf.seek(0)
+    buf.name = name
+    return buf
+
+
+@EN
+@override_settings(SMS_BACKEND="console")
+class PictureTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
+        self.client = Client()
+        self.client.force_login(self.user)
+        self.vol = ContactList.objects.create(name="Volunteers")
+        make_contact("+13145550142", lists=[self.vol])
+
+    def _post(self, url, pictures, extra=None):
+        data = {"include_lists": [self.vol.pk], "body": "Flyers", "when": "now", "pictures": pictures}
+        data.update(extra or {})
+        return self.client.post(url, data)
+
+    def test_three_pictures_stay_small(self):
+        r = self._post("/compose/", [_png("a.png", None), _png("b.png", None), _png("c.png", None)])
+        self.assertEqual(r.status_code, 302)
+        msg = Message.objects.get(kind="broadcast")
+        pics = msg.pictures()
+        self.assertEqual((msg.picture_count, len(pics)), (3, 3))
+        self.assertLessEqual(sum(p.size for p in pics), 1500 * 1024)
+
+    def test_remove_one_picture_when_editing(self):
+        self._post("/compose/", [_png("a.png"), _png("b.png")])
+        msg = Message.objects.get(kind="broadcast")
+        first, second = msg.pictures()
+        self.assertContains(self.client.get(f"/compose/{msg.pk}/"), "Remove picture")
+        r = self._post(f"/compose/{msg.pk}/", [], {"remove_picture": [first.pk]})
+        self.assertEqual(r.status_code, 302)
+        msg.refresh_from_db()
+        self.assertEqual([p.pk for p in msg.pictures()], [second.pk])
+        self._post(f"/compose/{msg.pk}/", [], {"remove_picture": [second.pk]})
+        msg.refresh_from_db()
+        self.assertFalse(msg.is_mms)
+
+    def test_more_than_five_rejected(self):
+        r = self._post("/compose/", [_png(f"{i}.png", size=(200, 200)) for i in range(6)])
+        self.assertContains(r, "up to 5 pictures")
+        self.assertFalse(Message.objects.filter(kind="broadcast").exists())
+
+    def test_all_pictures_go_in_one_mms(self):
+        self._post("/compose/", [_png("a.png", size=(300, 300)), _png("b.png", size=(300, 300))])
+        msg = Message.objects.get(kind="broadcast")
+        sender.queue_message(msg)
+        with mock.patch("poruke.services.limits.in_quiet_hours", return_value=False), \
+                mock.patch("poruke.services.backends.ConsoleBackend.send", autospec=True) as send:
+            from poruke.services.backends import SendResult
+            send.return_value = SendResult(ok=True, sid="SIMx", status="delivered")
+            sender.process_queue()
+        args = send.call_args[0]
+        self.assertEqual(len(args[3]), 2)
+        self.assertTrue(all(u.startswith("http") for u in args[3]))
+        from poruke.services.limits import used_today
+        self.assertEqual(used_today(), 1)  # one MMS counts once toward the daily limit

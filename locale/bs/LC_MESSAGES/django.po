@@ -898,20 +898,8 @@ msgid "Attached picture"
 msgstr "Priložena slika"
 
 #: templates/poruke/compose.html
-msgid "sent as a picture message"
-msgstr "šalje se kao poruka sa slikom"
-
-#: templates/poruke/compose.html
 msgid "Remove"
 msgstr "Ukloni"
-
-#: templates/poruke/compose.html
-msgid ""
-"A picture makes it one MMS (about 3¢) instead of SMS (about 1¢ per part). "
-"It's resized to about 600 KB."
-msgstr ""
-"Uz sliku poruka postaje jedan MMS (oko 3¢) umjesto SMS-a (oko 1¢ po dijelu)."
-" Slika se smanjuje na oko 600 KB."
 
 #: templates/poruke/compose.html
 msgid "When"
@@ -1950,3 +1938,41 @@ msgstr "zapise u poslanim porukama: %(n)s"
 #: templates/poruke/contact_delete.html
 msgid "%(n)s reply/replies they sent"
 msgstr "odgovore koje je poslao/la: %(n)s"
+
+#: templates/poruke/compose.html
+msgid "Pictures"
+msgstr "Slike"
+
+#: poruke/services/media.py
+msgid "That picture is too large (over 20 MB)."
+msgstr "Slika je prevelika (preko 20 MB)."
+
+#: templates/poruke/compose.html
+msgid "Remove picture"
+msgstr "Ukloni sliku"
+
+#: poruke/views/compose.py
+msgid "%(n)s of %(max)s pictures"
+msgstr "%(n)s od %(max)s slika"
+
+#: poruke/views/compose.py
+msgid "That's the most pictures one message can have."
+msgstr "Jedna poruka ne može imati više slika."
+
+#: poruke/views/compose.py
+msgid "You can attach up to %(n)s pictures."
+msgstr "Možete priložiti najviše %(n)s slika."
+
+#: templates/poruke/compose.html
+msgid "Add pictures"
+msgstr "Dodaj slike"
+
+#: templates/poruke/compose.html
+msgid ""
+"Up to %(n)s pictures (JPG, PNG or GIF). They go out together as one MMS "
+"(about 3¢ instead of about 1¢ per SMS part) and are resized so the whole "
+"message stays small."
+msgstr ""
+"Do %(n)s slika (JPG, PNG ili GIF). Šalju se zajedno kao jedan MMS (oko 3¢ "
+"umjesto oko 1¢ po dijelu SMS-a) i smanjuju se tako da cijela poruka ostane "
+"mala."

@@ -21,7 +21,7 @@ STATUS_COLORS = {
 
 @login_required
 def message_list(request):
-    qs = Message.objects.filter(kind=Message.Kind.BROADCAST).select_related("created_by", "media").prefetch_related(
+    qs = Message.objects.filter(kind=Message.Kind.BROADCAST).select_related("created_by").prefetch_related("picture_links__media",
         "include_lists", "exclude_lists").annotate(
         n=Count("recipients"),
         n_delivered=Count("recipients", filter=Q(recipients__status="delivered")),
@@ -37,7 +37,7 @@ def message_list(request):
 
 @login_required
 def message_detail(request, pk):
-    msg = get_object_or_404(Message.objects.select_related("media", "created_by"), pk=pk)
+    msg = get_object_or_404(Message.objects.select_related("created_by").prefetch_related("picture_links__media"), pk=pk)
     if msg.status == Message.Status.DRAFT:
         return redirect("message_preview", pk=pk)
     counts = dict(msg.recipients.values_list("status").annotate(n=Count("id")).values_list("status", "n"))

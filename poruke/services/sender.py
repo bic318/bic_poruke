@@ -93,13 +93,15 @@ def queue_message(message, user=None, when=None):
     return len(rows)
 
 
-def send_single(phone, body, contact=None, kind=Message.Kind.REPLY, user=None, media=None, add_footer=True):
+def send_single(phone, body, contact=None, kind=Message.Kind.REPLY, user=None, pictures=None, add_footer=True):
     """One message sent right away (replies, welcome texts, tests)."""
     s = AppSettings.get()
     text = with_footer(body, s.footer) if add_footer else body
     text = prepare_for_sending(text, s.transliterate)
-    msg = Message.objects.create(kind=kind, body=body, media=media, status=Message.Status.QUEUED,
+    msg = Message.objects.create(kind=kind, body=body, status=Message.Status.QUEUED,
                                  created_by=user, queued_at=timezone.now())
+    if pictures:
+        msg.set_pictures(pictures)
     rec = Recipient.objects.create(message=msg, contact=contact, phone=phone, body=text,
                                    segments=count_segments(text).segments)
     _deliver(rec, msg)
@@ -109,9 +111,14 @@ def send_single(phone, body, contact=None, kind=Message.Kind.REPLY, user=None, m
     return rec
 
 
-def _deliver(rec, msg):
-    media_url = msg.media.public_url if msg.media_id else None
-    result = get_backend().send(rec.phone, rec.body, media_url)
+def media_urls_for(msg):
+    return [m.public_url for m in msg.pictures()] if msg.is_mms else []
+
+
+def _deliver(rec, msg, media_urls=None):
+    if media_urls is None:
+        media_urls = media_urls_for(msg)
+    result = get_backend().send(rec.phone, rec.body, media_urls)
     rec.sent_at = timezone.now()
     if result.ok:
         rec.status = result.status
@@ -172,6 +179,7 @@ def process_queue(max_seconds=None, batch_size=20):
         for msg in Message.objects.filter(status=Message.Status.QUEUED).order_by("queued_at", "id"):
             if quiet and not msg.urgent:
                 continue
+            urls = media_urls_for(msg)
             with transaction.atomic():
                 batch = list(
                     Recipient.objects.select_for_update(skip_locked=True)
@@ -188,7 +196,7 @@ def process_queue(max_seconds=None, batch_size=20):
                         rec.error_message = _("Opted out or invalid before sending")
                         rec.save(update_fields=["status", "error_message", "updated_at"])
                         continue
-                    _deliver(rec, msg)
+                    _deliver(rec, msg, urls)
                     room -= units
                     sent += 1
                     progressed = True

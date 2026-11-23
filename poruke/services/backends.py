@@ -26,8 +26,9 @@ class ConsoleBackend:
     name = "console"
     live = False
 
-    def send(self, to, body, media_url=None):
-        log.info("SIMULATED SMS to %s%s:\n%s", to, f" [picture {media_url}]" if media_url else "", body)
+    def send(self, to, body, media_urls=None):
+        pics = f" [{len(media_urls)} picture(s): {', '.join(media_urls)}]" if media_urls else ""
+        log.info("SIMULATED SMS to %s%s:\n%s", to, pics, body)
         return SendResult(ok=True, sid="SIM" + secrets.token_hex(16), status="delivered")
 
 
@@ -42,7 +43,7 @@ class TwilioBackend:
             raise RuntimeError("TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_MESSAGING_SERVICE_SID must be set.")
         self.client = Client(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN)
 
-    def send(self, to, body, media_url=None):
+    def send(self, to, body, media_urls=None):
         from twilio.base.exceptions import TwilioRestException
 
         kwargs = {
@@ -51,8 +52,8 @@ class TwilioBackend:
             "messaging_service_sid": settings.TWILIO_MESSAGING_SERVICE_SID,
             "status_callback": settings.PUBLIC_BASE_URL + "/twilio/status/",
         }
-        if media_url:
-            kwargs["media_url"] = [media_url]
+        if media_urls:
+            kwargs["media_url"] = list(media_urls)  # one MMS, up to 10 pictures
         try:
             msg = self.client.messages.create(**kwargs)
         except TwilioRestException as exc:

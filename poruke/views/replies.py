@@ -51,9 +51,9 @@ def conversation(request, phone):
     items = []
     for ib in Inbound.objects.filter(phone=phone).order_by("-received_at")[:100]:
         items.append({"t": ib.received_at, "dir": "in", "body": ib.body, "media": ib.media_urls, "note": ib.system_note})
-    for r in Recipient.objects.filter(phone=phone).select_related("message", "message__media").order_by("-created_at")[:100]:
+    for r in Recipient.objects.filter(phone=phone).select_related("message").prefetch_related("message__picture_links__media").order_by("-created_at")[:100]:
         items.append({"t": r.sent_at or r.created_at, "dir": "out", "body": r.body, "status": r.get_status_display(),
-                      "media": [{"url": r.message.media.path}] if r.message.media_id else [],
+                      "media": [{"url": m.path} for m in r.message.pictures()],
                       "kind": r.message.get_kind_display(), "msg_id": r.message_id})
     items.sort(key=lambda x: x["t"])
     ctx = {

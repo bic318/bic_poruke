@@ -115,7 +115,7 @@ textarea { width: 100%; line-height: 1.5; resize: vertical; }
 
 .phone { background: #F1F2F0; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .bubble { background: #E5E6E3; border-radius: 16px; padding: 10px 12px; font-size: 14px; white-space: pre-wrap; word-break: break-word; max-width: 100%; }
-.phone img { max-width: 200px; border-radius: 12px; }
+.phone img { max-width: 160px; border-radius: 12px; }
 
 .thread-list { display: flex; flex-direction: column; border-right: 1px solid var(--line); flex: 1 1 280px; min-width: 0; }
 .thread { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line2); text-decoration: none; color: var(--ink); min-height: 72px; }
@@ -179,3 +179,16 @@ body.home { background: #F7F5F0; }
 .home-alt a { font-weight: 600; text-decoration: none; }
 .btn.block { width: 100%; min-height: 50px; font-size: 17px; }
 @media (max-width: 700px) { .home-title { font-size: 42px; } .logo-ring { width: 190px; height: 190px; } .logo-disc { width: 168px; height: 168px; } .logo-disc img { width: 112px; height: 112px; } .home-cta { margin-top: 32px; } }
+
+/* pictures on the compose screen */
+.pics { display: flex; flex-wrap: wrap; gap: 10px; }
+.pic { position: relative; width: 96px; height: 116px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #F1F2F0; }
+.pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pic-x { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(27,36,32,.78); color: #fff; font-size: 15px; line-height: 1; cursor: pointer; }
+.pic-x:hover, .pic-x:focus-visible { background: #B3261E; }
+.pic-size { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 6px; font-size: 11px; color: #fff; background: rgba(27,36,32,.6); }
+.pic-add { width: 96px; height: 116px; border-radius: 10px; border: 1.5px dashed #B8CFC2; background: #F4F8F5; color: var(--green-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 600; text-align: center; cursor: pointer; padding: 6px; }
+.pic-add:hover { background: var(--green-t); }
+#id_pictures:focus-visible + .help, .pic-add:focus-within { outline: 2px solid var(--green); }
+.pic-add[hidden] { display: none; }
+.phone .pics-row { display: flex; flex-direction: column; gap: 6px; }

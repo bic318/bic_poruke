@@ -6,8 +6,15 @@ from PIL import Image, ImageOps
 
 from ..models import MediaFile
 
-TARGET_BYTES = 600 * 1024
+TARGET_BYTES = 600 * 1024          # one picture: Twilio's suggested size
+TOTAL_BYTES = 1500 * 1024          # several pictures together stay around 1.5 MB (Twilio's hard limit is 5 MB)
 MAX_SIDE = 1600
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+
+
+def target_for(count):
+    """Bytes allowed per picture when a message has `count` pictures."""
+    return min(TARGET_BYTES, TOTAL_BYTES // max(count, 1))
 ALLOWED = {"JPEG": "image/jpeg", "PNG": "image/png", "GIF": "image/gif", "MPO": "image/jpeg", "WEBP": "image/jpeg"}
 
 
@@ -15,7 +22,9 @@ class MediaError(ValueError):
     pass
 
 
-def save_upload(upload):
+def save_upload(upload, target_bytes=TARGET_BYTES):
+    if getattr(upload, "size", 0) > MAX_UPLOAD_BYTES:
+        raise MediaError(_("That picture is too large (over 20 MB)."))
     raw = upload.read()
     try:
         img = Image.open(io.BytesIO(raw))
@@ -27,7 +36,8 @@ def save_upload(upload):
         raise MediaError(_("Use a JPG, PNG or GIF picture."))
 
     # Small GIFs keep their animation; everything else becomes an optimized JPEG.
-    if fmt == "GIF" and len(raw) <= TARGET_BYTES:
+    max_side = MAX_SIDE if target_bytes >= TARGET_BYTES else 1280
+    if fmt == "GIF" and len(raw) <= target_bytes:
         data, ctype = raw, "image/gif"
         width, height = img.size
     else:
@@ -37,15 +47,15 @@ def save_upload(upload):
             rgba = img.convert("RGBA")
             background.paste(rgba, mask=rgba.split()[-1])
             img = background
-        img.thumbnail((MAX_SIDE, MAX_SIDE))
+        img.thumbnail((max_side, max_side))
         data = b""
         for quality in (85, 78, 70, 62, 55, 48):
             buf = io.BytesIO()
             img.save(buf, "JPEG", quality=quality, optimize=True, progressive=True)
             data = buf.getvalue()
-            if len(data) <= TARGET_BYTES:
+            if len(data) <= target_bytes:
                 break
-        while len(data) > TARGET_BYTES and max(img.size) > 600:
+        while len(data) > target_bytes and max(img.size) > 500:
             img.thumbnail((int(img.size[0] * 0.8), int(img.size[1] * 0.8)))
             buf = io.BytesIO()
             img.save(buf, "JPEG", quality=60, optimize=True)

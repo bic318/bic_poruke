@@ -68,12 +68,29 @@ class ListChoiceField(forms.ModelMultipleChoiceField):
         return obj.name
 
 
+class MultipleFileInput(forms.FileInput):
+    allow_multiple_selected = True
+
+
+class MultipleFileField(forms.FileField):
+    """Several files from one <input type=file multiple>; cleans to a list."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("widget", MultipleFileInput(attrs={"accept": "image/jpeg,image/png,image/gif"}))
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        one = super().clean
+        if isinstance(data, (list, tuple)):
+            return [one(d, initial) for d in data if d]
+        return [one(data, initial)] if data else []
+
+
 class ComposeForm(forms.Form):
     include_lists = ListChoiceField(queryset=ContactList.objects.none(), label=_("Send to"))
     exclude_lists = ListChoiceField(queryset=ContactList.objects.none(), required=False, label=_("Leave out"))
     body = forms.CharField(widget=forms.Textarea(attrs={"rows": 6, "id": "msg"}), label=_("Message"))
-    picture = forms.FileField(required=False, label=_("Picture"))
-    remove_picture = forms.BooleanField(required=False)
+    pictures = MultipleFileField(required=False, label=_("Pictures"))
     urgent = forms.BooleanField(required=False)
     when = forms.ChoiceField(choices=[("now", _("Send now")), ("later", _("Schedule"))], initial="now",
                              widget=forms.RadioSelect)

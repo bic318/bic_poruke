@@ -58,7 +58,7 @@
     const full = (core ? core + "\n" : "") + cfg.footer;
     const counted = translit(full.replace(/\{ime\}/g, "XXXXXXXXXX").replace(/\{org\}/g, cfg.org).replace(/\{lista\}/g, "Announcements"));
     const c = count(counted);
-    const hasPic = !!($("id_picture") && $("id_picture").files.length) || (!!$("has-picture") && !($("id_remove_picture") && $("id_remove_picture").checked));
+    const hasPic = picCount() > 0;
     const box = $("counter");
     box.classList.toggle("long", !hasPic && c.segs >= 3);
     $("count-badge").textContent = hasPic ? "1 MMS" : c.segs + " SMS";
@@ -79,6 +79,58 @@
     warn.classList.toggle("show", bad.length > 0);
     if (bad.length) $("link-host").textContent = bad[0];
     $("preview-btn").disabled = bad.length > 0;
+  }
+
+  // ---- Pictures: up to cfg.max_pictures; each one can be removed with ✕ before sending.
+  const picInput = $("id_pictures");
+  const picsBox = $("pics");
+  const addTile = $("pic-add");
+  let chosen = [];  // pictures picked on this visit (not uploaded yet)
+  const existingLeft = () => picsBox.querySelectorAll(".pic[data-existing]:not([hidden])").length;
+  function picCount() { return existingLeft() + chosen.length; }
+  function syncInput() {
+    const dt = new DataTransfer();
+    chosen.forEach((f) => dt.items.add(f));
+    picInput.files = dt.files;
+  }
+  function renderPics() {
+    picsBox.querySelectorAll(".pic[data-new]").forEach((el) => { URL.revokeObjectURL(el.dataset.url); el.remove(); });
+    chosen.forEach((f, i) => {
+      const url = URL.createObjectURL(f);
+      const div = document.createElement("div");
+      div.className = "pic"; div.dataset.new = String(i); div.dataset.url = url;
+      const img = document.createElement("img"); img.src = url; img.alt = f.name;
+      const x = document.createElement("button");
+      x.type = "button"; x.className = "pic-x"; x.textContent = "✕"; x.title = T.remove_pic;
+      x.setAttribute("aria-label", T.remove_pic + ": " + f.name);
+      x.addEventListener("click", () => { chosen.splice(i, 1); syncInput(); renderPics(); update(); picInput.focus(); });
+      const size = document.createElement("span");
+      size.className = "pic-size";
+      size.textContent = f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB";
+      div.append(img, x, size);
+      picsBox.insertBefore(div, addTile);
+    });
+    const n = picCount();
+    addTile.hidden = n >= cfg.max_pictures;
+    $("pic-count").textContent = n ? tr(T.pics_count, { n: n, max: cfg.max_pictures }) : "";
+  }
+  if (picInput) {
+    picInput.addEventListener("change", () => {
+      const picked = Array.from(picInput.files || []);
+      const room = cfg.max_pictures - picCount();
+      if (picked.length > room) alert(T.pics_full);
+      chosen = chosen.concat(picked.slice(0, Math.max(room, 0)));
+      syncInput(); renderPics(); update();
+    });
+    picsBox.addEventListener("click", (e) => {
+      const x = e.target.closest(".pic[data-existing] .pic-x");
+      if (!x) return;
+      const pic = x.closest(".pic");
+      pic.querySelector('input[name="remove_picture"]').checked = true;
+      pic.hidden = true;
+      renderPics(); update(); picInput.focus();
+    });
+    renderPics();
   }
 
   document.querySelectorAll("[data-insert]").forEach((b) => b.addEventListener("click", () => {

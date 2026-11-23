@@ -33,7 +33,7 @@ def used_today(now=None):
         .aggregate(
             units=Sum(
                 Case(
-                    When(message__media__isnull=False, then=1),
+                    When(message__picture_count__gt=0, then=1),
                     default="segments",
                     output_field=IntegerField(),
                 )

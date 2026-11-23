@@ -10,7 +10,7 @@
 </div>
 
 <div class="card pad" style="display:flex;flex-wrap:wrap;gap:16px">
-  {% if msg.media %}<img src="{{ msg.media.path }}" alt="{% translate 'Picture sent with the message' %}" style="width:72px;height:90px;object-fit:cover;border-radius:6px">{% endif %}
+  {% for m in msg.pictures %}<img src="{{ m.path }}" alt="{% translate 'Picture sent with the message' %} {{ forloop.counter }}" style="width:72px;height:90px;object-fit:cover;border-radius:6px">{% endfor %}
   <div style="flex:1 1 400px;white-space:pre-line">{{ msg.body }}
 <span class="muted">{{ footer }}</span></div>
 </div>

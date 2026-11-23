@@ -264,7 +264,7 @@ class Message(models.Model):
     body = models.TextField(help_text="As written, without the STOP line")
     include_lists = models.ManyToManyField(ContactList, blank=True, related_name="messages_in")
     exclude_lists = models.ManyToManyField(ContactList, blank=True, related_name="messages_ex")
-    media = models.ForeignKey(MediaFile, null=True, blank=True, on_delete=models.SET_NULL)
+    picture_count = models.PositiveSmallIntegerField(default=0, editable=False)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT, db_index=True)
     urgent = models.BooleanField(default=False, help_text="Ignore quiet hours")
     scheduled_at = models.DateTimeField(null=True, blank=True)
@@ -286,12 +286,42 @@ class Message(models.Model):
 
     @property
     def is_mms(self):
-        return self.media_id is not None
+        return self.picture_count > 0
+
+    def pictures(self):
+        """The message's pictures in order (uses prefetched picture_links when available)."""
+        return [link.media for link in sorted(self.picture_links.all(), key=lambda link: (link.position, link.id))]
+
+    def set_pictures(self, media_files):
+        media_files = list(media_files)[:MAX_PICTURES]
+        self.picture_links.all().delete()
+        MessagePicture.objects.bulk_create(
+            [MessagePicture(message=self, media=m, position=i) for i, m in enumerate(media_files)]
+        )
+        self.picture_count = len(media_files)
+        self.save(update_fields=["picture_count"])
 
     def audience_label(self):
         inc = ", ".join(lst.name for lst in self.include_lists.all())
         exc = ", ".join(lst.name for lst in self.exclude_lists.all())
         return inc + (f" − {exc}" if exc else "")
+
+
+MAX_PICTURES = 5
+
+
+class MessagePicture(models.Model):
+    """A picture attached to a message (up to MAX_PICTURES, sent together as one MMS)."""
+
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="picture_links")
+    media = models.ForeignKey(MediaFile, on_delete=models.CASCADE, related_name="+")
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self):
+        return f"{self.message_id} #{self.position}"
 
 
 class Recipient(models.Model):

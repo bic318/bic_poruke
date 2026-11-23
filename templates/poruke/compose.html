@@ -58,17 +58,27 @@
     </div>
 
     <div class="field">
-      <span class="lbl">{% translate "Picture" %}</span>
-      {% if draft.media %}
-        <div id="has-picture" style="display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px">
-          <img src="{{ draft.media.path }}" alt="{% translate 'Attached picture' %}" style="width:64px;height:80px;object-fit:cover;border-radius:6px">
-          <div class="small" style="flex:1"><b>{{ draft.media.original_name }}</b><br><span class="muted">{{ draft.media.size|filesizeformat }} · {% translate "sent as a picture message" %}</span></div>
-          <label style="font-weight:500"><input type="checkbox" name="remove_picture" id="id_remove_picture"> {% translate "Remove" %}</label>
-        </div>
-      {% endif %}
-      {{ form.picture }}
-      <div class="help">{% translate "A picture makes it one MMS (about 3¢) instead of SMS (about 1¢ per part). It's resized to about 600 KB." %}</div>
-      {{ form.picture.errors }}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="lbl">{% translate "Pictures" %}</span>
+        <span class="small muted" id="pic-count" aria-live="polite"></span>
+      </div>
+      <div class="pics" id="pics">
+        {% for m in draft_pictures %}
+          <div class="pic" data-existing="{{ m.pk }}">
+            <img src="{{ m.path }}" alt="{% translate 'Attached picture' %} {{ forloop.counter }}">
+            <button type="button" class="pic-x" aria-label="{% translate 'Remove picture' %} {{ forloop.counter }}" title="{% translate 'Remove picture' %}">✕</button>
+            <input type="checkbox" name="remove_picture" value="{{ m.pk }}" hidden>
+            <span class="pic-size">{{ m.size|filesizeformat }}</span>
+          </div>
+        {% endfor %}
+        <label class="pic-add" id="pic-add">
+          <span aria-hidden="true" style="font-size:26px;line-height:1">+</span>
+          <span>{% translate "Add pictures" %}</span>
+          <input type="file" name="pictures" id="id_pictures" multiple accept="image/jpeg,image/png,image/gif" class="sr-only">
+        </label>
+      </div>
+      <div class="help">{% blocktranslate trimmed with n=max_pictures %}Up to {{ n }} pictures (JPG, PNG or GIF). They go out together as one MMS (about 3¢ instead of about 1¢ per SMS part) and are resized so the whole message stays small.{% endblocktranslate %}</div>
+      {{ form.pictures.errors }}
     </div>
 
     <fieldset class="field" style="border:0;padding:0;margin:0 0 16px">

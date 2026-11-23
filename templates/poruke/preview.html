@@ -43,7 +43,7 @@
     <div class="card pad">
       <h2>{% translate "How it will look" %}{% if sample_contact and sample_contact.first_name %} ({{ sample_contact.first_name }}){% endif %}</h2>
       <div class="phone">
-        {% if msg.media %}<img src="{{ msg.media.path }}" alt="{% translate 'Attached picture' %}">{% endif %}
+        {% for m in msg.pictures %}<img src="{{ m.path }}" alt="{% translate 'Attached picture' %} {{ forloop.counter }}">{% endfor %}
         <div class="bubble">{{ full_text }}</div>
       </div>
       {% if est %}<p class="small muted" style="margin-bottom:0">{% blocktranslate trimmed with n=est.units %}{{ n }} characters with the STOP line{% endblocktranslate %} · {% if est.gsm %}{% translate "standard characters" %}{% else %}{% translate "contains emoji/special characters (70 per SMS)" %}{% endif %}</p>{% endif %}

@@ -9,10 +9,10 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from ..forms import ComposeForm
-from ..models import AppSettings, Contact, Message, Template
+from ..models import MAX_PICTURES, AppSettings, Contact, Message, Template
 from ..permissions import is_admin, require_sender, sendable_lists
 from ..services import links, sender
-from ..services.media import MediaError, save_upload
+from ..services.media import MediaError, save_upload, target_for
 from ..services.phones import try_normalize
 from ..services.text import estimate, strip_stop_line
 
@@ -30,6 +30,9 @@ def _counter_strings():
         "total": _("About %(people)s people × %(each)s = %(total)s (exact number on the next screen)"),
         "pick": _("Pick at least one list."),
         "replace_confirm": _("Replace the current text with this template?"),
+        "remove_pic": _("Remove picture"),
+        "pics_count": _("%(n)s of %(max)s pictures"),
+        "pics_full": _("That's the most pictures one message can have."),
     }
 
 
@@ -64,22 +67,26 @@ def compose(request, pk=None):
             elif not body.strip():
                 form.add_error("body", _("Write a message."))
             else:
-                media = draft.media if draft else None
-                if d.get("remove_picture"):
-                    media = None
-                if d.get("picture"):
+                removed = set(request.POST.getlist("remove_picture"))
+                keep = [m for m in (draft.pictures() if draft else []) if str(m.pk) not in removed]
+                uploads = d.get("pictures") or []
+                new = []
+                if len(keep) + len(uploads) > MAX_PICTURES:
+                    form.add_error("pictures", _("You can attach up to %(n)s pictures.") % {"n": MAX_PICTURES})
+                else:
+                    target = target_for(len(keep) + len(uploads))
                     try:
-                        media = save_upload(d["picture"])
+                        new = [save_upload(f, target) for f in uploads]
                     except MediaError as exc:
-                        form.add_error("picture", str(exc))
+                        form.add_error("pictures", str(exc))
                 if not form.errors:
                     msg = draft or Message(kind=Message.Kind.BROADCAST, created_by=request.user)
                     msg.body = body
-                    msg.media = media
                     msg.urgent = bool(d.get("urgent")) and is_admin(request.user)
                     msg.scheduled_at = d["send_at"] if d["when"] == "later" else None
                     msg.status = Message.Status.DRAFT
                     msg.save()
+                    msg.set_pictures(keep + new)
                     msg.include_lists.set(d["include_lists"])
                     msg.exclude_lists.set(d.get("exclude_lists") or [])
                     if removed:
@@ -108,12 +115,13 @@ def compose(request, pk=None):
     }
     ctx = {
         "form": form, "draft": draft, "settings": s, "nav": "compose", "is_admin": is_admin(request.user),
-        "sizes": sizes,
+        "sizes": sizes, "max_pictures": MAX_PICTURES,
+        "draft_pictures": draft.pictures() if draft else [],
         "templates_map": {str(t.pk): t.body for t in Template.objects.all()},
         "templates": Template.objects.all(),
         "js_config": {
             "footer": s.footer, "transliterate": s.transliterate, "blocked": s.blocked_domains,
-            "org": settings.ORG_NAME, "t": _counter_strings(),
+            "org": settings.ORG_NAME, "t": _counter_strings(), "max_pictures": MAX_PICTURES,
         },
     }
     return render(request, "poruke/compose.html", ctx)
@@ -176,6 +184,6 @@ def message_test(request, pk):
 
     body = render_text(msg.body, contact, msg.include_lists.first().name if msg.include_lists.exists() else "",
                        settings.ORG_NAME)
-    sender.send_single(phone, body, contact=contact, kind=Message.Kind.TEST, user=request.user, media=msg.media)
+    sender.send_single(phone, body, contact=contact, kind=Message.Kind.TEST, user=request.user, pictures=msg.pictures())
     messages.success(request, _("Test sent to %(phone)s.") % {"phone": phone})
     return redirect("message_preview", pk=pk)
