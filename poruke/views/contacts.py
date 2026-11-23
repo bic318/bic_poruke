@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _
 from ..forms import ContactForm
 from ..models import AuditLog, Contact, ContactList, Inbound, Membership, Recipient
 from ..permissions import can_manage_list, can_send, is_admin, require_admin, require_sender
+from ..services.defaults import default_list, ensure_default_list
 from ..services.phones import digits_only
 from ..services.text import ascii_fold
 
@@ -84,6 +85,7 @@ def contact_list(request):
 
 def _detail(request, c):
     joined = {m.contact_list_id: m for m in c.memberships.all()}
+    default = default_list()
     lists = []
     for lst in ContactList.objects.filter(is_active=True):
         m = joined.get(lst.pk)
@@ -97,8 +99,9 @@ def _detail(request, c):
             state, label = "paused", _("Paused · no consent")
         else:
             state, label = "off", _("Not on list")
-        lists.append({"list": lst, "m": m, "state": state, "label": label,
-                      "can_manage": can_manage_list(request.user, lst)})
+        locked = bool(m) and lst == default and len(joined) == 1
+        lists.append({"list": lst, "m": m, "state": state, "label": label, "locked": locked,
+                      "is_default": lst == default, "can_manage": can_manage_list(request.user, lst)})
     recent = c.received.select_related("message").order_by("-created_at")[:8]
     return {"c": c, "lists": lists, "recent": recent,
             "inbound_count": Inbound.objects.filter(phone=c.phone).count()}
@@ -127,6 +130,7 @@ def contact_edit(request, pk=None):
             if lst and can_manage_list(request.user, lst):
                 Membership.objects.get_or_create(contact=contact, contact_list=lst, defaults={
                     "source": Membership.Source.ADMIN, "source_detail": _("Added by %(user)s") % {"user": request.user.get_username()}})
+        ensure_default_list([contact])
         AuditLog.log(request.user, "contact_edit" if c else "contact_new", contact.phone)
         messages.success(request, _("Contact saved."))
         return redirect(f"/contacts/?c={contact.pk}&q={contact.last_name or contact.phone[-4:]}")
@@ -147,8 +151,16 @@ def contact_membership(request, pk, list_pk):
             "source": Membership.Source.ADMIN, "source_detail": _("Added by %(user)s") % {"user": request.user.get_username()}})
         AuditLog.log(request.user, "member_add", f"{c.phone} -> {lst.name}")
     else:
+        only_default = (lst == default_list() and not c.memberships.exclude(contact_list=lst).exists())
+        if only_default:
+            messages.info(request, _("%(name)s stays on %(list)s: everyone must be on at least one list, and %(list)s is the default list.")
+                          % {"name": c.display_name, "list": lst.name})
+            return redirect(back)
         Membership.objects.filter(contact=c, contact_list=lst).delete()
         AuditLog.log(request.user, "member_remove", f"{c.phone} -x {lst.name}")
+        if ensure_default_list([c]):
+            messages.info(request, _("%(name)s is on no other list, so they were put on %(list)s.")
+                          % {"name": c.display_name, "list": default_list().name})
     return redirect(back)
 
 

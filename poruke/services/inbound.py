@@ -52,14 +52,17 @@ def handle_inbound(params):
 
     note, keyword_list = "", None
     when = date_format(timezone.localtime(), "SHORT_DATETIME_FORMAT")
+    created_now = False
     if opt_type == "STOP":
         if contact is None:
             contact = Contact.objects.create(phone=phone)
+            created_now = True
         contact.opt_out(_("Replied %(word)s on %(when)s") % {"word": word or "STOP", "when": when})
         note = _("Opted out of all lists · Twilio sent the confirmation")
     elif opt_type == "START":
         if contact is None:
             contact = Contact.objects.create(phone=phone)
+            created_now = True
         contact.opt_in(_("Texted %(word)s · %(when)s") % {"word": word or "START", "when": when}, note=_("Opted back in on %(when)s") % {"when": when})
         note = _("Opted back in · Twilio sent the confirmation")
     elif opt_type == "HELP":
@@ -70,6 +73,10 @@ def handle_inbound(params):
             note = _join_by_keyword(keyword_list, phone, contact, word)
             contact = Contact.objects.filter(phone=phone).first()
 
+    if created_now:
+        from .defaults import ensure_default_list
+
+        ensure_default_list([contact])
     return Inbound.objects.create(
         phone=phone, contact=contact, body=body, media_urls=media, twilio_sid=sid,
         opt_out_type=opt_type, keyword_list=keyword_list, system_note=note,

@@ -86,7 +86,9 @@
           <div style="flex:1;min-width:0"><div style="font-weight:600">{{ row.list.name }}</div>
             <div class="small muted">{% if row.m %}{% translate "Joined" %} {{ row.m.joined_at|date:"SHORT_DATE_FORMAT" }} · {{ row.m.get_source_display }}{% if row.m.source_detail %} ({{ row.m.source_detail }}){% endif %}{% else %}{% translate "Not on this list" %}{% endif %}</div></div>
           <span class="pill {% if row.state == 'on' %}good{% elif row.state == 'paused' %}muted{% else %}off{% endif %}">{{ row.label }}</span>
-          {% if row.can_manage %}
+          {% if row.locked %}
+          <span class="small muted" title="{% translate 'Everyone must be on at least one list.' %}">{% translate "default list" %}</span>
+          {% elif row.can_manage %}
           <form method="post" action="{% url 'contact_membership' c.pk row.list.pk %}">{% csrf_token %}
             <input type="hidden" name="action" value="{% if row.m %}remove{% else %}add{% endif %}">
             <input type="hidden" name="next" value="{{ request.get_full_path }}">

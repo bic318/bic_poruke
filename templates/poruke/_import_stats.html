@@ -5,6 +5,7 @@
   <div class="stat"><div class="k">{% translate "Opted out, kept blocked" %}</div><div class="v" style="font-size:24px">{{ result.stats.opted_out|add:result.stats.kept_opted_out|intcomma }}</div></div>
   <div class="stat"><div class="k">{% translate "Duplicate rows, merged" %}</div><div class="v" style="font-size:24px">{{ result.stats.duplicates|intcomma }}</div></div>
   <div class="stat" {% if result.stats.invalid %}style="border-color:var(--warn-line);background:#FFF8F2"{% endif %}><div class="k">{% translate "Invalid numbers, skipped" %}</div><div class="v" style="font-size:24px">{{ result.stats.invalid|intcomma }}</div></div>
+  {% if result.stats.to_default %}<div class="stat"><div class="k">{% translate "Put on the default list" %}</div><div class="v" style="font-size:24px">{{ result.stats.to_default|intcomma }}</div><div class="small muted">{% translate "they were on no list" %}</div></div>{% endif %}
   {% if result.stats.missing_consent %}<div class="stat" style="border-color:var(--warn-line);background:#FFF8F2"><div class="k">{% translate "No opt-in source" %}</div><div class="v" style="font-size:24px">{{ result.stats.missing_consent|intcomma }}</div><div class="small muted">{% translate "saved, but can't be texted" %}</div></div>{% endif %}
 </div>
 {% if result.lists_found %}

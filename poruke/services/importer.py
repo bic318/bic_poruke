@@ -190,7 +190,10 @@ def analyze(job, commit=False, user=None):
     if not commit:
         return result
 
+    from .defaults import ensure_default_list
+
     with transaction.atomic():
+        touched = []
         for ln in sorted(new_lists):
             lists_by_name[ln.lower()] = ContactList.objects.create(name=ln)
         for phone in order:
@@ -213,6 +216,7 @@ def analyze(job, commit=False, user=None):
                 c.opted_out_at = timezone.now()
                 c.status_note = (_("Opted out before import (%(file)s)") % {"file": job.file_name})[:200]
             c.save()
+            touched.append(c.pk)
             names = set(item["lists"])
             if target_list:
                 names.add(target_list.name)
@@ -222,6 +226,7 @@ def analyze(job, commit=False, user=None):
                     contact=c, contact_list=lst,
                     defaults={"source": Membership.Source.IMPORT, "source_detail": job.file_name[:120]},
                 )
+        result["stats"]["to_default"] = ensure_default_list(touched)
         job.status = job.Status.DONE
         job.result = result
         job.save(update_fields=["status", "result"])

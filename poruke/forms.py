@@ -121,13 +121,17 @@ class ComposeForm(forms.Form):
 class SettingsForm(forms.ModelForm):
     class Meta:
         model = AppSettings
-        fields = ["footer", "transliterate", "quiet_start", "quiet_end", "daily_limit", "mekteb_reserve",
-                  "sms_price", "mms_price", "blocked_link_domains"]
+        fields = ["footer", "default_list", "transliterate", "quiet_start", "quiet_end", "daily_limit",
+                  "mekteb_reserve", "sms_price", "mms_price", "blocked_link_domains"]
         widgets = {
             "quiet_start": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
             "quiet_end": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
             "blocked_link_domains": forms.Textarea(attrs={"rows": 8}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["default_list"].queryset = ContactList.objects.filter(is_active=True)
 
     def clean_footer(self):
         footer = self.cleaned_data["footer"]

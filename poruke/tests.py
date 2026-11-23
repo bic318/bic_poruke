@@ -421,3 +421,61 @@ class PictureTests(TestCase):
         self.assertTrue(all(u.startswith("http") for u in args[3]))
         from poruke.services.limits import used_today
         self.assertEqual(used_today(), 1)  # one MMS counts once toward the daily limit
+
+
+@EN
+@override_settings(SMS_BACKEND="console")
+class DefaultListTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
+        self.cl = Client()
+        self.cl.force_login(self.admin)
+        self.stlic = ContactList.objects.create(name="STLIC")
+        self.eng = ContactList.objects.create(name="Engleski")
+        s = AppSettings.get()
+        s.default_list = self.stlic
+        s.save()
+
+    def test_removing_last_list_puts_contact_on_stlic(self):
+        c = make_contact("+13145550142", lists=[self.eng])
+        self.cl.post(f"/contacts/{c.pk}/lists/{self.eng.pk}/", {"action": "remove"})
+        self.assertEqual([m.contact_list.name for m in c.memberships.all()], ["STLIC"])
+
+    def test_cannot_remove_stlic_when_it_is_the_only_list(self):
+        c = make_contact("+13145550142", lists=[self.stlic])
+        self.assertContains(self.cl.get(f"/contacts/?c={c.pk}"), "default list")
+        self.cl.post(f"/contacts/{c.pk}/lists/{self.stlic.pk}/", {"action": "remove"})
+        self.assertTrue(c.memberships.filter(contact_list=self.stlic).exists())
+
+    def test_can_remove_stlic_when_on_another_list(self):
+        c = make_contact("+13145550142", lists=[self.stlic, self.eng])
+        self.cl.post(f"/contacts/{c.pk}/lists/{self.stlic.pk}/", {"action": "remove"})
+        self.assertEqual([m.contact_list.name for m in c.memberships.all()], ["Engleski"])
+
+    def test_new_contact_and_import_without_list_go_to_stlic(self):
+        self.cl.post("/contacts/new/", {"first_name": "A", "last_name": "B", "phone": "(314) 555-0199",
+                                        "opt_in_source": "Paper form"})
+        self.assertTrue(Contact.objects.get(phone="+13145550199").memberships.filter(contact_list=self.stlic).exists())
+        job = ImportJob.objects.create(file_name="x.csv", data=b"Phone\n(314) 555-0177\n",
+                                       options={"default_source": "T"}, mapping={"Phone": "phone"})
+        res = importer.analyze(job, commit=True)
+        self.assertEqual(res["stats"]["to_default"], 1)
+        self.assertTrue(Contact.objects.get(phone="+13145550177").memberships.filter(contact_list=self.stlic).exists())
+
+    def test_stop_from_unknown_number(self):
+        handle_inbound({"From": "+13145550166", "Body": "STOP", "MessageSid": "SMd"})
+        c = Contact.objects.get(phone="+13145550166")
+        self.assertEqual(c.status, "opted_out")
+        self.assertTrue(c.memberships.filter(contact_list=self.stlic).exists())
+
+    def test_settings_choose_default_list(self):
+        r = self.cl.get("/settings/")
+        self.assertContains(r, "Default list")
+
+    def test_no_default_list_means_no_change(self):
+        s = AppSettings.get()
+        s.default_list = None
+        s.save()
+        c = make_contact("+13145550142", lists=[self.eng])
+        self.cl.post(f"/contacts/{c.pk}/lists/{self.eng.pk}/", {"action": "remove"})
+        self.assertFalse(c.memberships.exists())

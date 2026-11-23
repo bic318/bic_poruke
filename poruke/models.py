@@ -42,6 +42,11 @@ class AppSettings(models.Model):
         _("MMS price"), max_digits=6, decimal_places=4, default=Decimal("0.0310"),
         help_text=_("Per MMS, incl. carrier fee"),
     )
+    default_list = models.ForeignKey(
+        "ContactList", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+        verbose_name=_("Default list"),
+        help_text=_("Contacts that end up on no list are put on this list (e.g. STLIC)."),
+    )
     blocked_link_domains = models.TextField(
         _("Blocked link domains"), default=DEFAULT_BLOCKED_DOMAINS,
         help_text=_("Short-link domains that block sending. One per line."),

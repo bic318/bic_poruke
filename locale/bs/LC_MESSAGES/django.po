@@ -1976,3 +1976,42 @@ msgstr ""
 "Do %(n)s slika (JPG, PNG ili GIF). Šalju se zajedno kao jedan MMS (oko 3¢ "
 "umjesto oko 1¢ po dijelu SMS-a) i smanjuju se tako da cijela poruka ostane "
 "mala."
+
+#: poruke/models.py
+msgid "Default list"
+msgstr "Zadana lista"
+
+#: poruke/models.py
+msgid "Contacts that end up on no list are put on this list (e.g. STLIC)."
+msgstr ""
+"Kontakti koji ne ostanu ni na jednoj listi stavljaju se na ovu listu (npr. "
+"STLIC)."
+
+#: poruke/views/contacts.py
+msgid ""
+"%(name)s stays on %(list)s: everyone must be on at least one list, and "
+"%(list)s is the default list."
+msgstr ""
+"%(name)s ostaje na listi %(list)s: svako mora biti na barem jednoj listi, a "
+"%(list)s je zadana lista."
+
+#: poruke/views/contacts.py
+msgid "%(name)s is on no other list, so they were put on %(list)s."
+msgstr ""
+"%(name)s nije ni na jednoj drugoj listi, pa je stavljen/a na listu %(list)s."
+
+#: templates/poruke/_import_stats.html
+msgid "Put on the default list"
+msgstr "Stavljeni na zadanu listu"
+
+#: templates/poruke/_import_stats.html
+msgid "they were on no list"
+msgstr "nisu bili ni na jednoj listi"
+
+#: templates/poruke/contacts.html
+msgid "Everyone must be on at least one list."
+msgstr "Svako mora biti na barem jednoj listi."
+
+#: templates/poruke/contacts.html
+msgid "default list"
+msgstr "zadana lista"
