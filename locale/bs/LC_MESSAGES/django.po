@@ -2015,3 +2015,71 @@ msgstr "Svako mora biti na barem jednoj listi."
 #: templates/poruke/contacts.html
 msgid "default list"
 msgstr "zadana lista"
+
+#: poruke/models.py
+msgid "Being sent"
+msgstr "Šalje se"
+
+#: poruke/models.py
+msgid "Unknown if sent"
+msgstr "Nije poznato je li otišao"
+
+#: poruke/services/sender.py
+msgid "Unknown whether the text went out (Twilio did not answer). Not resent."
+msgstr ""
+"Nije poznato je li SMS otišao (Twilio nije odgovorio). Nije poslan ponovo."
+
+#: poruke/services/sender.py
+msgid ""
+"Unknown whether the text went out (the server restarted while sending). Not "
+"resent."
+msgstr ""
+"Nije poznato je li SMS otišao (server se ponovo pokrenuo tokom slanja). Nije"
+" poslan ponovo."
+
+#: poruke/views/compose.py
+msgid ""
+"Sending to %(n)s people in the background. You can leave this page; sending "
+"carries on."
+msgstr ""
+"Šalje se za %(n)s osoba u pozadini. Možete napustiti stranicu; slanje se "
+"nastavlja."
+
+#: templates/poruke/message_detail.html
+msgid ""
+"Today's T-Mobile limit is reached. Sending continues by itself after "
+"midnight (Pacific time)."
+msgstr ""
+"Današnji T-Mobile limit je dostignut. Slanje se samo nastavlja nakon ponoći "
+"(pacifičko vrijeme)."
+
+#: templates/poruke/message_detail.html
+msgid ""
+"You can leave this page; sending carries on. This page refreshes by itself."
+msgstr ""
+"Možete napustiti stranicu; slanje se nastavlja. Stranica se sama osvježava."
+
+#: templates/poruke/message_detail.html
+msgid ""
+"Unknown if sent = the server restarted or Twilio didn't answer while this "
+"text was going out; it is not resent, so nobody gets it twice."
+msgstr ""
+"Nije poznato je li otišao = server se ponovo pokrenuo ili Twilio nije "
+"odgovorio dok je SMS odlazio; ne šalje se ponovo, da ga niko ne dobije "
+"dvaput."
+
+#: templates/poruke/message_detail.html
+msgid "Paused: %(a)s of %(b)s sent"
+msgstr "Pauza: poslano %(a)s od %(b)s"
+
+#: templates/poruke/message_detail.html
+msgid "Sending: %(a)s of %(b)s"
+msgstr "Šalje se: %(a)s od %(b)s"
+
+#: templates/poruke/message_detail.html
+msgid "Quiet hours. Sending continues by itself at %(when)s."
+msgstr "Tiho vrijeme. Slanje se samo nastavlja u %(when)s."
+
+#: templates/poruke/message_list.html
+msgid "sending"
+msgstr "šalje se"

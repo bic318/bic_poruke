@@ -163,9 +163,11 @@ def message_send(request, pk):
     elif msg.status == Message.Status.SCHEDULED:
         messages.success(request, _("Scheduled for %(when)s to %(n)s people.") % {"when": date_format(timezone.localtime(msg.scheduled_at), "SHORT_DATETIME_FORMAT"), "n": n})
     else:
-        messages.success(request, _("Sending to %(n)s people.") % {"n": n})
-        if settings.DEBUG and settings.SMS_BACKEND == "console" and n <= 500:
-            sender.process_queue(max_seconds=20)  # local simulation: no separate sender needed
+        if n <= sender.INSTANT_LIMIT:
+            messages.success(request, _("Sending to %(n)s people.") % {"n": n})
+        else:
+            messages.success(request, _("Sending to %(n)s people in the background. You can leave this page; sending carries on.") % {"n": n})
+        sender.start_sending(msg)
     return redirect("message_detail", pk=msg.pk)
 
 

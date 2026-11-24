@@ -1,11 +1,14 @@
+import datetime as dt
 import io
 from unittest import mock
 
 from django.contrib.auth.models import User
 from django.test import Client, TestCase, override_settings
+from django.utils import timezone
 
 from .models import AppSettings, Contact, ContactList, ImportJob, Inbound, Membership, Message, Recipient
 from .services import importer, links, sender  # noqa: F401
+from .services.backends import SendResult
 from .services.inbound import handle_inbound, handle_status
 from .services.phones import PhoneError, normalize
 from .services.text import count_segments, estimate, strip_stop_line, transliterate, with_footer
@@ -479,3 +482,133 @@ class DefaultListTests(TestCase):
         c = make_contact("+13145550142", lists=[self.eng])
         self.cl.post(f"/contacts/{c.pk}/lists/{self.eng.pk}/", {"action": "remove"})
         self.assertFalse(c.memberships.exists())
+
+
+@EN
+@override_settings(SMS_BACKEND="console", SEND_RATE_PER_SECOND=1000)
+class BackgroundSendingTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
+        self.cl = Client()
+        self.cl.force_login(self.admin)
+        self.lst = ContactList.objects.create(name="STLIC")
+        for i in range(12):
+            make_contact(f"+1314555{1000 + i}", first=f"P{i}", lists=[self.lst])
+        self.quiet = mock.patch("poruke.services.limits.in_quiet_hours", return_value=False)
+        self.quiet.start()
+        self.addCleanup(self.quiet.stop)
+
+    def _msg(self, people=None):
+        m = Message.objects.create(body="Selam!", created_by=self.admin)
+        m.include_lists.set([self.lst])
+        if people is not None:
+            Contact.objects.exclude(pk__in=Contact.objects.order_by("id")[:people].values("pk")).update(status="invalid")
+        return m
+
+    def test_big_send_returns_straight_away_and_shows_progress(self):
+        m = self._msg()
+        with mock.patch("poruke.services.sender.send_in_background") as bg:
+            r = self.cl.post(f"/messages/{m.pk}/send/")
+        self.assertRedirects(r, f"/messages/{m.pk}/", fetch_redirect_response=False)
+        bg.assert_called_once_with(m.pk)
+        self.assertEqual(Recipient.objects.filter(message=m, status="queued").count(), 12)
+        with mock.patch("poruke.services.sender.send_in_background"):
+            page = self.cl.get(f"/messages/{m.pk}/")
+        self.assertContains(page, "Sending: 0 of 12")
+        self.assertContains(page, "location.reload")
+        self.assertContains(self.cl.get("/messages/"), "sending 0/12")
+        sender.process_queue(message_id=m.pk)
+        m.refresh_from_db()
+        self.assertEqual(m.status, "sent")
+        self.assertEqual(Recipient.objects.filter(message=m, status="delivered").count(), 12)
+        self.assertNotContains(self.cl.get(f"/messages/{m.pk}/"), "location.reload")
+
+    def test_small_send_goes_out_during_the_request(self):
+        m = self._msg(people=3)
+        with mock.patch("poruke.services.sender.send_in_background") as bg:
+            self.cl.post(f"/messages/{m.pk}/send/")
+        bg.assert_not_called()
+        m.refresh_from_db()
+        self.assertEqual(m.status, "sent")
+        self.assertEqual(m.recipients.filter(status="delivered").count(), 3)
+
+    def test_claimed_text_is_never_sent_twice(self):
+        m = self._msg()
+        sender.queue_message(m)
+        first = m.recipients.order_by("id").first()
+        Recipient.objects.filter(pk=first.pk).update(status="sending", claimed_at=timezone.now())
+        with mock.patch("poruke.services.backends.ConsoleBackend.send", autospec=True,
+                        side_effect=lambda self_, to, body, urls=None: SendResult(ok=True, sid="SIM" + to, status="sent")) as send:
+            sender.process_queue()
+        phones = [c[0][1] for c in send.call_args_list]
+        self.assertEqual(len(phones), 11)
+        self.assertNotIn(first.phone, phones)
+
+    def test_restart_mid_send_marks_unknown_not_resent(self):
+        m = self._msg()
+        sender.queue_message(m)
+        first = m.recipients.order_by("id").first()
+        Recipient.objects.filter(pk=first.pk).update(status="sending",
+                                                     claimed_at=timezone.now() - dt.timedelta(minutes=10))
+        sender.process_queue()
+        first.refresh_from_db()
+        self.assertEqual(first.status, "unknown")
+        self.assertIn("Not resent", first.error_message)
+        m.refresh_from_db()
+        self.assertEqual(m.status, "sent")
+        self.assertContains(self.cl.get(f"/messages/{m.pk}/"), "Unknown if sent")
+
+    def test_network_error_only_fails_that_person(self):
+        import requests
+
+        m = self._msg(people=4)
+        sender.queue_message(m)
+        bad = m.recipients.order_by("id")[1].phone
+        timeout = m.recipients.order_by("id")[2].phone
+
+        def fake_create(**kw):
+            if kw["to"] == bad:
+                raise requests.exceptions.ConnectionError("boom")
+            if kw["to"] == timeout:
+                raise requests.exceptions.ReadTimeout("slow")
+            return mock.Mock(sid="SM" + kw["to"])
+
+        with override_settings(SMS_BACKEND="twilio", TWILIO_ACCOUNT_SID="AC1", TWILIO_AUTH_TOKEN="t",
+                               TWILIO_MESSAGING_SERVICE_SID="MG1", PUBLIC_BASE_URL="https://x.org"), \
+                mock.patch("twilio.rest.Client") as client:
+            client.return_value.messages.create.side_effect = fake_create
+            sender.process_queue()
+        st = dict(m.recipients.values_list("phone", "status"))
+        self.assertEqual(st[bad], "failed")
+        self.assertEqual(st[timeout], "unknown")
+        self.assertEqual(sorted(st.values()).count("sent"), 2)
+        self.assertIn("Network error", m.recipients.get(phone=bad).error_message)
+
+    def test_other_sender_holding_the_lease_is_left_alone(self):
+        m = self._msg()
+        sender.queue_message(m)
+        Message.objects.filter(pk=m.pk).update(lease_owner="other", lease_until=timezone.now() + dt.timedelta(seconds=60))
+        self.assertEqual(sender.process_queue(), 0)
+        Message.objects.filter(pk=m.pk).update(lease_until=timezone.now() - dt.timedelta(seconds=1))
+        self.assertEqual(sender.process_queue(), 12)
+
+    def test_opening_a_stalled_message_resumes_it(self):
+        m = self._msg()
+        sender.queue_message(m)
+        with mock.patch("poruke.services.sender.send_in_background", return_value=True) as bg:
+            self.cl.get(f"/messages/{m.pk}/")
+        bg.assert_called_once_with(m.pk)
+        Message.objects.filter(pk=m.pk).update(lease_owner="x", lease_until=timezone.now() + dt.timedelta(seconds=60))
+        with mock.patch("poruke.services.sender.send_in_background") as bg:
+            self.cl.get(f"/messages/{m.pk}/")
+        bg.assert_not_called()
+
+    def test_quiet_hours_show_paused(self):
+        m = self._msg()
+        sender.queue_message(m)
+        with mock.patch("poruke.services.limits.in_quiet_hours", return_value=True), \
+                mock.patch("poruke.services.sender.send_in_background") as bg:
+            page = self.cl.get(f"/messages/{m.pk}/")
+        bg.assert_not_called()
+        self.assertContains(page, "Paused: 0 of 12 sent")
+        self.assertContains(page, "Quiet hours")

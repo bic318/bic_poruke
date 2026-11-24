@@ -138,6 +138,8 @@ APP_NAME = os.environ.get("APP_NAME", "STLIC Poruke")
 
 # Messages per second the sender may hand to Twilio.
 SEND_RATE_PER_SECOND = float(os.environ.get("SEND_RATE_PER_SECOND", "3"))
+# 1 = send big messages during the request instead of in a background thread (tests use this)
+SEND_INLINE = TESTING or os.environ.get("SEND_INLINE", "0") == "1"
 
 LOGGING = {
     "version": 1,

@@ -17,7 +17,7 @@ log = logging.getLogger("poruke.sms")
 class SendResult:
     ok: bool
     sid: str = ""
-    status: str = "sent"  # sent | delivered | failed
+    status: str = "sent"  # sent | delivered | failed | unknown
     error_code: str = ""
     error_message: str = ""
 
@@ -37,13 +37,17 @@ class TwilioBackend:
     live = True
 
     def __init__(self):
+        from twilio.http.http_client import TwilioHttpClient
         from twilio.rest import Client
 
         if not (settings.TWILIO_ACCOUNT_SID and settings.TWILIO_AUTH_TOKEN and settings.TWILIO_MESSAGING_SERVICE_SID):
             raise RuntimeError("TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_MESSAGING_SERVICE_SID must be set.")
-        self.client = Client(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN)
+        # A timeout, so one slow answer from Twilio can't hold up the whole send
+        self.client = Client(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN,
+                             http_client=TwilioHttpClient(timeout=30))
 
     def send(self, to, body, media_urls=None):
+        import requests
         from twilio.base.exceptions import TwilioRestException
 
         kwargs = {
@@ -59,6 +63,14 @@ class TwilioBackend:
         except TwilioRestException as exc:
             log.warning("Twilio error %s for %s: %s", exc.code, to, exc.msg)
             return SendResult(ok=False, status="failed", error_code=str(exc.code or ""), error_message=str(exc.msg)[:200])
+        except requests.exceptions.ReadTimeout:
+            # Twilio got the request but didn't answer in time: it may have gone out, so never resend it
+            log.warning("Twilio timeout for %s", to)
+            return SendResult(ok=False, status="unknown", error_message="Twilio did not answer in time")
+        except requests.exceptions.RequestException as exc:
+            # Couldn't reach Twilio at all (connection refused, DNS, connect timeout): the text did not go out
+            log.warning("Network error for %s: %s", to, exc)
+            return SendResult(ok=False, status="failed", error_message=f"Network error: {exc.__class__.__name__}")
         return SendResult(ok=True, sid=msg.sid, status="sent")
 
 

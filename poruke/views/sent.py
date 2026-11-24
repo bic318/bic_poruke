@@ -11,11 +11,11 @@ from django.utils.translation import gettext as _
 
 from ..models import AppSettings, Message, Recipient
 from ..permissions import is_admin, require_sender
-from ..services import sender
+from ..services import limits, sender
 
 STATUS_COLORS = {
-    "delivered": "good", "sent": "neutral", "queued": "neutral",
-    "undelivered": "warn", "failed": "bad", "cancelled": "muted",
+    "delivered": "good", "sent": "neutral", "queued": "neutral", "sending": "neutral",
+    "undelivered": "warn", "failed": "bad", "cancelled": "muted", "unknown": "warn",
 }
 
 
@@ -25,14 +25,18 @@ def message_list(request):
         "include_lists", "exclude_lists").annotate(
         n=Count("recipients"),
         n_delivered=Count("recipients", filter=Q(recipients__status="delivered")),
-        n_problem=Count("recipients", filter=Q(recipients__status__in=["undelivered", "failed"])),
+        n_problem=Count("recipients", filter=Q(recipients__status__in=["undelivered", "failed", "unknown"])),
+        n_active=Count("recipients", filter=~Q(recipients__status="cancelled")),
+        n_done=Count("recipients", filter=~Q(recipients__status__in=["queued", "sending", "cancelled"])),
     )
     drafts = qs.filter(status=Message.Status.DRAFT)
     if not is_admin(request.user):
         drafts = drafts.filter(created_by=request.user)
     sent = qs.exclude(status=Message.Status.DRAFT).order_by("-created_at")
     page = Paginator(sent, 30).get_page(request.GET.get("page"))
-    return render(request, "poruke/message_list.html", {"drafts": drafts[:20], "page": page, "nav": "sent"})
+    sending = any(m.status == Message.Status.QUEUED for m in page)
+    return render(request, "poruke/message_list.html", {"drafts": drafts[:20], "page": page, "nav": "sent",
+                                                         "sending": sending})
 
 
 @login_required
@@ -40,6 +44,8 @@ def message_detail(request, pk):
     msg = get_object_or_404(Message.objects.select_related("created_by").prefetch_related("picture_links__media"), pk=pk)
     if msg.status == Message.Status.DRAFT:
         return redirect("message_preview", pk=pk)
+    sender.resume_if_stalled(msg)  # e.g. after a server restart
+    msg.refresh_from_db()
     counts = dict(msg.recipients.values_list("status").annotate(n=Count("id")).values_list("status", "n"))
     total = sum(counts.values())
     opted_after = msg.recipients.filter(contact__status="opted_out", contact__opted_out_at__gte=msg.created_at).count()
@@ -50,15 +56,19 @@ def message_detail(request, pk):
     elif status != "all":
         recs = recs.filter(status=status)
     page = Paginator(recs, 100).get_page(request.GET.get("page"))
-    order = ["delivered", "sent", "queued", "undelivered", "failed", "cancelled"]
+    order = ["delivered", "sent", "sending", "queued", "unknown", "undelivered", "failed", "cancelled"]
     bars = [{"status": s, "label": Recipient.Status(s).label, "n": counts.get(s, 0),
              "pct": round(counts.get(s, 0) * 100 / total, 2) if total else 0, "color": STATUS_COLORS[s]}
             for s in order if counts.get(s)]
     filters = [("all", _("All %(n)s") % {"n": total})] + [(b["status"], f"{b['label']} {b['n']}") for b in bars]
     if opted_after:
         filters.append(("optout", _("Opted out after %(n)s") % {"n": opted_after}))
-    ctx = {"msg": msg, "total": total, "footer": AppSettings.get().footer, "bars": bars, "filters": filters, "status": status, "page": page,
+    s = AppSettings.get()
+    ctx = {"msg": msg, "total": total, "footer": s.footer, "bars": bars, "filters": filters, "status": status, "page": page,
            "queued": counts.get("queued", 0), "colors": STATUS_COLORS, "nav": "sent",
+           "progress": sender.progress(msg) if msg.status == Message.Status.QUEUED else None,
+           "paused": sender.pause_reason(msg, s) if msg.status == Message.Status.QUEUED else None,
+           "next_start": limits.next_allowed_start(s),
            "segments": msg.recipients.order_by("-segments").values_list("segments", flat=True).first() or 1}
     return render(request, "poruke/message_detail.html", ctx)
 

@@ -277,6 +277,9 @@ class Message(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     queued_at = models.DateTimeField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
+    # Whoever is sending this message right now holds a short lease, so two senders never work on it at once
+    lease_owner = models.CharField(max_length=40, blank=True, editable=False)
+    lease_until = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["-created_at"]
@@ -332,11 +335,13 @@ class MessagePicture(models.Model):
 class Recipient(models.Model):
     class Status(models.TextChoices):
         QUEUED = "queued", _("Waiting")
+        SENDING = "sending", _("Being sent")
         SENT = "sent", _("Sent")
         DELIVERED = "delivered", _("Delivered")
         UNDELIVERED = "undelivered", _("Undelivered")
         FAILED = "failed", _("Failed")
         CANCELLED = "cancelled", _("Cancelled")
+        UNKNOWN = "unknown", _("Unknown if sent")
 
     message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="recipients")
     contact = models.ForeignKey(Contact, null=True, blank=True, on_delete=models.SET_NULL, related_name="received")
@@ -349,6 +354,7 @@ class Recipient(models.Model):
     error_message = models.CharField(max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     sent_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    claimed_at = models.DateTimeField(null=True, blank=True, help_text="When a sender took this text to send it")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

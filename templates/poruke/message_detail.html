@@ -9,6 +9,21 @@
   <a class="btn" href="{% url 'message_export' msg.pk %}">{% translate "Export CSV" %}</a>
 </div>
 
+{% if progress %}
+<div class="card pad sending-card" role="status" aria-live="polite">
+  <div class="sending-head">
+    {% if paused == 'quiet' %}<strong>⏸ {% blocktranslate trimmed with a=progress.done|intcomma b=progress.total|intcomma %}Paused: {{ a }} of {{ b }} sent{% endblocktranslate %}</strong>
+    {% elif paused == 'limit' %}<strong>⏸ {% blocktranslate trimmed with a=progress.done|intcomma b=progress.total|intcomma %}Paused: {{ a }} of {{ b }} sent{% endblocktranslate %}</strong>
+    {% else %}<strong><span class="spin" aria-hidden="true"></span>{% blocktranslate trimmed with a=progress.done|intcomma b=progress.total|intcomma %}Sending: {{ a }} of {{ b }}{% endblocktranslate %}</strong>{% endif %}
+    <span class="muted">{{ progress.pct }}%</span>
+  </div>
+  <div class="bar" style="height:10px;border-radius:5px;margin:10px 0 8px"><div class="bg-good" style="width:{{ progress.pct }}%"></div></div>
+  <p class="small muted" style="margin:0">{% if paused == 'quiet' %}{% blocktranslate trimmed with when=next_start|date:"SHORT_DATETIME_FORMAT" %}Quiet hours. Sending continues by itself at {{ when }}.{% endblocktranslate %}
+  {% elif paused == 'limit' %}{% translate "Today's T-Mobile limit is reached. Sending continues by itself after midnight (Pacific time)." %}
+  {% else %}{% translate "You can leave this page; sending carries on. This page refreshes by itself." %}{% endif %}</p>
+</div>
+{% endif %}
+
 <div class="card pad" style="display:flex;flex-wrap:wrap;gap:16px">
   {% for m in msg.pictures %}<img src="{{ m.path }}" alt="{% translate 'Picture sent with the message' %} {{ forloop.counter }}" style="width:72px;height:90px;object-fit:cover;border-radius:6px">{% endfor %}
   <div style="flex:1 1 400px;white-space:pre-line">{{ msg.body }}
@@ -41,9 +56,13 @@
     </tbody>
   </table></div>
   {% if page.paginator.num_pages > 1 %}<div class="pad actions">{% if page.has_previous %}<a class="btn sm" href="?status={{ status }}&page={{ page.previous_page_number }}">← {% translate "Previous" %}</a>{% endif %}<span class="small muted">{% blocktranslate trimmed with a=page.number b=page.paginator.num_pages %}Page {{ a }} of {{ b }}{% endblocktranslate %}</span>{% if page.has_next %}<a class="btn sm" href="?status={{ status }}&page={{ page.next_page_number }}">{% translate "Next" %} →</a>{% endif %}</div>{% endif %}
-  <p class="pad small muted" style="margin:0">{% translate "30003 = phone off or unreachable · 30005 = unknown number · 30006 = landline · 30007 = filtered by carrier · 21610 = had replied STOP. Numbers that keep failing are marked invalid." %}</p>
+  <p class="pad small muted" style="margin:0">{% translate "Unknown if sent = the server restarted or Twilio didn't answer while this text was going out; it is not resent, so nobody gets it twice." %}<br>{% translate "30003 = phone off or unreachable · 30005 = unknown number · 30006 = landline · 30007 = filtered by carrier · 21610 = had replied STOP. Numbers that keep failing are marked invalid." %}</p>
 </div>
 {% else %}
 <div class="alert info">{% translate "Nobody could receive this message." %}</div>
 {% endif %}
 {% endblock %}
+{% block scripts %}{% if progress %}<script>
+// Refresh while sending (every 5 s), or once a minute while paused
+setTimeout(function () { location.reload(); }, {% if paused %}60000{% else %}5000{% endif %});
+</script>{% endif %}{% endblock %}

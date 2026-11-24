@@ -192,3 +192,11 @@ body.home { background: #F7F5F0; }
 #id_pictures:focus-visible + .help, .pic-add:focus-within { outline: 2px solid var(--green); }
 .pic-add[hidden] { display: none; }
 .phone .pics-row { display: flex; flex-direction: column; gap: 6px; }
+
+/* Sending in the background */
+.sending-card { border-left: 4px solid var(--green); }
+.sending-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.spin { display: inline-block; width: .8em; height: .8em; margin-right: 6px; vertical-align: -1px;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
