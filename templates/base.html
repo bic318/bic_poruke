@@ -24,8 +24,6 @@
     {% endif %}
     <div class="side-foot">
       <div>{% if SMS_LIVE %}<span class="dot" style="background:#5FD18B"></span>{% translate "SMS: live (Twilio)" %}{% else %}<span class="dot" style="background:#E0B45A"></span>{% translate "SMS: simulation" %}{% endif %}</div>
-      <div>{% translate "T-Mobile today:" %} {{ limit_used|default:0 }} / {{ limit_total }}</div>
-      <div class="meter"><div style="width: {{ limit_pct }}%"></div></div>
       {% include "_lang.html" %}
       <div class="signout">{{ user.get_username }} · <form method="post" action="{% url 'logout' %}" style="display:inline">{% csrf_token %}<button type="submit">{% translate "Sign out" %}</button></form></div>
     </div>

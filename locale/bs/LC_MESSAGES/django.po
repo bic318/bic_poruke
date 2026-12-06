@@ -758,10 +758,6 @@ msgid "SMS: simulation"
 msgstr "SMS: simulacija"
 
 #: templates/base.html
-msgid "T-Mobile today:"
-msgstr "T-Mobile danas:"
-
-#: templates/base.html
 msgid "Sign out"
 msgstr "Odjavi se"
 
@@ -1355,10 +1351,6 @@ msgid "Open replies"
 msgstr "Otvori odgovore"
 
 #: templates/poruke/lists.html
-msgid "T-Mobile limit today"
-msgstr "T-Mobile limit danas"
-
-#: templates/poruke/lists.html
 msgid "List"
 msgstr "Lista"
 
@@ -1397,11 +1389,6 @@ msgstr "Napravite listu"
 #: templates/poruke/lists.html
 msgid "Import the Textedly export"
 msgstr "Uvezite izvoz iz Textedlyja"
-
-#: templates/poruke/lists.html
-msgid "%(n)s kept free for Mekteb · resets midnight Pacific"
-msgstr ""
-"%(n)s rezervisano za Mekteb · resetuje se u ponoć po pacifičkom vremenu"
 
 #: templates/poruke/message_detail.html
 msgid "All sent messages"
@@ -1542,10 +1529,6 @@ msgid "Estimated cost"
 msgstr "Procijenjena cijena"
 
 #: templates/poruke/preview.html
-msgid "T-Mobile daily limit"
-msgstr "Dnevni limit T-Mobilea"
-
-#: templates/poruke/preview.html
 msgid "Send"
 msgstr "Pošalji"
 
@@ -1584,18 +1567,6 @@ msgstr "Pošalji test meni"
 #: templates/poruke/preview.html
 msgid "%(n)s people"
 msgstr "%(n)s osoba"
-
-#: templates/poruke/preview.html
-msgid "%(a)s / %(b)s after this send, with %(c)s kept for Mekteb."
-msgstr "%(a)s / %(b)s nakon ovog slanja, uz %(c)s rezervisano za Mekteb."
-
-#: templates/poruke/preview.html
-msgid ""
-"Today's limit runs out before everyone gets it. About %(n)s texts will go "
-"out after midnight Pacific, when it resets."
-msgstr ""
-"Današnji limit se potroši prije nego što svi dobiju poruku. Oko %(n)s poruka"
-" otići će nakon ponoći po pacifičkom vremenu, kad se limit resetuje."
 
 #: templates/poruke/preview.html
 msgid ""
@@ -2047,14 +2018,6 @@ msgstr ""
 
 #: templates/poruke/message_detail.html
 msgid ""
-"Today's T-Mobile limit is reached. Sending continues by itself after "
-"midnight (Pacific time)."
-msgstr ""
-"Današnji T-Mobile limit je dostignut. Slanje se samo nastavlja nakon ponoći "
-"(pacifičko vrijeme)."
-
-#: templates/poruke/message_detail.html
-msgid ""
 "You can leave this page; sending carries on. This page refreshes by itself."
 msgstr ""
 "Možete napustiti stranicu; slanje se nastavlja. Stranica se sama osvježava."
@@ -2083,3 +2046,31 @@ msgstr "Tiho vrijeme. Slanje se samo nastavlja u %(when)s."
 #: templates/poruke/message_list.html
 msgid "sending"
 msgstr "šalje se"
+
+#: templates/poruke/message_detail.html
+msgid "Pending"
+msgstr "Na čekanju"
+
+#: templates/poruke/message_detail.html
+msgid "%(a)s of %(b)s sent"
+msgstr "poslano %(a)s od %(b)s"
+
+#: templates/poruke/message_detail.html
+msgid ""
+"%(n)s people are waiting. They get it automatically after midnight (Pacific "
+"time), when the daily sending limit resets. Nothing to do."
+msgstr ""
+"%(n)s osoba čeka. Dobit će poruku automatski nakon ponoći (pacifičko "
+"vrijeme), kad se dnevni limit slanja resetuje. Ne trebate ništa raditi."
+
+#: templates/poruke/message_list.html
+msgid ""
+"Goes out automatically when the daily sending limit resets after midnight "
+"(Pacific time)"
+msgstr ""
+"Šalje se automatski kad se dnevni limit slanja resetuje nakon ponoći "
+"(pacifičko vrijeme)"
+
+#: templates/poruke/message_list.html
+msgid "pending"
+msgstr "na čekanju"

@@ -11,11 +11,6 @@
   <div class="stat"><div class="k">{% translate "Active contacts" %}</div><div class="v">{{ n_active|intcomma }}</div><div class="small muted">{% translate "with SMS consent" %}</div></div>
   <div class="stat"><div class="k">{% translate "Opted out" %}</div><div class="v">{{ n_opted_out|intcomma }}</div><div class="small muted">{% translate "never texted again" %}</div></div>
   <div class="stat"><div class="k">{% translate "Unread replies" %}</div><div class="v">{{ unread_replies|default:0 }}</div><a class="small" href="{% url 'replies' %}">{% translate "Open replies" %}</a></div>
-  <div class="stat"><div class="k">{% translate "T-Mobile limit today" %}</div>
-    <div class="v">{{ used|intcomma }} <span class="muted" style="font-size:15px;font-weight:500">/ {{ settings.daily_limit|intcomma }}</span></div>
-    <div class="bar"><div class="bg-good" style="width:{{ used_pct }}%"></div><div style="width:{{ reserve_pct }}%;background:var(--gold)"></div></div>
-    <div class="small muted" style="margin-top:6px">{% blocktranslate trimmed with n=settings.mekteb_reserve %}{{ n }} kept free for Mekteb · resets midnight Pacific{% endblocktranslate %}</div>
-  </div>
 </div>
 
 <div class="card tbl-wrap">

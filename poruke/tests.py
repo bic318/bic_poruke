@@ -612,3 +612,49 @@ class BackgroundSendingTests(TestCase):
         bg.assert_not_called()
         self.assertContains(page, "Paused: 0 of 12 sent")
         self.assertContains(page, "Quiet hours")
+
+
+@EN
+@override_settings(SMS_BACKEND="console", SEND_RATE_PER_SECOND=1000)
+class PendingAtLimitTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
+        self.cl = Client()
+        self.cl.force_login(self.admin)
+        self.lst = ContactList.objects.create(name="STLIC")
+        for i in range(12):
+            make_contact(f"+1314555{4000 + i}", first=f"P{i}", lists=[self.lst])
+        s = AppSettings.get()
+        s.daily_limit, s.mekteb_reserve = 305, 300  # room for 5 texts today
+        s.save()
+        self.quiet = mock.patch("poruke.services.limits.in_quiet_hours", return_value=False)
+        self.quiet.start()
+        self.addCleanup(self.quiet.stop)
+
+    def test_no_tmobile_count_anywhere(self):
+        for url in ("/", "/messages/", "/contacts/"):
+            self.assertNotContains(self.cl.get(url), "T-Mobile")
+        m = Message.objects.create(body="Selam!", created_by=self.admin)
+        m.include_lists.set([self.lst])
+        self.assertNotContains(self.cl.get(f"/messages/{m.pk}/preview/"), "T-Mobile")
+
+    def test_held_message_is_pending_and_finishes_after_reset(self):
+        m = Message.objects.create(body="Selam!", created_by=self.admin)
+        m.include_lists.set([self.lst])
+        self.cl.post(f"/messages/{m.pk}/send/")  # SEND_INLINE in tests: sends what fits today
+        self.assertEqual(m.recipients.filter(status="delivered").count(), 5)
+        m.refresh_from_db()
+        self.assertEqual(m.status, "queued")  # held, not lost
+        page = self.cl.get(f"/messages/{m.pk}/")
+        self.assertContains(page, "Pending")
+        self.assertContains(page, "5 of 12 sent")
+        self.assertContains(page, "7 people are waiting")
+        self.assertNotContains(page, "T-Mobile")
+        self.assertContains(self.cl.get("/messages/"), "pending 5/12")
+        # the limit resets after midnight Pacific
+        with mock.patch("poruke.services.limits.used_today", return_value=0):
+            sender.process_queue()
+        m.refresh_from_db()
+        self.assertEqual(m.status, "sent")
+        self.assertEqual(m.recipients.filter(status="delivered").count(), 12)
+        self.assertNotContains(self.cl.get("/messages/"), "pending")

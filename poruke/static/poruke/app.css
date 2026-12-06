@@ -200,3 +200,4 @@ body.home { background: #F7F5F0; }
   border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+.sending-card.pending { border-left-color: #C77A2E; }

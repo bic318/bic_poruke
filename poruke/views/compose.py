@@ -137,7 +137,6 @@ def message_preview(request, pk):
     p = sender.preview(msg, s)
     est = estimate(msg.body, s.footer, s.transliterate)
     ctx = {"msg": msg, "p": p, "est": est, "settings": s, "nav": "compose",
-           "after": p["used_today"] + p["total_units"],
            "full_text": p["sample"][1] if p["sample"] else "",
            "sample_contact": p["sample"][0] if p["sample"] else None,
            "test_phone": request.session.get("test_phone", "")}

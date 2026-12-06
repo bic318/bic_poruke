@@ -11,7 +11,6 @@ from django.utils.translation import gettext as _
 from ..forms import ContactListForm
 from ..models import AppSettings, AuditLog, Contact, ContactList, Membership, Message
 from ..permissions import can_manage_list, is_admin, require_admin
-from ..services import limits
 from ..services.phones import try_normalize
 
 
@@ -32,15 +31,11 @@ def lists_home(request):
             last_msgs.setdefault(lst.pk, msg)
     for lst in lists:
         lst.last_message = last_msgs.get(lst.pk)
-    used = limits.used_today()
     ctx = {
         "lists": lists,
         "n_active": Contact.objects.filter(status=Contact.Status.ACTIVE).exclude(opt_in_source="").count(),
         "n_opted_out": Contact.objects.filter(status=Contact.Status.OPTED_OUT).count(),
-        "used": used,
         "settings": s,
-        "used_pct": min(100, round(used * 100 / s.daily_limit)) if s.daily_limit else 0,
-        "reserve_pct": min(100, round(s.mekteb_reserve * 100 / s.daily_limit)) if s.daily_limit else 0,
         "is_admin": is_admin(request.user),
         "nav": "lists",
     }

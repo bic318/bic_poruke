@@ -12,17 +12,7 @@ def app(request):
     }
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated:
-        from .models import AppSettings, Inbound
-        from .services.limits import used_today
+        from .models import Inbound
 
-        s = AppSettings.get()
-        used = used_today()
-        ctx.update(
-            {
-                "unread_replies": Inbound.objects.filter(read_at__isnull=True).count(),
-                "limit_used": used,
-                "limit_total": s.daily_limit,
-                "limit_pct": min(100, round(used * 100 / s.daily_limit)) if s.daily_limit else 0,
-            }
-        )
+        ctx["unread_replies"] = Inbound.objects.filter(read_at__isnull=True).count()
     return ctx

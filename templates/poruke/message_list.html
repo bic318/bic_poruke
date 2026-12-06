@@ -20,7 +20,7 @@
       <tr>
         <td><a class="namelink" href="{% url 'message_detail' m.pk %}">{{ m.title }}</a>{% if m.is_mms %} <span class="pill neutral">{% translate "Picture" %}{% if m.picture_count > 1 %} ×{{ m.picture_count }}{% endif %}</span>{% endif %}<div class="small muted">{% if m.status == 'scheduled' %}{% translate "Scheduled" %} {{ m.scheduled_at|date:"SHORT_DATETIME_FORMAT" }}{% else %}{{ m.queued_at|default:m.created_at|date:"SHORT_DATETIME_FORMAT" }}{% endif %}</div></td>
         <td class="small">{{ m.audience_label }}</td>
-        <td><span class="pill {% if m.status == 'sent' %}good{% elif m.status == 'cancelled' %}muted{% else %}neutral{% endif %}">{% if m.status == 'queued' %}<span class="spin" aria-hidden="true"></span>{% translate "sending" %} {{ m.n_done|intcomma }}/{{ m.n_active|intcomma }}{% else %}{{ m.get_status_display }}{% endif %}</span></td>
+        <td>{% if m.pending %}<span class="pill warn" title="{% translate "Goes out automatically when the daily sending limit resets after midnight (Pacific time)" %}">{% translate "pending" %} {{ m.n_done|intcomma }}/{{ m.n_active|intcomma }}</span>{% else %}<span class="pill {% if m.status == 'sent' %}good{% elif m.status == 'cancelled' %}muted{% else %}neutral{% endif %}">{% if m.status == 'queued' %}<span class="spin" aria-hidden="true"></span>{% translate "sending" %} {{ m.n_done|intcomma }}/{{ m.n_active|intcomma }}{% else %}{{ m.get_status_display }}{% endif %}</span>{% endif %}</td>
         <td class="num">{{ m.n|intcomma }}</td><td class="num">{{ m.n_delivered|intcomma }}</td><td class="num">{{ m.n_problem|intcomma }}</td>
         <td class="small muted">{{ m.created_by.get_username|default:"—" }}</td>
       </tr>

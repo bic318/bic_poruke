@@ -34,7 +34,13 @@ def message_list(request):
         drafts = drafts.filter(created_by=request.user)
     sent = qs.exclude(status=Message.Status.DRAFT).order_by("-created_at")
     page = Paginator(sent, 30).get_page(request.GET.get("page"))
-    sending = any(m.status == Message.Status.QUEUED for m in page)
+    s = AppSettings.get()
+    sending = False
+    for m in page:
+        m.pending = False
+        if m.status == Message.Status.QUEUED:
+            m.pending = sender.pause_reason(m, s) == "limit"  # held until the daily limit resets
+            sending = sending or not m.pending
     return render(request, "poruke/message_list.html", {"drafts": drafts[:20], "page": page, "nav": "sent",
                                                          "sending": sending})
 

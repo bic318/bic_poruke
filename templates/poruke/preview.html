@@ -21,12 +21,7 @@
       <div class="row"><span class="muted">{% translate "Estimated cost" %}</span><span>{{ p.cost|money }}</span></div>
     </div>
 
-    <div class="card pad">
-      <h2>{% translate "T-Mobile daily limit" %}</h2>
-      <div>{% blocktranslate trimmed with a=after|intcomma b=settings.daily_limit|intcomma c=settings.mekteb_reserve %}{{ a }} / {{ b }} after this send, with {{ c }} kept for Mekteb.{% endblocktranslate %}</div>
-      {% if p.over_by %}<div class="alert warning" style="margin-top:10px">{% blocktranslate trimmed with n=p.over_by|intcomma %}Today's limit runs out before everyone gets it. About {{ n }} texts will go out after midnight Pacific, when it resets.{% endblocktranslate %}</div>{% endif %}
-      {% if p.quiet_now and not msg.urgent and not msg.scheduled_at %}<div class="alert warning" style="margin-top:10px">{% blocktranslate trimmed with t=p.next_start|date:"SHORT_DATETIME_FORMAT" %}It's quiet hours. Sending starts {{ t }} unless the message is marked urgent.{% endblocktranslate %}</div>{% endif %}
-    </div>
+    {% if p.quiet_now and not msg.urgent and not msg.scheduled_at %}<div class="alert warning">{% blocktranslate trimmed with t=p.next_start|date:"SHORT_DATETIME_FORMAT" %}It's quiet hours. Sending starts {{ t }} unless the message is marked urgent.{% endblocktranslate %}</div>{% endif %}
 
     {% if p.audience.count %}
     <form method="post" action="{% url 'message_send' msg.pk %}" class="actions" onsubmit="this.querySelector('button').disabled=true">

@@ -10,16 +10,16 @@
 </div>
 
 {% if progress %}
-<div class="card pad sending-card" role="status" aria-live="polite">
+<div class="card pad sending-card{% if paused == 'limit' %} pending{% endif %}" role="status" aria-live="polite">
   <div class="sending-head">
     {% if paused == 'quiet' %}<strong>⏸ {% blocktranslate trimmed with a=progress.done|intcomma b=progress.total|intcomma %}Paused: {{ a }} of {{ b }} sent{% endblocktranslate %}</strong>
-    {% elif paused == 'limit' %}<strong>⏸ {% blocktranslate trimmed with a=progress.done|intcomma b=progress.total|intcomma %}Paused: {{ a }} of {{ b }} sent{% endblocktranslate %}</strong>
+    {% elif paused == 'limit' %}<strong><span class="pill warn">{% translate "Pending" %}</span> {% blocktranslate trimmed with a=progress.done|intcomma b=progress.total|intcomma %}{{ a }} of {{ b }} sent{% endblocktranslate %}</strong>
     {% else %}<strong><span class="spin" aria-hidden="true"></span>{% blocktranslate trimmed with a=progress.done|intcomma b=progress.total|intcomma %}Sending: {{ a }} of {{ b }}{% endblocktranslate %}</strong>{% endif %}
     <span class="muted">{{ progress.pct }}%</span>
   </div>
   <div class="bar" style="height:10px;border-radius:5px;margin:10px 0 8px"><div class="bg-good" style="width:{{ progress.pct }}%"></div></div>
   <p class="small muted" style="margin:0">{% if paused == 'quiet' %}{% blocktranslate trimmed with when=next_start|date:"SHORT_DATETIME_FORMAT" %}Quiet hours. Sending continues by itself at {{ when }}.{% endblocktranslate %}
-  {% elif paused == 'limit' %}{% translate "Today's T-Mobile limit is reached. Sending continues by itself after midnight (Pacific time)." %}
+  {% elif paused == 'limit' %}{% blocktranslate trimmed with n=progress.left|intcomma %}{{ n }} people are waiting. They get it automatically after midnight (Pacific time), when the daily sending limit resets. Nothing to do.{% endblocktranslate %}
   {% else %}{% translate "You can leave this page; sending carries on. This page refreshes by itself." %}{% endif %}</p>
 </div>
 {% endif %}
