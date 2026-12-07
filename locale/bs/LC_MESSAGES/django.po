@@ -1661,14 +1661,6 @@ msgstr "Još ništa."
 msgid "Sign up for texts"
 msgstr "Prijava za SMS obavještenja"
 
-#: templates/public/base.html
-msgid "SMS terms"
-msgstr "Uslovi za SMS"
-
-#: templates/public/base.html
-msgid "Privacy"
-msgstr "Privatnost"
-
 #: templates/public/join.html
 msgid "Thank you!"
 msgstr "Hvala!"
@@ -1706,14 +1698,6 @@ msgid "Sign up"
 msgstr "Prijavi se"
 
 #: templates/public/privacy.html
-msgid "Privacy policy"
-msgstr "Politika privatnosti"
-
-#: templates/public/privacy.html
-msgid "Privacy policy for STLIC texts"
-msgstr "Politika privatnosti za STLIC poruke"
-
-#: templates/public/privacy.html
 msgid ""
 "The St. Louis Islamic Center collects your name, mobile number and the lists"
 " you join so we can send you the texts you asked for. We also keep a record "
@@ -1723,19 +1707,6 @@ msgstr ""
 "se prijavite kako bismo vam slali poruke koje ste tražili. Čuvamo i zapis o "
 "tome kada i kako ste dali saglasnost, poruke koje smo vam poslali i vaše "
 "odgovore."
-
-#: templates/public/privacy.html
-msgid ""
-"We use this information only to run our community text messages. We do not "
-"sell, rent or share your mobile number or consent with third parties or "
-"affiliates for marketing or promotional purposes. Text messaging originator "
-"opt-in data and consent will not be shared with any third parties."
-msgstr ""
-"Ove podatke koristimo samo za slanje poruka džematu. Vaš broj mobitela i "
-"saglasnost ne prodajemo, ne iznajmljujemo i ne dijelimo s trećim stranama "
-"ili povezanim organizacijama u marketinške ili promotivne svrhe. Podaci o "
-"prijavi i saglasnosti za SMS poruke neće se dijeliti ni s jednom trećom "
-"stranom."
 
 #: templates/public/privacy.html
 msgid ""
@@ -1756,14 +1727,6 @@ msgstr ""
 #: templates/public/terms.html
 msgid "Program:"
 msgstr "Program:"
-
-#: templates/public/terms.html
-msgid ""
-"STLIC community texts from the St. Louis Islamic Center: announcements, "
-"events, prayer and janaza notices, programs and volunteer requests."
-msgstr ""
-"STLIC poruke za džemat od St. Louis Islamskog centra: obavještenja, "
-"događaji, obavještenja o namazu i dženazama, programi i pozivi volonterima."
 
 #: templates/public/terms.html
 msgid "How you join:"
@@ -2074,3 +2037,47 @@ msgstr ""
 #: templates/poruke/message_list.html
 msgid "pending"
 msgstr "na čekanju"
+
+#: templates/public/base.html
+msgid "Terms & Conditions"
+msgstr "Uslovi korištenja"
+
+#: templates/public/base.html
+msgid "Privacy Policy"
+msgstr "Politika privatnosti"
+
+#: templates/public/privacy.html
+msgid "We use this information only to run our community text messages."
+msgstr "Ove podatke koristimo samo za slanje poruka džemata."
+
+#: templates/public/privacy.html
+msgid ""
+"We do not sell or share your SMS opt-in data or personal information with "
+"third parties for marketing purposes."
+msgstr ""
+"Ne prodajemo niti dijelimo vaše podatke o SMS prijavi ili lične podatke s "
+"trećim stranama u marketinške svrhe."
+
+#: templates/public/privacy.html
+msgid ""
+"Text messaging originator opt-in data and consent will not be shared with "
+"any third parties."
+msgstr ""
+"Podaci o prijavi i saglasnosti za SMS neće se dijeliti ni s jednom trećom "
+"stranom."
+
+#: templates/public/privacy.html
+msgid ""
+"This Privacy Policy covers the STLIC text messaging program of %(org)s "
+"(STLIC)."
+msgstr ""
+"Ova politika privatnosti odnosi se na SMS program STLIC poruka, koji vodi "
+"%(org)s (STLIC)."
+
+#: templates/public/terms.html
+msgid ""
+"STLIC community texts from %(org)s (STLIC): announcements, events, prayer "
+"and janaza notices, programs and volunteer requests."
+msgstr ""
+"SMS poruke džemata od %(org)s (STLIC): obavještenja, događaji, obavještenja "
+"o namazima i dženazama, programi i pozivi volonterima."

@@ -658,3 +658,21 @@ class PendingAtLimitTests(TestCase):
         self.assertEqual(m.status, "sent")
         self.assertEqual(m.recipients.filter(status="delivered").count(), 12)
         self.assertNotContains(self.cl.get("/messages/"), "pending")
+
+
+class CarrierPagesTests(TestCase):
+    """What A2P reviewers check on the public pages."""
+
+    def test_english_links_for_reviewers(self):
+        cl = Client()
+        r = cl.get("/privacy/?lang=en")
+        self.assertContains(r, "<h1>Privacy Policy</h1>", html=False)
+        self.assertContains(r, "We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes.")
+        self.assertContains(r, "St. Louis Islamic Center")
+        r = cl.get("/terms/")  # remembered from ?lang=en
+        self.assertContains(r, "<h1>Terms & Conditions</h1>", html=False)
+        self.assertContains(r, "Carriers are not liable")
+
+    def test_bosnian_stays_default(self):
+        r = Client().get("/privacy/")
+        self.assertContains(r, "Politika privatnosti")

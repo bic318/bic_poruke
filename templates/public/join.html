@@ -20,7 +20,7 @@
     </div>
     <div class="field"><label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>{{ form.phone }}{{ form.phone.errors }}</div>
     <div class="field"><span class="lbl">{{ form.lists.label }}</span><div class="checks">{% for cb in form.lists %}<label>{{ cb.tag }} <span>{{ cb.choice_label }}</span></label>{% endfor %}</div>{{ form.lists.errors }}</div>
-    <div class="field"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:500">{{ form.consent }} <span>{{ form.consent.label }} <a href="{% url 'terms' %}">{% translate "SMS terms" %}</a> · <a href="{% url 'privacy' %}">{% translate "Privacy" %}</a></span></label>{{ form.consent.errors }}</div>
+    <div class="field"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:500">{{ form.consent }} <span>{{ form.consent.label }} <a href="{% url 'terms' %}">{% translate "Terms & Conditions" %}</a> · <a href="{% url 'privacy' %}">{% translate "Privacy Policy" %}</a></span></label>{{ form.consent.errors }}</div>
     <button class="btn pri" type="submit">{% translate "Sign up" %}</button>
   </form>
 {% endif %}
