@@ -1110,7 +1110,7 @@ msgstr "Još nema poruka."
 
 #: templates/poruke/contacts.html
 msgid "Open conversation"
-msgstr "Otvori prepisku"
+msgstr "Otvori konverzaciju"
 
 #: templates/poruke/contacts.html
 msgid "Stop all texts to this person? Only they can undo it by texting START."
@@ -1584,10 +1584,6 @@ msgid "No replies yet. When someone texts the STLIC number, it shows up here."
 msgstr ""
 "Još nema odgovora. Kad neko pošalje poruku na STLIC broj, pojavit će se "
 "ovdje."
-
-#: templates/poruke/replies.html
-msgid "Conversations"
-msgstr "Prepiske"
 
 #: templates/poruke/replies.html
 msgid "Unread"
@@ -2081,3 +2077,67 @@ msgid ""
 msgstr ""
 "SMS poruke džemata od %(org)s (STLIC): obavještenja, događaji, obavještenja "
 "o namazima i dženazama, programi i pozivi volonterima."
+
+#: poruke/views/replies.py
+msgid "Marked as read."
+msgstr "Označeno kao pročitano."
+
+#: templates/poruke/conversation.html
+msgid "All replies"
+msgstr "Svi odgovori"
+
+#: templates/poruke/conversation.html
+msgid "%(n)s unread"
+msgstr "%(n)s nepročitano"
+
+#: templates/poruke/replies.html
+msgid "Show"
+msgstr "Prikaži"
+
+#: templates/poruke/replies.html
+msgid "Search name or phone"
+msgstr "Traži ime ili broj"
+
+#: templates/poruke/replies.html
+msgid "picture"
+msgstr "slika"
+
+#: templates/poruke/replies.html
+msgid "Mark as read"
+msgstr "Označi kao pročitano"
+
+#: templates/poruke/replies.html
+msgid "No unread replies."
+msgstr "Nema nepročitanih odgovora."
+
+#: templates/poruke/replies.html
+msgid "Show all"
+msgstr "Prikaži sve"
+
+#: templates/poruke/replies.html
+msgid "Nothing found."
+msgstr "Ništa nije pronađeno."
+
+#: templates/poruke/replies.html
+msgid "Mark all as read"
+msgstr "Označi sve kao pročitane"
+
+#: templates/poruke/replies.html
+msgid "Previous page"
+msgstr "Prethodna stranica"
+
+#: templates/poruke/replies.html
+msgid "Next page"
+msgstr "Sljedeća stranica"
+
+#: templates/poruke/replies.html
+msgid "Show latest messages with %(name)s"
+msgstr "Prikaži zadnje poruke s osobom %(name)s"
+
+#: templates/poruke/replies.html
+msgid "%(n)s new"
+msgstr "%(n)s novo"
+
+#: templates/poruke/replies.html
+msgid "Last %(n)s of %(m)s messages"
+msgstr "Zadnjih %(n)s od %(m)s poruka"

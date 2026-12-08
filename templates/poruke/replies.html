@@ -1,62 +1,88 @@
-{% extends "base.html" %}{% load poruke_tags i18n %}
+{% extends "base.html" %}{% load i18n %}
 {% block title %}{% translate "Replies" %}{% endblock %}
 {% block content %}
 <h1>{% translate "Replies" %}</h1>
-{% if not threads %}
+{% if not any %}
   <div class="card pad muted">{% translate "No replies yet. When someone texts the STLIC number, it shows up here." %}</div>
 {% else %}
-<div class="card" style="display:flex;flex-wrap:wrap;overflow:hidden;min-height:600px">
-  <nav class="thread-list" aria-label="{% translate 'Conversations' %}">
-    {% for t in threads %}
-      <a class="thread {% if t.phone == phone %}on{% endif %}" href="{% url 'conversation' t.slug %}" {% if t.phone == phone %}aria-current="page"{% endif %}>
-        <span class="avatar">{{ t.initials }}</span>
-        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
-          <span style="display:flex;justify-content:space-between;gap:8px"><b>{{ t.name }}</b><span class="small muted nowrap">{{ t.last|date:"SHORT_DATE_FORMAT" }}</span></span>
-          <span class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.preview }}</span>
-        </span>
-        {% if t.unread and t.phone != phone %}<span aria-label="{% translate 'Unread' %}" style="width:10px;height:10px;border-radius:50%;background:var(--green);margin-top:6px;flex:none"></span>{% endif %}
-      </a>
-    {% endfor %}
-  </nav>
-  {% if phone %}
-  <section class="convo" aria-label="{% translate 'Conversation' %}">
-    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)">
-      <div style="flex:1 1 200px">
-        <div style="font-weight:700;font-size:17px">{% if contact and contact.has_name %}{{ contact.display_name }}{% else %}{{ phone_display }}{% endif %}</div>
-        <div class="small muted">+1 {{ phone_display }}{% if not contact %} · {% translate "not a contact" %}{% endif %}</div>
+<form method="get" class="conv-filters" role="search">
+  <div class="seg" role="group" aria-label="{% translate 'Show' %}">
+    <a class="btn sm{% if show == 'all' %} on{% endif %}" href="?show=all{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if show == 'all' %}aria-current="page"{% endif %}>{% translate "All" %}</a>
+    <a class="btn sm{% if show == 'unread' %} on{% endif %}" href="?show=unread{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if show == 'unread' %}aria-current="page"{% endif %}>{% translate "Unread" %}{% if n_unread %} ({{ n_unread }}){% endif %}</a>
+  </div>
+  <input type="hidden" name="show" value="{{ show }}">
+  <label class="sr-only" for="q">{% translate "Search name or phone" %}</label>
+  <input type="search" id="q" name="q" value="{{ q }}" placeholder="{% translate 'Search name or phone' %}" style="flex:1 1 220px">
+  <button class="btn sm" type="submit">{% translate "Search" %}</button>
+</form>
+
+<div class="card conv-list">
+  {% for t in threads %}
+  <div class="conv{% if t.unread %} unread{% endif %}" id="k{{ t.slug }}">
+    <div class="conv-row" data-toggle="d{{ t.slug }}">
+      <button type="button" class="conv-toggle" aria-expanded="false" aria-controls="d{{ t.slug }}"
+              aria-label="{% blocktranslate trimmed with name=t.name %}Show latest messages with {{ name }}{% endblocktranslate %}">▸</button>
+      <span class="avatar">{{ t.initials }}</span>
+      <div class="conv-main">
+        <div class="conv-name"><b>{{ t.name }}</b>{% if t.contact and t.contact.has_name %} <span class="small muted nowrap">{{ t.phone_display }}</span>{% endif %}
+          {% if t.contact and t.contact.status != 'active' %}<span class="pill muted">{{ t.contact.get_status_display }}</span>{% endif %}</div>
+        <div class="conv-preview small muted">{{ t.preview }}</div>
       </div>
-      {% if contact %}
-        <div class="chips">{% for m in contact.memberships.all %}<span class="pill good">{{ m.contact_list.name }}</span>{% endfor %}{% if contact.status != 'active' %}<span class="pill muted">{{ contact.get_status_display }}</span>{% endif %}</div>
-        <a class="btn sm" href="{% url 'contacts' %}?c={{ contact.pk }}">{% translate "Contact details" %}</a>
-      {% else %}
-        <a class="btn sm" href="{% url 'contact_new' %}?phone={{ phone|urlencode }}">{% translate "Add as contact" %}</a>
-      {% endif %}
+      <div class="conv-side">
+        <span class="small muted nowrap">{{ t.last|date:"SHORT_DATETIME_FORMAT" }}</span>
+        {% if t.unread %}<span class="pill warn">{% blocktranslate trimmed with n=t.unread %}{{ n }} new{% endblocktranslate %}</span>{% endif %}
+      </div>
+      <a class="btn sm{% if t.unread %} pri{% endif %} conv-open" href="{% url 'conversation' t.slug %}#kraj">{% translate "Open conversation" %} ({{ t.total }})</a>
     </div>
-    <div class="msgs" id="msgs">
-      {% for it in items %}
+    <div class="conv-detail" id="d{{ t.slug }}" hidden>
+      {% if t.total > t.recent|length %}<div class="small muted" style="text-align:center">{% blocktranslate trimmed with n=t.recent|length m=t.total %}Last {{ n }} of {{ m }} messages{% endblocktranslate %}</div>{% endif %}
+      {% for it in t.recent %}
         {% if it.dir == 'in' %}
-          {% if it.body %}<div class="m-in">{% for md in it.media %}<a href="{{ md.url }}" target="_blank" rel="noopener">{% translate "Picture" %} {{ forloop.counter }}</a><br>{% endfor %}<div class="b">{{ it.body }}</div><div class="m-meta">{{ it.t|date:"SHORT_DATETIME_FORMAT" }}</div></div>{% endif %}
-          {% if it.note %}<div class="m-note">{{ it.note }}</div>{% endif %}
+          {% if it.body %}<div class="c-line in"><span class="c-when">{{ it.t|date:"SHORT_DATETIME_FORMAT" }}</span><span class="c-who">← {{ t.name }}</span><span class="c-text">{{ it.body }}{% if it.media %} <span class="muted">({% translate "picture" %})</span>{% endif %}</span></div>{% endif %}
+          {% if it.note %}<div class="c-note">{{ it.note }}</div>{% endif %}
         {% else %}
-          <div class="m-out">{% for md in it.media %}<img src="{{ md.url }}" alt="{% translate 'Picture sent' %}">{% endfor %}<div class="b">{{ it.body }}</div><div class="m-meta">{{ it.t|date:"SHORT_DATETIME_FORMAT" }} · {{ it.kind }} · {{ it.status }}</div></div>
+          <div class="c-line out"><span class="c-when">{{ it.t|date:"SHORT_DATETIME_FORMAT" }}</span><span class="c-who">→ STLIC · {{ it.kind }}</span><span class="c-text">{{ it.body }}</span></div>
         {% endif %}
       {% endfor %}
+      <div class="conv-actions">
+        <a class="btn sm pri" href="{% url 'conversation' t.slug %}#kraj">{% translate "Open conversation" %} ({{ t.total }})</a>
+        {% if t.unread %}<form method="post" action="{% url 'replies_mark_read' %}">{% csrf_token %}
+          <input type="hidden" name="phone" value="{{ t.slug }}"><input type="hidden" name="back" value="{{ request.get_full_path }}">
+          <button class="btn sm" type="submit">{% translate "Mark as read" %}</button></form>{% endif %}
+        {% if t.contact %}<a class="btn sm" href="{% url 'contacts' %}?c={{ t.contact.pk }}">{% translate "Contact details" %}</a>{% endif %}
+      </div>
     </div>
-    {% if can_reply %}
-      {% if blocked %}
-        <div class="pad small muted" style="border-top:1px solid var(--line)">{% translate "This person opted out. You can reply only after they text START." %}</div>
-      {% else %}
-      <form method="post" action="{% url 'reply' slug %}" style="display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--line);align-items:flex-end;flex-wrap:wrap">
-        {% csrf_token %}
-        <label class="sr-only" for="reply">{% translate "Reply" %}</label>
-        <textarea id="reply" name="body" rows="2" placeholder="{% translate 'Write a reply… The STOP line is added automatically.' %}" style="flex:1 1 260px" required></textarea>
-        <button class="btn pri" type="submit">{% translate "Send" %}</button>
-      </form>
-      {% endif %}
-    {% endif %}
-  </section>
-  {% endif %}
+  </div>
+  {% empty %}
+  <div class="pad muted">{% if show == 'unread' %}{% translate "No unread replies." %} <a href="?show=all">{% translate "Show all" %}</a>{% else %}{% translate "Nothing found." %}{% endif %}</div>
+  {% endfor %}
+</div>
+
+<div class="conv-foot">
+  {% if n_unread %}<form method="post" action="{% url 'replies_mark_read' %}">{% csrf_token %}<input type="hidden" name="all" value="1">
+    <input type="hidden" name="back" value="{{ request.get_full_path }}">
+    <button class="btn sm" type="submit">{% translate "Mark all as read" %}</button></form>{% endif %}
+  {% if page.has_other_pages %}<div class="pager">
+    {% if page.has_previous %}<a class="btn sm" href="?show={{ show }}&amp;q={{ q|urlencode }}&amp;page={{ page.previous_page_number }}" aria-label="{% translate 'Previous page' %}">←</a>{% endif %}
+    <span class="small muted">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn sm" href="?show={{ show }}&amp;q={{ q|urlencode }}&amp;page={{ page.next_page_number }}" aria-label="{% translate 'Next page' %}">→</a>{% endif %}
+  </div>{% endif %}
 </div>
 {% endif %}
 {% endblock %}
-{% block scripts %}<script>const m=document.getElementById("msgs");if(m)m.scrollTop=m.scrollHeight;</script>{% endblock %}
+{% block scripts %}<script>
+function setOpen(btn, open) {
+  var box = document.getElementById(btn.getAttribute("aria-controls"));
+  box.hidden = !open;
+  btn.setAttribute("aria-expanded", open);
+  btn.textContent = open ? "▾" : "▸";
+  btn.closest(".conv").classList.toggle("open", open);
+}
+document.querySelectorAll(".conv-row").forEach(function (row) {
+  var btn = row.querySelector(".conv-toggle");
+  row.addEventListener("click", function (e) {
+    if (e.target.closest("a, form") || (e.target.closest("button") && e.target !== btn)) return;
+    setOpen(btn, btn.getAttribute("aria-expanded") !== "true");
+  });
+});
+</script>{% endblock %}

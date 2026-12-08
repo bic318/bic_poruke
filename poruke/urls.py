@@ -28,6 +28,7 @@ urlpatterns = [
     path("messages/<int:pk>/export.csv", sent.message_export, name="message_export"),
 
     path("replies/", replies.replies, name="replies"),
+    path("replies/mark-read/", replies.mark_read, name="replies_mark_read"),
     path("replies/<str:phone>/", replies.conversation, name="conversation"),
     path("replies/<str:phone>/send/", replies.reply, name="reply"),
 

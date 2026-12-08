@@ -676,3 +676,45 @@ class CarrierPagesTests(TestCase):
     def test_bosnian_stays_default(self):
         r = Client().get("/privacy/")
         self.assertContains(r, "Politika privatnosti")
+
+
+@EN
+@override_settings(SMS_BACKEND="console")
+class ReplyListTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
+        self.client.force_login(self.admin)
+        self.amina = make_contact("+13145550142", first="Amina", last="Hodzic")
+        make_contact("+13145550199", first="Tarik", last="Begic")
+        handle_inbound({"From": "+13145550142", "Body": "Count me in", "MessageSid": "SM1"})
+        handle_inbound({"From": "+13145550142", "Body": "Bringing dessert", "MessageSid": "SM2"})
+        handle_inbound({"From": "+13145550199", "Body": "Hvala", "MessageSid": "SM3"})
+        Inbound.objects.filter(phone="+13145550199").update(read_at=timezone.now())
+        self.client.post("/replies/13145550199/send/", {"body": "Molim"})
+
+    def test_condensed_list(self):
+        page = self.client.get("/replies/")
+        self.assertEqual(page.status_code, 200)  # no jump into the first conversation
+        html = page.content.decode()
+        self.assertEqual(html.count('class="conv-row"'), 2)
+        self.assertIn("2 new", html)
+        self.assertIn("Open conversation (2)", html)
+        self.assertIn('id="d13145550142" hidden', html)  # expanded only when selected
+        self.assertIn("Bringing dessert", html)
+        self.assertLess(html.index("Amina"), html.index("Tarik"))  # unread on top
+        self.assertContains(self.client.get("/replies/?show=unread"), 'class="conv-row"', count=1)
+        self.assertContains(self.client.get("/replies/?q=begic"), 'class="conv-row"', count=1)
+        self.assertContains(self.client.get("/replies/?q=0199"), "Tarik")
+
+    def test_open_marks_read_and_shows_days(self):
+        page = self.client.get("/replies/13145550142/")
+        self.assertContains(page, "Count me in")
+        self.assertContains(page, 'class="m-day"')
+        self.assertFalse(Inbound.objects.filter(read_at__isnull=True).exists())
+
+    def test_mark_read(self):
+        self.client.post("/replies/mark-read/", {"phone": "13145550142"})
+        self.assertFalse(Inbound.objects.filter(phone="+13145550142", read_at__isnull=True).exists())
+        handle_inbound({"From": "+13145550199", "Body": "Opet", "MessageSid": "SM9"})
+        self.client.post("/replies/mark-read/", {"all": "1"})
+        self.assertFalse(Inbound.objects.filter(read_at__isnull=True).exists())
