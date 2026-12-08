@@ -8,18 +8,32 @@
   {% csrf_token %}
   <div class="a card pad">
     {{ form.non_field_errors }}
-    <div class="field">
-      <span class="lbl">{% translate "Send to" %}</span>
-      <div class="checks">
-        {% for cb in form.include_lists %}<label data-size="{{ sizes|get:cb.data.value.value }}">{{ cb.tag }} <span>{{ cb.choice_label }} · {{ sizes|get:cb.data.value.value }}</span></label>{% empty %}<span class="muted">{% translate "You don't manage any lists yet." %}</span>{% endfor %}
+    <fieldset class="field" style="border:0;padding:0;margin:0 0 10px">
+      <legend class="lbl" style="padding:0;margin-bottom:6px">{% translate "Send to" %}</legend>
+      <div class="inline-radios" id="audience-mode">{% for r in form.audience %}<label>{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}</div>
+    </fieldset>
+    <div id="to-lists">
+      <div class="field">
+        <div class="checks">
+          {% for cb in form.include_lists %}<label data-size="{{ sizes|get:cb.data.value.value }}">{{ cb.tag }} <span>{{ cb.choice_label }} · {{ sizes|get:cb.data.value.value }}</span></label>{% empty %}<span class="muted">{% translate "You don't manage any lists yet." %}</span>{% endfor %}
+        </div>
+        {{ form.include_lists.errors }}
       </div>
-      {{ form.include_lists.errors }}
+      <details class="field" {% if form.exclude_lists.value %}open{% endif %}>
+        <summary class="lbl" style="cursor:pointer;min-height:32px">{% translate "Leave out a list (optional)" %}</summary>
+        <div class="checks ex" style="margin-top:8px">{% for cb in form.exclude_lists %}<label>{{ cb.tag }} <span>{{ cb.choice_label }}</span></label>{% endfor %}</div>
+        {{ form.exclude_lists.errors }}
+      </details>
     </div>
-    <details class="field" {% if form.exclude_lists.value %}open{% endif %}>
-      <summary class="lbl" style="cursor:pointer;min-height:32px">{% translate "Leave out a list (optional)" %}</summary>
-      <div class="checks ex" style="margin-top:8px">{% for cb in form.exclude_lists %}<label>{{ cb.tag }} <span>{{ cb.choice_label }}</span></label>{% endfor %}</div>
-      {{ form.exclude_lists.errors }}
-    </details>
+    <div class="field" id="to-one">
+      <label for="person">{% translate "Person" %}</label>
+      <input type="search" id="person" list="people" autocomplete="off" style="max-width:460px"
+             placeholder="{% translate 'Type a last name or phone number' %}"
+             value="{% if chosen %}{{ chosen.sort_name }} · {{ chosen.phone_display }}{% endif %}">
+      {{ form.to_contact }}
+      <datalist id="people">{% for c in people %}<option value="{{ c.sort_name }} · {{ c.phone_display }}" data-id="{{ c.pk }}"></option>{% endfor %}</datalist>
+      <div class="help" id="person-help">{% translate "Only people who agreed to get texts are listed. {ime} becomes their first name." %}</div>
+    </div>
 
     {% if templates %}
     <div class="field">

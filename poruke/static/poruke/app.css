@@ -246,3 +246,5 @@ body.home { background: #F7F5F0; }
   .conv-side { flex-direction: row; align-items: center; gap: 8px; margin-left: 88px; }
   .conv-open { width: 100%; }
 }
+#to-lists[hidden], #to-one[hidden] { display: none; }
+#person[aria-invalid="true"] { border-color: #C2410C; }

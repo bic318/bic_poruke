@@ -19,6 +19,15 @@ def sendable_lists(user):
     return qs if is_admin(user) else qs.filter(managers=user)
 
 
+def sendable_contacts(user):
+    """Contacts a user may text one-to-one: everyone for admins, members of their lists for list managers."""
+    from .models import Contact
+
+    if is_admin(user):
+        return Contact.objects.all()
+    return Contact.objects.filter(memberships__contact_list__in=sendable_lists(user)).distinct()
+
+
 def can_send(user):
     return is_admin(user) or sendable_lists(user).exists()
 

@@ -47,7 +47,12 @@
     while ((m = re2.exec(t)) !== null) { const h = m[1].toLowerCase(); if (!out.includes(h)) out.push(h); }
     return out;
   }
+  function oneMode() {
+    const r = document.querySelector('input[name="audience"]:checked');
+    return r && r.value === "one";
+  }
   function selectedPeople() {
+    if (oneMode()) return $("id_to_contact").value ? 1 : 0;
     let n = 0;
     document.querySelectorAll('input[name="include_lists"]:checked').forEach((el) => { n += Number(el.closest("label").dataset.size || 0); });
     return n;
@@ -72,7 +77,9 @@
     const people = selectedPeople();
     const each = hasPic ? "1 MMS" : c.segs + " SMS";
     const total = fmt(hasPic ? people : people * c.segs) + (hasPic ? " MMS" : " SMS");
-    $("count-total").textContent = people ? tr(T.total, { people: fmt(people), each: each, total: total }) : T.pick;
+    $("count-total").textContent = oneMode()
+      ? (people ? tr(T.one_person, { each: each }) : T.pick_person)
+      : (people ? tr(T.total, { people: fmt(people), each: each, total: total }) : T.pick);
 
     const bad = hosts(msg.value).filter((h) => cfg.blocked.includes(h));
     const warn = $("link-warn");
@@ -148,4 +155,35 @@
   document.querySelectorAll('input[name="when"]').forEach((r) => r.addEventListener("change", when));
   ["input", "change"].forEach((ev) => document.addEventListener(ev, update));
   when(); update();
+})();
+
+// Send to: lists or one person
+(function () {
+  const lists = document.getElementById("to-lists"), one = document.getElementById("to-one");
+  const input = document.getElementById("person"), hidden = document.getElementById("id_to_contact");
+  if (!lists || !one || !input || !hidden) return;
+  const options = Array.from(document.querySelectorAll("#people option"));
+  function show() {
+    const r = document.querySelector('input[name="audience"]:checked');
+    const isOne = r && r.value === "one";
+    lists.hidden = isOne;
+    one.hidden = !isOne;
+    document.getElementById("msg").dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function pick() {
+    const v = input.value.trim().toLowerCase();
+    const digits = v.replace(/\D/g, "");
+    let hit = options.find((o) => o.value.toLowerCase() === v);
+    if (!hit && digits.length >= 7) {
+      const matches = options.filter((o) => o.value.replace(/\D/g, "").endsWith(digits.slice(-10)));
+      if (matches.length === 1) hit = matches[0];
+    }
+    hidden.value = hit ? hit.dataset.id : "";
+    input.setAttribute("aria-invalid", v && !hit ? "true" : "false");
+    document.getElementById("msg").dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  document.querySelectorAll('input[name="audience"]').forEach((r) => r.addEventListener("change", show));
+  input.addEventListener("input", pick);
+  input.addEventListener("change", pick);
+  show();
 })();

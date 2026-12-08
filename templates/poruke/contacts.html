@@ -107,6 +107,7 @@
       {% empty %}<div class="small muted">{% translate "No texts yet." %}</div>{% endfor %}
 
       <div class="actions" style="margin-top:16px">
+        {% if can_send and c.can_receive %}<a class="btn sm pri" href="{% url 'compose' %}?to={{ c.pk }}">{% translate "New message" %}</a>{% endif %}
         <a class="btn sm" href="{% url 'conversation' c.phone|slice:'1:' %}">{% translate "Open conversation" %}{% if sel.inbound_count %} ({{ sel.inbound_count }}){% endif %}</a>
         {% if is_admin and c.status == 'active' %}
         <form method="post" action="{% url 'contact_opt_out' c.pk %}" onsubmit="return confirm('{% translate "Stop all texts to this person? Only they can undo it by texting START." as q %}{{ q|escapejs }}')">{% csrf_token %}<button class="btn sm danger" type="submit">{% translate "Mark as opted out" %}</button></form>

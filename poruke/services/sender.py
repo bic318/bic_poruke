@@ -44,12 +44,16 @@ def final_text(body, contact, list_name, s):
     return prepare_for_sending(text, s.transliterate)
 
 
+def audience_of(message):
+    return audience_mod.build(message.include_lists.values_list("id", flat=True),
+                              message.exclude_lists.values_list("id", flat=True),
+                              contact_id=message.to_contact_id)
+
+
 def preview(message, s=None):
     """Numbers for the preview screen."""
     s = s or AppSettings.get()
-    aud = audience_mod.build(
-        message.include_lists.values_list("id", flat=True), message.exclude_lists.values_list("id", flat=True)
-    )
+    aud = audience_of(message)
     max_seg, min_seg, total_units, sample = 1, None, 0, None
     for c in aud.contacts:
         text = final_text(message.body, c, aud.list_name_for.get(c.id, ""), s)
@@ -81,9 +85,7 @@ def preview(message, s=None):
 def queue_message(message, user=None, when=None):
     """Create recipients and hand the message to the sender."""
     s = AppSettings.get()
-    aud = audience_mod.build(
-        message.include_lists.values_list("id", flat=True), message.exclude_lists.values_list("id", flat=True)
-    )
+    aud = audience_of(message)
     rows = []
     for c in aud.contacts:
         text = final_text(message.body, c, aud.list_name_for.get(c.id, ""), s)

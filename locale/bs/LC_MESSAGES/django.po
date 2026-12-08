@@ -2141,3 +2141,55 @@ msgstr "%(n)s novo"
 #: templates/poruke/replies.html
 msgid "Last %(n)s of %(m)s messages"
 msgstr "Zadnjih %(n)s od %(m)s poruka"
+
+#: templates/poruke/compose.html
+msgid "Person"
+msgstr "Osoba"
+
+#: poruke/forms.py
+msgid "One person"
+msgstr "Jedna osoba"
+
+#: poruke/forms.py
+msgid "Pick the person from the list (type a name or number)."
+msgstr "Odaberite osobu s liste (upišite ime ili broj)."
+
+#: poruke/models.py
+msgid "To one person"
+msgstr "Jednoj osobi"
+
+#: poruke/views/compose.py
+msgid "Pick the person."
+msgstr "Odaberite osobu."
+
+#: poruke/views/compose.py
+msgid "1 person × %(each)s"
+msgstr "1 osoba × %(each)s"
+
+#: poruke/views/compose.py
+msgid "You can only text people on lists you manage."
+msgstr "Možete slati samo osobama s lista koje vodite."
+
+#: poruke/views/compose.py
+msgid "This person can't receive texts, so nothing was sent."
+msgstr "Ova osoba ne može primati poruke, pa ništa nije poslano."
+
+#: poruke/views/compose.py
+msgid "%(name)s can't get texts right now (%(status)s)."
+msgstr "%(name)s trenutno ne može primati poruke (%(status)s)."
+
+#: poruke/views/compose.py
+msgid "no consent recorded"
+msgstr "saglasnost nije zabilježena"
+
+#: templates/poruke/compose.html
+msgid "Type a last name or phone number"
+msgstr "Upišite prezime ili broj telefona"
+
+#: templates/poruke/compose.html
+msgid ""
+"Only people who agreed to get texts are listed. {ime} becomes their first "
+"name."
+msgstr ""
+"Prikazane su samo osobe koje su pristale primati poruke. {ime} postaje "
+"njihovo ime."

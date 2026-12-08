@@ -1,4 +1,5 @@
-"""Who gets a message: included lists, minus excluded lists, minus people who can't be texted."""
+"""Who gets a message: included lists, minus excluded lists, minus people who can't be texted.
+Or one person (contact_id), with the same checks."""
 from dataclasses import dataclass, field
 
 from ..models import Contact, Membership
@@ -20,9 +21,24 @@ class Audience:
         return len(self.contacts)
 
 
-def build(include_ids, exclude_ids=()):
-    include_ids = list(include_ids)
+def _sort(a, contacts):
+    for c in contacts:
+        if c.status == Contact.Status.OPTED_OUT:
+            a.opted_out += 1
+        elif c.status == Contact.Status.INVALID:
+            a.invalid += 1
+        elif not c.opt_in_source:
+            a.missing_consent += 1
+        else:
+            a.contacts.append(c)
+    return a
+
+
+def build(include_ids, exclude_ids=(), contact_id=None):
     a = Audience()
+    if contact_id:
+        return _sort(a, Contact.objects.filter(pk=contact_id))
+    include_ids = list(include_ids)
     if not include_ids:
         return a
     rows = (
@@ -46,13 +62,4 @@ def build(include_ids, exclude_ids=()):
         a.left_out = len(excluded)
         unique_ids -= excluded
 
-    for c in Contact.objects.filter(id__in=unique_ids).order_by("last_name_key", "first_name", "id"):
-        if c.status == Contact.Status.OPTED_OUT:
-            a.opted_out += 1
-        elif c.status == Contact.Status.INVALID:
-            a.invalid += 1
-        elif not c.opt_in_source:
-            a.missing_consent += 1
-        else:
-            a.contacts.append(c)
-    return a
+    return _sort(a, Contact.objects.filter(id__in=unique_ids).order_by("last_name_key", "first_name", "id"))

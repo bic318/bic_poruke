@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST
 
 from ..forms import ComposeForm
 from ..models import MAX_PICTURES, AppSettings, Contact, Message, Template
-from ..permissions import is_admin, require_sender, sendable_lists
+from ..permissions import is_admin, require_sender, sendable_contacts, sendable_lists
 from ..services import links, sender
 from ..services.media import MediaError, save_upload, target_for
 from ..services.phones import try_normalize
@@ -29,6 +29,8 @@ def _counter_strings():
         "enc_ucs": _("Emoji or special characters found: 70 for one SMS, 67 per part"),
         "total": _("About %(people)s people × %(each)s = %(total)s (exact number on the next screen)"),
         "pick": _("Pick at least one list."),
+        "pick_person": _("Pick the person."),
+        "one_person": _("1 person × %(each)s"),
         "replace_confirm": _("Replace the current text with this template?"),
         "remove_pic": _("Remove picture"),
         "pics_count": _("%(n)s of %(max)s pictures"),
@@ -45,11 +47,20 @@ def _own_draft(request, pk):
     return msg, None
 
 
+def _chosen(form, people):
+    """The person picked for a one-person message, to fill the search box again."""
+    value = form["to_contact"].value()
+    if not value:
+        return None
+    return people.filter(pk=value).first() if str(value).isdigit() else None
+
+
 @login_required
 def compose(request, pk=None):
     require_sender(request.user)
     s = AppSettings.get()
     allowed = sendable_lists(request.user)
+    people = sendable_contacts(request.user)
     draft = None
     if pk:
         draft, resp = _own_draft(request, pk)
@@ -57,7 +68,7 @@ def compose(request, pk=None):
             return resp
 
     if request.method == "POST":
-        form = ComposeForm(request.POST, request.FILES, lists=allowed)
+        form = ComposeForm(request.POST, request.FILES, lists=allowed, contacts=people)
         if form.is_valid():
             d = form.cleaned_data
             body, removed = strip_stop_line(d["body"])
@@ -87,15 +98,25 @@ def compose(request, pk=None):
                     msg.status = Message.Status.DRAFT
                     msg.save()
                     msg.set_pictures(keep + new)
-                    msg.include_lists.set(d["include_lists"])
-                    msg.exclude_lists.set(d.get("exclude_lists") or [])
+                    if d["audience"] == "one":
+                        msg.to_contact = d["to_contact"]
+                        msg.save(update_fields=["to_contact"])
+                        msg.include_lists.set([])
+                        msg.exclude_lists.set([])
+                    else:
+                        if msg.to_contact_id:
+                            msg.to_contact = None
+                            msg.save(update_fields=["to_contact"])
+                        msg.include_lists.set(d["include_lists"])
+                        msg.exclude_lists.set(d.get("exclude_lists") or [])
                     if removed:
                         messages.info(request, _("You typed the STOP line; it's added automatically, so it will appear once."))
                     return redirect("message_preview", pk=msg.pk)
     else:
-        initial = {"when": "now"}
+        initial = {"when": "now", "audience": "lists"}
         if draft:
             initial.update({
+                "audience": "one" if draft.to_contact_id else "lists", "to_contact": draft.to_contact_id,
                 "include_lists": draft.include_lists.all(), "exclude_lists": draft.exclude_lists.all(),
                 "body": draft.body, "urgent": draft.urgent,
                 "when": "later" if draft.scheduled_at else "now",
@@ -103,11 +124,14 @@ def compose(request, pk=None):
             })
         elif request.GET.get("list"):
             initial["include_lists"] = allowed.filter(pk=request.GET["list"])
-        elif request.GET.get("to"):
-            c = Contact.objects.filter(pk=request.GET["to"]).first()
+        elif request.GET.get("to", "").isdigit():
+            c = people.filter(pk=request.GET["to"]).first()
             if c:
-                return redirect("conversation", phone=c.phone.lstrip("+"))
-        form = ComposeForm(initial=initial, lists=allowed)
+                initial.update({"audience": "one", "to_contact": c.pk})
+                if not c.can_receive:
+                    messages.warning(request, _("%(name)s can't get texts right now (%(status)s).") % {
+                        "name": c.display_name, "status": c.get_status_display() if c.status != "active" else _("no consent recorded")})
+        form = ComposeForm(initial=initial, lists=allowed, contacts=people)
 
     sizes = {
         lst.pk: lst.n for lst in allowed.annotate(
@@ -116,6 +140,9 @@ def compose(request, pk=None):
     ctx = {
         "form": form, "draft": draft, "settings": s, "nav": "compose", "is_admin": is_admin(request.user),
         "sizes": sizes, "max_pictures": MAX_PICTURES,
+        "people": people.filter(status=Contact.Status.ACTIVE).exclude(opt_in_source="")
+                        .order_by("last_name_key", "first_name", "phone").only("id", "first_name", "last_name", "phone"),
+        "chosen": _chosen(form, people),
         "draft_pictures": draft.pictures() if draft else [],
         "templates_map": {str(t.pk): t.body for t in Template.objects.all()},
         "templates": Template.objects.all(),
@@ -151,6 +178,9 @@ def message_send(request, pk):
     if resp:
         return resp
     allowed = set(sendable_lists(request.user).values_list("pk", flat=True))
+    if msg.to_contact_id and not sendable_contacts(request.user).filter(pk=msg.to_contact_id).exists():
+        messages.error(request, _("You can only text people on lists you manage."))
+        return redirect("compose_edit", pk=msg.pk)
     if not set(msg.include_lists.values_list("pk", flat=True)) <= allowed:
         messages.error(request, _("You can only send to lists you manage."))
         return redirect("compose_edit", pk=msg.pk)
@@ -158,7 +188,10 @@ def message_send(request, pk):
         msg.scheduled_at = None
     n = sender.queue_message(msg, request.user, when=msg.scheduled_at)
     if n == 0:
-        messages.warning(request, _("Nobody on those lists can receive texts, so nothing was sent."))
+        if msg.to_contact_id:
+            messages.warning(request, _("This person can't receive texts, so nothing was sent."))
+        else:
+            messages.warning(request, _("Nobody on those lists can receive texts, so nothing was sent."))
     elif msg.status == Message.Status.SCHEDULED:
         messages.success(request, _("Scheduled for %(when)s to %(n)s people.") % {"when": date_format(timezone.localtime(msg.scheduled_at), "SHORT_DATETIME_FORMAT"), "n": n})
     else:

@@ -268,6 +268,9 @@ class Message(models.Model):
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.BROADCAST)
     body = models.TextField(help_text="As written, without the STOP line")
     include_lists = models.ManyToManyField(ContactList, blank=True, related_name="messages_in")
+    # Set when the message goes to one person instead of lists
+    to_contact = models.ForeignKey("Contact", null=True, blank=True, on_delete=models.SET_NULL,
+                                   related_name="direct_messages", verbose_name=_("To one person"))
     exclude_lists = models.ManyToManyField(ContactList, blank=True, related_name="messages_ex")
     picture_count = models.PositiveSmallIntegerField(default=0, editable=False)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT, db_index=True)
@@ -310,6 +313,9 @@ class Message(models.Model):
         self.save(update_fields=["picture_count"])
 
     def audience_label(self):
+        if self.to_contact_id:
+            c = self.to_contact
+            return f"{c.display_name} · {c.phone_display}" if c.has_name else c.phone_display
         inc = ", ".join(lst.name for lst in self.include_lists.all())
         exc = ", ".join(lst.name for lst in self.exclude_lists.all())
         return inc + (f" − {exc}" if exc else "")

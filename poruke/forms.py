@@ -87,7 +87,11 @@ class MultipleFileField(forms.FileField):
 
 
 class ComposeForm(forms.Form):
-    include_lists = ListChoiceField(queryset=ContactList.objects.none(), label=_("Send to"))
+    audience = forms.ChoiceField(choices=[("lists", _("Lists")), ("one", _("One person"))], initial="lists",
+                                 required=False, widget=forms.RadioSelect, label=_("Send to"))
+    include_lists = ListChoiceField(queryset=ContactList.objects.none(), required=False, label=_("Send to"))
+    to_contact = forms.ModelChoiceField(queryset=Contact.objects.none(), required=False, widget=forms.HiddenInput,
+                                        label=_("Person"))
     exclude_lists = ListChoiceField(queryset=ContactList.objects.none(), required=False, label=_("Leave out"))
     body = forms.CharField(widget=forms.Textarea(attrs={"rows": 6, "id": "msg"}), label=_("Message"))
     pictures = MultipleFileField(required=False, label=_("Pictures"))
@@ -98,9 +102,10 @@ class ComposeForm(forms.Form):
                                                                             format="%Y-%m-%dT%H:%M"),
                                   input_formats=["%Y-%m-%dT%H:%M"])
 
-    def __init__(self, *args, lists=None, **kwargs):
+    def __init__(self, *args, lists=None, contacts=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["include_lists"].queryset = lists
+        self.fields["to_contact"].queryset = contacts if contacts is not None else Contact.objects.none()
         self.fields["exclude_lists"].queryset = ContactList.objects.filter(is_active=True)
 
     def clean(self):
@@ -111,6 +116,13 @@ class ComposeForm(forms.Form):
                 self.add_error("send_at", _("Pick a date and time."))
             elif when <= timezone.now():
                 self.add_error("send_at", _("Pick a time in the future."))
+        data["audience"] = data.get("audience") or "lists"
+        if data["audience"] == "one":
+            if not data.get("to_contact"):
+                self.add_error(None, _("Pick the person from the list (type a name or number)."))
+            return data
+        if not data.get("include_lists"):
+            self.add_error("include_lists", _("Pick at least one list."))
         inc = set(data.get("include_lists") or [])
         exc = set(data.get("exclude_lists") or [])
         if inc & exc:

@@ -718,3 +718,58 @@ class ReplyListTests(TestCase):
         handle_inbound({"From": "+13145550199", "Body": "Opet", "MessageSid": "SM9"})
         self.client.post("/replies/mark-read/", {"all": "1"})
         self.assertFalse(Inbound.objects.filter(read_at__isnull=True).exists())
+
+
+@EN
+@override_settings(SMS_BACKEND="console", SEND_RATE_PER_SECOND=1000)
+class OnePersonTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
+        self.client.force_login(self.admin)
+        self.lst = ContactList.objects.create(name="STLIC")
+        self.amina = make_contact("+13145550142", first="Amina", last="Hodzic", lists=[self.lst])
+        make_contact("+13145550199", first="Tarik", last="Begic", lists=[self.lst])
+        self.quiet = mock.patch("poruke.services.limits.in_quiet_hours", return_value=False)
+        self.quiet.start()
+        self.addCleanup(self.quiet.stop)
+
+    def test_from_contact_page(self):
+        page = self.client.get(f"/contacts/?c={self.amina.pk}")
+        self.assertContains(page, f'/compose/?to={self.amina.pk}')
+        form = self.client.get(f"/compose/?to={self.amina.pk}")
+        self.assertContains(form, 'value="one" id="id_audience_1" checked')
+        self.assertContains(form, "Hodzic, Amina · (314) 555-0142")
+
+    def test_send_to_one_person_only(self):
+        r = self.client.post("/compose/", {"audience": "one", "to_contact": self.amina.pk,
+                                           "include_lists": [self.lst.pk], "body": "Selam {ime}!", "when": "now"})
+        msg = Message.objects.get(kind="broadcast")
+        self.assertRedirects(r, f"/messages/{msg.pk}/preview/", fetch_redirect_response=False)
+        self.assertEqual(msg.to_contact, self.amina)
+        self.assertFalse(msg.include_lists.exists())  # lists ignored in one-person mode
+        self.assertContains(self.client.get(f"/messages/{msg.pk}/preview/"), "Amina Hodzic")
+        self.client.post(f"/messages/{msg.pk}/send/")
+        recs = list(msg.recipients.values_list("phone", "body"))
+        self.assertEqual(recs, [("+13145550142", "Selam Amina!\nReply STOP to opt out.")])
+        self.assertContains(self.client.get("/messages/"), "Amina Hodzic")
+        self.assertContains(self.client.get("/replies/13145550142/"), "Selam Amina!")
+
+    def test_person_required_and_opted_out_not_texted(self):
+        r = self.client.post("/compose/", {"audience": "one", "body": "Hi", "when": "now"})
+        self.assertContains(r, "Pick the person")
+        self.amina.opt_out()
+        r = self.client.post("/compose/", {"audience": "one", "to_contact": self.amina.pk, "body": "Hi", "when": "now"})
+        msg = Message.objects.get(kind="broadcast")
+        self.client.post(f"/messages/{msg.pk}/send/")
+        self.assertFalse(msg.recipients.exists())
+
+    def test_list_manager_only_their_people(self):
+        other = make_contact("+13145550777", first="Other", last="Person")
+        mgr = User.objects.create_user("mgr", password="pw-for-tests-123")
+        self.lst.managers.add(mgr)
+        self.client.force_login(mgr)
+        r = self.client.post("/compose/", {"audience": "one", "to_contact": other.pk, "body": "Hi", "when": "now"})
+        self.assertEqual(r.status_code, 200)  # not a choice for them
+        self.assertFalse(Message.objects.exists())
+        r = self.client.post("/compose/", {"audience": "one", "to_contact": self.amina.pk, "body": "Hi", "when": "now"})
+        self.assertEqual(r.status_code, 302)
