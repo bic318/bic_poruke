@@ -1,7 +1,7 @@
-# STLIC Poruke – community messaging
+# BIC Poruke – community messaging
 
 Text any uploaded list (Announcements, Janaza notices, Members, Sisters, Youth, Volunteers, Board…)
-through Twilio, replacing Textedly. Built on the same pattern as STLIC Mekteb: Django on Render,
+through Twilio, replacing Textedly. Built on the same pattern as BIC Mekteb: Django on Render,
 Twilio Messaging Service, `/twilio/odgovor/` and `/twilio/status/` webhooks, and a `console`
 simulation mode.
 
@@ -31,7 +31,7 @@ Rules built in:
 
 ## Languages: Bosanski / English
 
-The app starts in **Bosnian** for everyone (like STLIC Mekteb). The **Bosanski / English**
+The app starts in **Bosnian** for everyone (like BIC Mekteb). The **Bosanski / English**
 buttons on the home page, in the side menu and on the public pages switch the language; the
 choice is remembered for a year in that browser.
 
@@ -49,7 +49,7 @@ public pages; `favicon.png` is the browser tab icon. Replace the files to change
 ## Run it on your Mac
 
 ```bash
-cd stlic_poruke
+cd bic_poruke
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -63,28 +63,28 @@ python manage.py runserver
 Open http://localhost:8000: the home page is the sign-in page. In simulation mode (`DEBUG=1`), sends are processed
 right away and the texts are printed in the terminal.
 
-**VS Code:** File → Open Folder → `stlic_poruke`. Choose the `.venv` interpreter when asked.
+**VS Code:** File → Open Folder → `bic_poruke`. Choose the `.venv` interpreter when asked.
 The Run and Debug panel has **Run server**, **Sender loop**, **Server + sender** and **Run tests**.
 
 Tests: `python manage.py test poruke`
 
 ## Deploy on Render (same workspace as Mekteb)
 
-1. Create a new GitHub repository (e.g. `stlic/stlic_poruke`) and push this folder:
+1. Create a new GitHub repository (e.g. `bic318/bic_poruke`) and push this folder:
    ```bash
-   git init && git add . && git commit -m "STLIC Poruke"
-   git remote add origin https://github.com/stlic/stlic_poruke.git
+   git init && git add . && git commit -m "BIC Poruke"
+   git remote add origin https://github.com/bic318/bic_poruke.git
    git push -u origin main
    ```
 2. Render → **New → Blueprint** → pick the repository. `render.yaml` creates:
-   - `stlic-poruke` web service (Starter, $7/mo) – also runs the sender loop
-   - `stlic-poruke-db` Postgres (Basic 256 MB, $6/mo)
+   - `bic-poruke` web service (Starter, $7/mo) – also runs the sender loop
+   - `bic-poruke-db` Postgres (Basic 256 MB, $6/mo)
 3. When asked, fill in the `sync: false` variables:
    - `SMS_BACKEND` = `console` for now (switch to `twilio` after the campaign is approved)
    - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` – same as Mekteb (or share them via an Environment Group)
-   - `TWILIO_MESSAGING_SERVICE_SID` – the **new** STLIC Community service (`MG…`)
+   - `TWILIO_MESSAGING_SERVICE_SID` – the **new** BIC Community service (`MG…`)
    - `ORG_CONTACT_EMAIL`, `ORG_CONTACT_PHONE` – shown on the terms and privacy pages
-4. Settings → **Custom Domains** → add `poruke.stlic.org`, then add the CNAME at your DNS
+4. Settings → **Custom Domains** → add `poruke.bicstl.com`, then add the CNAME at your DNS
    (Cloudflare: DNS only / grey cloud until verified). This uses your 2nd free domain.
 5. Service → **Shell**: `python manage.py createsuperuser`
 6. Users: in `/admin/` add users. *Staff status* = admin. A non-staff user who is a
@@ -95,29 +95,29 @@ If sends get large or slow, uncomment the worker in `render.yaml` (+$7/mo) and s
 
 ## Twilio setup
 
-1. **Messaging → Services → Create** “STLIC Community”. Buy a new 314 number with SMS + MMS
+1. **Messaging → Services → Create** “BIC Community”. Buy a new 314 number with SMS + MMS
    and add it to the sender pool.
-2. **Incoming messages → Send a webhook**: `https://poruke.stlic.org/twilio/odgovor/` (HTTP POST).
+2. **Incoming messages → Send a webhook**: `https://poruke.bicstl.com/twilio/odgovor/` (HTTP POST).
    Delivery status is sent automatically with each text (`/twilio/status/`).
 3. **Opt-out**: keep Twilio's default STOP/START/HELP handling. Set the HELP reply, e.g.
-   “STLIC community texts. Info: [EMAIL/PHONE]. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out.”
+   “BIC community texts. Info: admin@bicstl.com. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out.”
 4. Keep **MMS Converter** on (default), so phones without MMS get a link to the picture.
-5. **Regulatory Compliance → new A2P campaign** on the existing STLIC brand, linked to STLIC Community:
+5. **Regulatory Compliance → new A2P campaign** on the existing BIC brand, linked to BIC Community:
    - Use case: Mixed (or Low Volume Mixed if under 2,000 texts a day to T-Mobile)
    - Description: community announcements, events, prayer and janaza notices, programs and
-     volunteer requests from St. Louis Islamic Center to people who opted in
+     volunteer requests from Bosnian Islamic Center to people who opted in
    - Opt-in: texting a list keyword to the number, the sign-up form at
-     `https://poruke.stlic.org/join/` (checkbox), or written/in-person consent; existing
+     `https://poruke.bicstl.com/join/` (checkbox), or written/in-person consent; existing
      Textedly subscribers who opted in there
-   - Privacy: `https://poruke.stlic.org/privacy/` · Terms: `https://poruke.stlic.org/terms/`
+   - Privacy: `https://poruke.bicstl.com/privacy/` · Terms: `https://poruke.bicstl.com/terms/`
    - Embedded links: **yes**. Embedded phone numbers: only if you'll use them
    - Sample messages (one with a link, one with a picture):
-     - “Selam Amina! STLIC needs volunteers for Community Iftar on Sat, Mar 7. Sign up: https://docs.google.com/forms/d/e/…/viewform Reply STOP to opt out.”
-     - “STLIC: Janaza namaz for [name] will be held today after Dhuhr at the masjid. Reply STOP to opt out.” (with flyer picture)
+     - “Selam Amina! BIC needs volunteers for Community Iftar on Sat, Mar 7. Sign up: https://docs.google.com/forms/d/e/…/viewform Reply STOP to opt out.”
+     - “BIC: Janaza namaz for [name] will be held today after Dhuhr at the masjid. Reply STOP to opt out.” (with flyer picture)
 6. When the campaign shows **Verified**, set `SMS_BACKEND=twilio` on Render and send a test to yourself
    from the Preview screen.
 
-T-Mobile's daily limit is shared by every campaign under STLIC's EIN, including Mekteb.
+T-Mobile's daily limit is shared by every campaign under BIC's EIN, including Mekteb.
 Check the limit in Trust Hub and set it under **Settings → Daily limit**.
 
 ## Moving from Textedly
@@ -126,7 +126,7 @@ Check the limit in Trust Hub and set it under **Settings → Daily limit**.
 2. Ask Textedly whether the number can be ported out. If yes, port it to Twilio; if not, use the new number.
 3. **Import contacts** with `SMS_BACKEND=console`; set the opt-in source to “Textedly subscriber”.
    Check counts against Textedly.
-4. From Textedly, send a last message announcing the new number (“save it as STLIC”).
+4. From Textedly, send a last message announcing the new number (“save it as BIC”).
 5. Switch to `twilio`, test with staff, then send the first real message.
 6. Recreate the keywords on the lists, run both for about two weeks, then cancel Textedly.
 

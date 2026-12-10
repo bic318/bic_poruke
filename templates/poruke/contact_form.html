@@ -2,7 +2,7 @@
 {% block title %}{% if c %}{% translate "Edit contact" %}{% else %}{% translate "Add contact" %}{% endif %}{% endblock %}
 {% block content %}
 <div class="head"><div class="grow"><h1>{% if c %}{% translate "Edit contact" %}: {{ c.display_name }}{% else %}{% translate "Add contact" %}{% endif %}</h1>
-  <p>{% translate "Only add people who agreed to get texts from STLIC, and say how they agreed." %}</p></div></div>
+  <p>{% translate "Only add people who agreed to get texts from BIC, and say how they agreed." %}</p></div></div>
 <form method="post" class="card pad" style="max-width:720px">
   {% csrf_token %}
   {{ form.non_field_errors }}

@@ -63,11 +63,10 @@ msgstr "Šta želite primati?"
 
 #: poruke/forms.py
 msgid ""
-"I agree to receive text messages from STLIC at this number. Message "
-"frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP "
-"for help."
+"I agree to receive text messages from BIC at this number. Message frequency "
+"varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help."
 msgstr ""
-"Saglasan/na sam da primam SMS poruke od STLIC-a na ovaj broj. Broj poruka "
+"Saglasan/na sam da primam SMS poruke od BIC-a na ovaj broj. Broj poruka "
 "varira. Mogu se naplatiti troškovi poruka i podataka. Odgovorite STOP za "
 "odjavu, HELP za pomoć."
 
@@ -200,8 +199,8 @@ msgid "End of sending hours (Central time)"
 msgstr "Kraj vremena slanja (centralno vrijeme)"
 
 #: poruke/models.py
-msgid "T-Mobile daily limit for the STLIC brand (SMS segments + MMS)."
-msgstr "Dnevni limit T-Mobilea za STLIC brend (dijelovi SMS-a + MMS)."
+msgid "T-Mobile daily limit for the BIC brand (SMS segments + MMS)."
+msgstr "Dnevni limit T-Mobilea za BIC brend (dijelovi SMS-a + MMS)."
 
 #: poruke/models.py
 msgid "Kept free each day for Mekteb, which shares the same EIN and limit."
@@ -422,8 +421,8 @@ msgstr ""
 "prije nego što može primati poruke."
 
 #: poruke/services/inbound.py
-msgid "Welcome to the %(list)s list from STLIC!"
-msgstr "Dobro došli na STLIC listu %(list)s!"
+msgid "Welcome to the %(list)s list from BIC!"
+msgstr "Dobro došli na BIC listu %(list)s!"
 
 #: poruke/services/inbound.py
 msgid "Replied %(word)s on %(when)s"
@@ -684,8 +683,8 @@ msgid "Web sign-up form · %(date)s"
 msgstr "Web obrazac za prijavu · %(date)s"
 
 #: poruke/views/misc.py
-msgid "Welcome! You'll get STLIC texts for: %(lists)s."
-msgstr "Dobro došli! Primat ćete STLIC poruke za: %(lists)s."
+msgid "Welcome! You'll get BIC texts for: %(lists)s."
+msgstr "Dobro došli! Primat ćete BIC poruke za: %(lists)s."
 
 #: poruke/views/replies.py
 msgid "Write a reply first."
@@ -922,8 +921,8 @@ msgid "Tips"
 msgstr "Savjeti"
 
 #: templates/poruke/compose.html
-msgid "Start with STLIC so people know who's texting."
-msgstr "Počnite sa STLIC da ljudi znaju ko šalje."
+msgid "Start with BIC so people know who's texting."
+msgstr "Počnite sa BIC da ljudi znaju ko šalje."
 
 #: templates/poruke/compose.html
 msgid ""
@@ -964,9 +963,9 @@ msgstr "Dodaj kontakt"
 
 #: templates/poruke/contact_form.html
 msgid ""
-"Only add people who agreed to get texts from STLIC, and say how they agreed."
+"Only add people who agreed to get texts from BIC, and say how they agreed."
 msgstr ""
-"Dodajte samo osobe koje su pristale primati STLIC poruke i upišite kako su "
+"Dodajte samo osobe koje su pristale primati BIC poruke i upišite kako su "
 "pristale."
 
 #: templates/poruke/contact_form.html
@@ -1308,10 +1307,10 @@ msgstr "Nova lista"
 
 #: templates/poruke/list_form.html
 msgid ""
-"A keyword lets people join by texting it to the STLIC number. Leave it empty"
-" for admin-only lists like Board."
+"A keyword lets people join by texting it to the BIC number. Leave it empty "
+"for admin-only lists like Board."
 msgstr ""
-"Ključna riječ omogućava prijavu slanjem te riječi na STLIC broj. Ostavite "
+"Ključna riječ omogućava prijavu slanjem te riječi na BIC broj. Ostavite "
 "prazno za liste koje vodi samo administrator, npr. Upravni odbor."
 
 #: templates/poruke/list_form.html
@@ -1576,10 +1575,9 @@ msgid "%(n)s characters with the STOP line"
 msgstr "%(n)s znakova sa STOP rečenicom"
 
 #: templates/poruke/replies.html
-msgid "No replies yet. When someone texts the STLIC number, it shows up here."
+msgid "No replies yet. When someone texts the BIC number, it shows up here."
 msgstr ""
-"Još nema odgovora. Kad neko pošalje poruku na STLIC broj, pojavit će se "
-"ovdje."
+"Još nema odgovora. Kad neko pošalje poruku na BIC broj, pojavit će se ovdje."
 
 #: templates/poruke/replies.html
 msgid "Unread"
@@ -1659,10 +1657,10 @@ msgstr "Hvala!"
 
 #: templates/public/join.html
 msgid ""
-"This number had opted out of STLIC texts. To start getting them again, text "
+"This number had opted out of BIC texts. To start getting them again, text "
 "START to our number."
 msgstr ""
-"Ovaj broj je bio odjavljen sa STLIC poruka. Da ih ponovo primate, pošaljite "
+"Ovaj broj je bio odjavljen sa BIC poruka. Da ih ponovo primate, pošaljite "
 "START na naš broj."
 
 #: templates/public/join.html
@@ -1674,15 +1672,15 @@ msgstr ""
 "kojem trenutku za odjavu."
 
 #: templates/public/join.html
-msgid "Get STLIC texts"
-msgstr "Primajte STLIC poruke"
+msgid "Get BIC texts"
+msgstr "Primajte BIC poruke"
 
 #: templates/public/join.html
 msgid ""
-"Announcements, events and notices from the St. Louis Islamic Center. Message"
-" frequency varies."
+"Announcements, events and notices from the Bosnian Islamic Center. Message "
+"frequency varies."
 msgstr ""
-"Obavještenja, događaji i vijesti St. Louis Islamskog centra. Broj poruka "
+"Obavještenja, događaji i vijesti Bosanskog islamskog centra. Broj poruka "
 "varira."
 
 #: templates/public/join.html
@@ -1691,11 +1689,11 @@ msgstr "Prijavi se"
 
 #: templates/public/privacy.html
 msgid ""
-"The St. Louis Islamic Center collects your name, mobile number and the lists"
-" you join so we can send you the texts you asked for. We also keep a record "
+"The Bosnian Islamic Center collects your name, mobile number and the lists "
+"you join so we can send you the texts you asked for. We also keep a record "
 "of when and how you agreed, the messages we sent you and your replies."
 msgstr ""
-"St. Louis Islamski centar prikuplja vaše ime, broj mobitela i liste na koje "
+"Bosanski islamski centar prikuplja vaše ime, broj mobitela i liste na koje "
 "se prijavite kako bismo vam slali poruke koje ste tražili. Čuvamo i zapis o "
 "tome kada i kako ste dali saglasnost, poruke koje smo vam poslali i vaše "
 "odgovore."
@@ -1711,10 +1709,10 @@ msgstr ""
 #: templates/public/privacy.html
 msgid ""
 "You can stop texts at any time by replying STOP. To ask us to update or "
-"delete your information, contact the STLIC office."
+"delete your information, contact the BIC office."
 msgstr ""
 "Poruke možete prekinuti u bilo kojem trenutku odgovorom STOP. Za izmjenu ili"
-" brisanje vaših podataka obratite se STLIC uredu."
+" brisanje vaših podataka obratite se BIC uredu."
 
 #: templates/public/terms.html
 msgid "Program:"
@@ -1908,10 +1906,10 @@ msgid "Default list"
 msgstr "Zadana lista"
 
 #: poruke/models.py
-msgid "Contacts that end up on no list are put on this list (e.g. STLIC)."
+msgid "Contacts that end up on no list are put on this list (e.g. BIC)."
 msgstr ""
 "Kontakti koji ne ostanu ni na jednoj listi stavljaju se na ovu listu (npr. "
-"STLIC)."
+"BIC)."
 
 #: poruke/views/contacts.py
 msgid ""
@@ -2060,19 +2058,18 @@ msgstr ""
 
 #: templates/public/privacy.html
 msgid ""
-"This Privacy Policy covers the STLIC text messaging program of %(org)s "
-"(STLIC)."
+"This Privacy Policy covers the BIC text messaging program of %(org)s (BIC)."
 msgstr ""
-"Ova politika privatnosti odnosi se na SMS program STLIC poruka, koji vodi "
-"%(org)s (STLIC)."
+"Ova politika privatnosti odnosi se na SMS program BIC poruka, koji vodi "
+"%(org)s (BIC)."
 
 #: templates/public/terms.html
 msgid ""
-"STLIC community texts from %(org)s (STLIC): announcements, events, prayer "
-"and janaza notices, programs and volunteer requests."
+"BIC community texts from %(org)s (BIC): announcements, events, prayer and "
+"janaza notices, programs and volunteer requests."
 msgstr ""
-"SMS poruke džemata od %(org)s (STLIC): obavještenja, događaji, obavještenja "
-"o namazima i dženazama, programi i pozivi volonterima."
+"SMS poruke džemata od %(org)s (BIC): obavještenja, događaji, obavještenja o "
+"namazima i dženazama, programi i pozivi volonterima."
 
 #: poruke/views/replies.py
 msgid "Marked as read."

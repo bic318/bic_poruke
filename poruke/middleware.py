@@ -4,12 +4,12 @@ from django.utils import translation
 
 class DefaultLanguageMiddleware:
     """
-    Start everyone in Bosnian (LANGUAGE_CODE), like STLIC Mekteb, instead of
+    Start everyone in Bosnian (LANGUAGE_CODE), like BIC Mekteb, instead of
     following the browser's language. Once someone picks English or Bosanski,
     the language cookie decides.
 
     ?lang=en or ?lang=bs on any page picks the language and remembers it, so a
-    link like https://poruke.stlic.org/privacy/?lang=en opens in English
+    link like https://poruke.bicstl.com/privacy/?lang=en opens in English
     (used for the carrier registration).
     """
 

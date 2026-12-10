@@ -55,7 +55,7 @@ class LinkTests(TestCase):
         self.assertEqual(links.blocked_hosts("Sign up https://forms.gle/abc", blocked), ["forms.gle"])
         self.assertEqual(links.blocked_hosts("see bit.ly/xyz now", blocked), ["bit.ly"])
         self.assertEqual(links.blocked_hosts("https://docs.google.com/forms/d/e/1/viewform", blocked), [])
-        self.assertEqual(links.blocked_hosts("https://www.stlic.org/events", blocked), [])
+        self.assertEqual(links.blocked_hosts("https://www.bicstl.com/events", blocked), [])
 
 
 @EN
@@ -433,43 +433,43 @@ class DefaultListTests(TestCase):
         self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
         self.cl = Client()
         self.cl.force_login(self.admin)
-        self.stlic = ContactList.objects.create(name="STLIC")
+        self.bic = ContactList.objects.create(name="BIC")
         self.eng = ContactList.objects.create(name="Engleski")
         s = AppSettings.get()
-        s.default_list = self.stlic
+        s.default_list = self.bic
         s.save()
 
-    def test_removing_last_list_puts_contact_on_stlic(self):
+    def test_removing_last_list_puts_contact_on_bic(self):
         c = make_contact("+13145550142", lists=[self.eng])
         self.cl.post(f"/contacts/{c.pk}/lists/{self.eng.pk}/", {"action": "remove"})
-        self.assertEqual([m.contact_list.name for m in c.memberships.all()], ["STLIC"])
+        self.assertEqual([m.contact_list.name for m in c.memberships.all()], ["BIC"])
 
-    def test_cannot_remove_stlic_when_it_is_the_only_list(self):
-        c = make_contact("+13145550142", lists=[self.stlic])
+    def test_cannot_remove_bic_when_it_is_the_only_list(self):
+        c = make_contact("+13145550142", lists=[self.bic])
         self.assertContains(self.cl.get(f"/contacts/?c={c.pk}"), "default list")
-        self.cl.post(f"/contacts/{c.pk}/lists/{self.stlic.pk}/", {"action": "remove"})
-        self.assertTrue(c.memberships.filter(contact_list=self.stlic).exists())
+        self.cl.post(f"/contacts/{c.pk}/lists/{self.bic.pk}/", {"action": "remove"})
+        self.assertTrue(c.memberships.filter(contact_list=self.bic).exists())
 
-    def test_can_remove_stlic_when_on_another_list(self):
-        c = make_contact("+13145550142", lists=[self.stlic, self.eng])
-        self.cl.post(f"/contacts/{c.pk}/lists/{self.stlic.pk}/", {"action": "remove"})
+    def test_can_remove_bic_when_on_another_list(self):
+        c = make_contact("+13145550142", lists=[self.bic, self.eng])
+        self.cl.post(f"/contacts/{c.pk}/lists/{self.bic.pk}/", {"action": "remove"})
         self.assertEqual([m.contact_list.name for m in c.memberships.all()], ["Engleski"])
 
-    def test_new_contact_and_import_without_list_go_to_stlic(self):
+    def test_new_contact_and_import_without_list_go_to_bic(self):
         self.cl.post("/contacts/new/", {"first_name": "A", "last_name": "B", "phone": "(314) 555-0199",
                                         "opt_in_source": "Paper form"})
-        self.assertTrue(Contact.objects.get(phone="+13145550199").memberships.filter(contact_list=self.stlic).exists())
+        self.assertTrue(Contact.objects.get(phone="+13145550199").memberships.filter(contact_list=self.bic).exists())
         job = ImportJob.objects.create(file_name="x.csv", data=b"Phone\n(314) 555-0177\n",
                                        options={"default_source": "T"}, mapping={"Phone": "phone"})
         res = importer.analyze(job, commit=True)
         self.assertEqual(res["stats"]["to_default"], 1)
-        self.assertTrue(Contact.objects.get(phone="+13145550177").memberships.filter(contact_list=self.stlic).exists())
+        self.assertTrue(Contact.objects.get(phone="+13145550177").memberships.filter(contact_list=self.bic).exists())
 
     def test_stop_from_unknown_number(self):
         handle_inbound({"From": "+13145550166", "Body": "STOP", "MessageSid": "SMd"})
         c = Contact.objects.get(phone="+13145550166")
         self.assertEqual(c.status, "opted_out")
-        self.assertTrue(c.memberships.filter(contact_list=self.stlic).exists())
+        self.assertTrue(c.memberships.filter(contact_list=self.bic).exists())
 
     def test_settings_choose_default_list(self):
         r = self.cl.get("/settings/")
@@ -491,7 +491,7 @@ class BackgroundSendingTests(TestCase):
         self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
         self.cl = Client()
         self.cl.force_login(self.admin)
-        self.lst = ContactList.objects.create(name="STLIC")
+        self.lst = ContactList.objects.create(name="BIC")
         for i in range(12):
             make_contact(f"+1314555{1000 + i}", first=f"P{i}", lists=[self.lst])
         self.quiet = mock.patch("poruke.services.limits.in_quiet_hours", return_value=False)
@@ -621,7 +621,7 @@ class PendingAtLimitTests(TestCase):
         self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
         self.cl = Client()
         self.cl.force_login(self.admin)
-        self.lst = ContactList.objects.create(name="STLIC")
+        self.lst = ContactList.objects.create(name="BIC")
         for i in range(12):
             make_contact(f"+1314555{4000 + i}", first=f"P{i}", lists=[self.lst])
         s = AppSettings.get()
@@ -668,7 +668,7 @@ class CarrierPagesTests(TestCase):
         r = cl.get("/privacy/?lang=en")
         self.assertContains(r, "<h1>Privacy Policy</h1>", html=False)
         self.assertContains(r, "We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes.")
-        self.assertContains(r, "St. Louis Islamic Center")
+        self.assertContains(r, "Bosnian Islamic Center")
         r = cl.get("/terms/")  # remembered from ?lang=en
         self.assertContains(r, "<h1>Terms & Conditions</h1>", html=False)
         self.assertContains(r, "Carriers are not liable")
@@ -726,7 +726,7 @@ class OnePersonTests(TestCase):
     def setUp(self):
         self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
         self.client.force_login(self.admin)
-        self.lst = ContactList.objects.create(name="STLIC")
+        self.lst = ContactList.objects.create(name="BIC")
         self.amina = make_contact("+13145550142", first="Amina", last="Hodzic", lists=[self.lst])
         make_contact("+13145550199", first="Tarik", last="Begic", lists=[self.lst])
         self.quiet = mock.patch("poruke.services.limits.in_quiet_hours", return_value=False)
@@ -781,7 +781,7 @@ class NoReplyNeededTests(TestCase):
     def setUp(self):
         self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
         self.client.force_login(self.admin)
-        self.lst = ContactList.objects.create(name="STLIC", keyword="STLIC")
+        self.lst = ContactList.objects.create(name="BIC", keyword="BIC")
         make_contact("+13145550142", first="Amina", last="Hodzic", lists=[self.lst])
         make_contact("+13145550199", first="Tarik", last="Begic", lists=[self.lst])
 
@@ -790,7 +790,7 @@ class NoReplyNeededTests(TestCase):
         handle_inbound({"From": "+13145550142", "Body": "Liked “Selam”", "MessageSid": "R2"})
         handle_inbound({"From": "+13145550142", "Body": "🙏", "MessageSid": "R3"})
         handle_inbound({"From": "+13145550199", "Body": "STOP", "MessageSid": "R4"})
-        handle_inbound({"From": "+13145550777", "Body": "STLIC", "MessageSid": "R5"})
+        handle_inbound({"From": "+13145550777", "Body": "BIC", "MessageSid": "R5"})
         self.assertFalse(Inbound.objects.filter(no_reply_needed=False).exists())
         page = self.client.get("/replies/?view=people")
         self.assertNotContains(page, "waiting for an answer ✕")
@@ -826,7 +826,7 @@ class RepliesByMessageTests(TestCase):
     def setUp(self):
         self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
         self.client.force_login(self.admin)
-        self.lst = ContactList.objects.create(name="STLIC")
+        self.lst = ContactList.objects.create(name="BIC")
         make_contact("+13145550142", first="Amina", last="Hodzic", lists=[self.lst])
         make_contact("+13145550199", first="Tarik", last="Begic", lists=[self.lst])
         self.quiet = mock.patch("poruke.services.limits.in_quiet_hours", return_value=False)
@@ -875,12 +875,12 @@ class ContactFilterTests(TestCase):
     def setUp(self):
         self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
         self.client.force_login(self.admin)
-        self.stlic = ContactList.objects.create(name="STLIC")
+        self.bic = ContactList.objects.create(name="BIC")
         self.vol = ContactList.objects.create(name="Volonteri")
         self.sis = ContactList.objects.create(name="Sestre")
-        self.amina = make_contact("+13145550101", first="Amina", last="Hodžić", lists=[self.stlic, self.sis])
+        self.amina = make_contact("+13145550101", first="Amina", last="Hodžić", lists=[self.bic, self.sis])
         self.emir = make_contact("+13145550102", first="Emir", last="Begić", lists=[self.vol])
-        self.dz = make_contact("+13145550103", first="Dženana", last="Mujić", lists=[self.stlic])
+        self.dz = make_contact("+13145550103", first="Dženana", last="Mujić", lists=[self.bic])
         self.none = make_contact("+13145550104", first="Tarik", last="Avdić")
         self.none.memberships.all().delete()
         self.dz.opt_out("STOP")
@@ -901,12 +901,12 @@ class ContactFilterTests(TestCase):
     def test_several_lists_and_statuses(self):
         self.assertEqual(self.names(f"/contacts/?list={self.vol.pk}&list={self.sis.pk}"), {"Emir", "Amina"})
         self.assertEqual(self.names("/contacts/?list=none"), {"Tarik"})
-        self.assertEqual(self.names(f"/contacts/?list={self.stlic.pk}&status=opted_out"), {"Dženana"})
+        self.assertEqual(self.names(f"/contacts/?list={self.bic.pk}&status=opted_out"), {"Dženana"})
         self.assertEqual(self.names("/contacts/?status=no_consent&status=opted_out"), {"Emir", "Dženana"})
         self.assertEqual(self.names("/contacts/?status=active"), {"Amina", "Tarik"})
-        page = self.client.get(f"/contacts/?list={self.stlic.pk}&status=active&q=amina").content.decode()
+        page = self.client.get(f"/contacts/?list={self.bic.pk}&status=active&q=amina").content.decode()
         self.assertIn("Showing 1", page)
-        self.assertIn(f"list={self.stlic.pk}", page)  # sorting and rows keep the filters
+        self.assertIn(f"list={self.bic.pk}", page)  # sorting and rows keep the filters
         self.assertIn("status=active", page)
 
 
@@ -916,12 +916,12 @@ class DeleteListTests(TestCase):
     def setUp(self):
         self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
         self.client.force_login(self.admin)
-        self.stlic = ContactList.objects.create(name="STLIC")
+        self.bic = ContactList.objects.create(name="BIC")
         self.vol = ContactList.objects.create(name="Volonteri", keyword="VOLONTER")
         s = AppSettings.get()
-        s.default_list = self.stlic
+        s.default_list = self.bic
         s.save()
-        self.both = make_contact("+13145550101", first="Amina", last="Hodzic", lists=[self.stlic, self.vol])
+        self.both = make_contact("+13145550101", first="Amina", last="Hodzic", lists=[self.bic, self.vol])
         self.only = make_contact("+13145550102", first="Emir", last="Begic", lists=[self.vol])
 
     def test_delete_keeps_contacts_and_moves_lonely_ones(self):
@@ -934,14 +934,14 @@ class DeleteListTests(TestCase):
         self.assertRedirects(r, "/", fetch_redirect_response=False)
         self.assertFalse(ContactList.objects.filter(name="Volonteri").exists())
         self.assertEqual(Contact.objects.count(), 2)
-        self.assertEqual(list(self.only.memberships.values_list("contact_list__name", flat=True)), ["STLIC"])
+        self.assertEqual(list(self.only.memberships.values_list("contact_list__name", flat=True)), ["BIC"])
         m.refresh_from_db()
         self.assertEqual(m.audience_label(), "Volonteri (deleted)")
         self.assertTrue(AuditLog.objects.filter(action="list_delete").exists())
 
     def test_default_list_and_non_admins_cannot_delete(self):
-        r = self.client.post(f"/lists/{self.stlic.pk}/delete/")
-        self.assertTrue(ContactList.objects.filter(pk=self.stlic.pk).exists())
+        r = self.client.post(f"/lists/{self.bic.pk}/delete/")
+        self.assertTrue(ContactList.objects.filter(pk=self.bic.pk).exists())
         self.assertContains(self.client.get(r.url), "default list")
         mgr = User.objects.create_user("mgr", password="pw-for-tests-123")
         self.vol.managers.add(mgr)

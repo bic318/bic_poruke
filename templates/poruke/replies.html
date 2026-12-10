@@ -3,7 +3,7 @@
 {% block content %}
 <h1>{% translate "Replies" %}</h1>
 {% if not any %}
-  <div class="card pad muted">{% translate "No replies yet. When someone texts the STLIC number, it shows up here." %}</div>
+  <div class="card pad muted">{% translate "No replies yet. When someone texts the BIC number, it shows up here." %}</div>
 {% else %}
 <form method="get" class="conv-filters" role="search">
   <div class="seg" role="group" aria-label="{% translate 'Group' %}">
@@ -104,7 +104,7 @@
           {% if it.body %}<div class="c-line in"><span class="c-when">{{ it.t|date:"SHORT_DATETIME_FORMAT" }}</span><span class="c-who">← {{ t.name }}</span><span class="c-text">{{ it.body }}{% if it.media %} <span class="muted">({% translate "picture" %})</span>{% endif %}</span></div>{% endif %}
           {% if it.note %}<div class="c-note">{{ it.note }}</div>{% endif %}
         {% else %}
-          <div class="c-line out"><span class="c-when">{{ it.t|date:"SHORT_DATETIME_FORMAT" }}</span><span class="c-who">→ STLIC · {{ it.kind }}</span><span class="c-text">{{ it.body }}</span></div>
+          <div class="c-line out"><span class="c-when">{{ it.t|date:"SHORT_DATETIME_FORMAT" }}</span><span class="c-who">→ BIC · {{ it.kind }}</span><span class="c-text">{{ it.body }}</span></div>
         {% endif %}
       {% endfor %}
       <div class="conv-actions">

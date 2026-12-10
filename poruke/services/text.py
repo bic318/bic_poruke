@@ -58,7 +58,7 @@ def with_footer(body, footer):
     return f"{text}\n{footer}" if text else footer
 
 
-def render(body, contact=None, list_name="", org_name="STLIC"):
+def render(body, contact=None, list_name="", org_name="BIC"):
     first = (contact.first_name if contact else "") or ""
     out = body.replace("{ime}", first).replace("{org}", org_name).replace("{lista}", list_name)
     # "Selam !" -> "Selam!" when a contact has no first name
@@ -105,7 +105,7 @@ def prepare_for_sending(text, do_transliterate=True):
     return transliterate(text) if do_transliterate else text
 
 
-def estimate(body, footer, do_transliterate=True, org_name="STLIC", list_name="Announcements"):
+def estimate(body, footer, do_transliterate=True, org_name="BIC", list_name="Announcements"):
     """Count for the compose screen, with {ime} counted as 10 letters."""
     full = with_footer(body, footer)
     full = full.replace("{ime}", PLACEHOLDER_NAME_ALLOWANCE).replace("{org}", org_name).replace("{lista}", list_name)

@@ -8,7 +8,7 @@ from django.utils import timezone
 from poruke.models import Contact, ContactList, Inbound, Membership, Template
 
 LISTS = [
-    ("Announcements", "Everyone who wants general news", "STLIC", True, False),
+    ("Announcements", "Everyone who wants general news", "BIC", True, False),
     ("Janaza notices", "Urgent, may send outside quiet hours", "DZENAZA", True, True),
     ("Members", "Dues-paying members", None, False, False),
     ("Sisters", "Sisters' programs and halaqa", "SESTRE", True, False),
@@ -52,7 +52,7 @@ class Command(BaseCommand):
         for name, desc, kw, public, urgent in LISTS:
             lists[name] = ContactList.objects.create(
                 name=name, description=desc, keyword=kw, public_join=public, urgent=urgent,
-                welcome_text=f"Welcome to the STLIC {name} list!" if kw else "",
+                welcome_text=f"Welcome to the BIC {name} list!" if kw else "",
             )
         for first, last, phone, status, names in CONTACTS:
             c = Contact.objects.create(

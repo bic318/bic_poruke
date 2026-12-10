@@ -110,7 +110,7 @@ def join(request):
             names.append(lst.name)
         AuditLog.log(None, "web_join", f"{contact.phone} -> {', '.join(names)}")
         if contact.status == Contact.Status.ACTIVE:
-            sender.send_single(contact.phone, _("Welcome! You'll get STLIC texts for: %(lists)s.") % {"lists": ", ".join(names)},
+            sender.send_single(contact.phone, _("Welcome! You'll get BIC texts for: %(lists)s.") % {"lists": ", ".join(names)},
                                contact=contact, kind=Message.Kind.AUTO)
         done = True
         opted_out = contact.status == Contact.Status.OPTED_OUT

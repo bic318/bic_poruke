@@ -1,4 +1,4 @@
-"""Every contact stays on at least one list: anyone left on no list goes to the default list (STLIC)."""
+"""Every contact stays on at least one list: anyone left on no list goes to the default list (BIC)."""
 from django.utils.translation import gettext as _
 
 from ..models import AppSettings, Contact, Membership

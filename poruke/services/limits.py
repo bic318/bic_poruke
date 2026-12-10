@@ -2,7 +2,7 @@
 T-Mobile daily limit and quiet hours.
 
 T-Mobile caps texts per brand (EIN) per day and resets at midnight Pacific.
-Mekteb shares STLIC's EIN, so a reserve is kept free for it.
+Mekteb shares BIC's EIN, so a reserve is kept free for it.
 """
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo

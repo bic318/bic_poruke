@@ -2,7 +2,7 @@
 {% block title %}{% translate "Terms & Conditions" %}{% endblock %}
 {% block content %}
 <h1>{% translate "Terms & Conditions" %}</h1>
-<p><b>{% translate "Program:" %}</b> {% blocktranslate trimmed with org=ORG_FULL_NAME %}STLIC community texts from {{ org }} (STLIC): announcements, events, prayer and janaza notices, programs and volunteer requests.{% endblocktranslate %}{% if lists %} ({% for l in lists %}{{ l.name }}{% if not forloop.last %}, {% endif %}{% endfor %}){% endif %}</p>
+<p><b>{% translate "Program:" %}</b> {% blocktranslate trimmed with org=ORG_FULL_NAME %}BIC community texts from {{ org }} (BIC): announcements, events, prayer and janaza notices, programs and volunteer requests.{% endblocktranslate %}{% if lists %} ({% for l in lists %}{{ l.name }}{% if not forloop.last %}, {% endif %}{% endfor %}){% endif %}</p>
 <p><b>{% translate "How you join:" %}</b> {% translate "by texting a list keyword to our number, by signing up on our sign-up page, or by giving us your consent in writing or in person." %} <a href="{% url 'join' %}">{% translate "Sign up for texts" %}</a></p>
 <p><b>{% translate "Frequency:" %}</b> {% translate "message frequency varies, usually a few messages a month." %}</p>
 <p><b>{% translate "Cost:" %}</b> {% translate "message and data rates may apply." %}</p>

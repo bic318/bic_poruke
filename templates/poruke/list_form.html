@@ -2,7 +2,7 @@
 {% block title %}{% if lst %}{% translate "Edit list" %}{% else %}{% translate "New list" %}{% endif %}{% endblock %}
 {% block content %}
 <div class="head"><div class="grow"><h1>{% if lst %}{% translate "Edit list" %}: {{ lst.name }}{% else %}{% translate "New list" %}{% endif %}</h1>
-  <p>{% translate "A keyword lets people join by texting it to the STLIC number. Leave it empty for admin-only lists like Board." %}</p></div></div>
+  <p>{% translate "A keyword lets people join by texting it to the BIC number. Leave it empty for admin-only lists like Board." %}</p></div></div>
 <form method="post" class="card pad" style="max-width:720px">
   {% csrf_token %}
   {{ form.non_field_errors }}

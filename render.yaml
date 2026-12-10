@@ -1,4 +1,4 @@
-# Render Blueprint for STLIC Poruke (community messaging).
+# Render Blueprint for BIC Poruke (community messaging).
 # Deploy: Render Dashboard -> New -> Blueprint -> pick this repository.
 #
 # Lean setup (about $13/month): one web service + one Postgres database.
@@ -8,7 +8,7 @@
 
 services:
   - type: web
-    name: stlic-poruke
+    name: bic-poruke
     runtime: python
     plan: starter
     region: ohio
@@ -20,14 +20,14 @@ services:
         value: "3.12.7"
       - key: DATABASE_URL
         fromDatabase:
-          name: stlic-poruke-db
+          name: bic-poruke-db
           property: connectionString
       - key: SECRET_KEY
         generateValue: true
       - key: PUBLIC_BASE_URL
-        value: https://poruke.stlic.org
+        value: https://poruke.bicstl.com
       - key: ALLOWED_HOSTS
-        value: poruke.stlic.org
+        value: poruke.bicstl.com
       - key: SENDER_IN_WEB
         value: "1"
       # Set these in the dashboard (Environment). sync:false keeps Blueprint
@@ -46,7 +46,7 @@ services:
         sync: false
 
   # - type: worker
-  #   name: stlic-poruke-sender
+  #   name: bic-poruke-sender
   #   runtime: python
   #   plan: starter
   #   region: ohio
@@ -55,12 +55,12 @@ services:
   #   envVars:
   #     - key: DATABASE_URL
   #       fromDatabase:
-  #         name: stlic-poruke-db
+  #         name: bic-poruke-db
   #         property: connectionString
   #     - key: SECRET_KEY
   #       sync: false
   #     - key: PUBLIC_BASE_URL
-  #       value: https://poruke.stlic.org
+  #       value: https://poruke.bicstl.com
   #     - key: SMS_BACKEND
   #       sync: false
   #     - key: TWILIO_ACCOUNT_SID
@@ -71,8 +71,8 @@ services:
   #       sync: false
 
 databases:
-  - name: stlic-poruke-db
+  - name: bic-poruke-db
     plan: basic-256mb
     region: ohio
-    databaseName: stlic_poruke
-    user: stlic_poruke
+    databaseName: bic_poruke
+    user: bic_poruke

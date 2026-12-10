@@ -1,4 +1,4 @@
-/* STLIC Poruke – green #00763A, dark #0B3D2A, gold #B09872 */
+/* BIC Poruke – green #00763A, dark #0B3D2A, gold #B09872 */
 :root {
   --ink: #1B2420; --muted: #5B6660; --line: #E1E6E2; --line2: #EEF1EF; --bg: #F5F6F3;
   --green: #00763A; --green-d: #005A2C; --green-t: #E3F1E9; --green-ink: #00552A;
@@ -141,7 +141,7 @@ textarea { width: 100%; line-height: 1.5; resize: vertical; }
 .public .card { padding: 28px; }
 @media (max-width: 700px) { .main { padding: 20px 16px; } .thread-list { border-right: 0; border-bottom: 1px solid var(--line); } }
 
-/* language switch (same look as STLIC Mekteb) */
+/* language switch (same look as BIC Mekteb) */
 .lang { display: inline-flex; gap: 6px; }
 .lang button { min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #E2DED5; background: #fff; color: #8A8F8B; font: 600 15px inherit; font-family: inherit; cursor: pointer; }
 .lang button.on { background: var(--gold); border-color: var(--gold); color: #fff; }

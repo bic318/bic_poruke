@@ -1,5 +1,5 @@
 """
-STLIC Poruke – community messaging.
+BIC Poruke – community messaging.
 
 All secrets and deployment-specific values come from environment variables.
 Locally they are read from a `.env` file (see `.env.example`).
@@ -86,7 +86,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
 ]
 
-# Bosnian first (like STLIC Mekteb); everyone can switch to English.
+# Bosnian first (like BIC Mekteb); everyone can switch to English.
 LANGUAGE_CODE = "bs"
 LANGUAGES = [("bs", "Bosanski"), ("en", "English")]
 LOCALE_PATHS = [BASE_DIR / "locale"]
@@ -130,11 +130,11 @@ TWILIO_MESSAGING_SERVICE_SID = os.environ.get("TWILIO_MESSAGING_SERVICE_SID", ""
 # Skip the Twilio signature check (only for local testing with tools like ngrok).
 TWILIO_SKIP_SIGNATURE = env_bool("TWILIO_SKIP_SIGNATURE", False)
 
-ORG_NAME = os.environ.get("ORG_NAME", "STLIC")
-ORG_FULL_NAME = os.environ.get("ORG_FULL_NAME", "St. Louis Islamic Center - džemat “Nur”")
-ORG_CONTACT_EMAIL = os.environ.get("ORG_CONTACT_EMAIL", "")
+ORG_NAME = os.environ.get("ORG_NAME", "BIC")
+ORG_FULL_NAME = os.environ.get("ORG_FULL_NAME", "Bosnian Islamic Center")
+ORG_CONTACT_EMAIL = os.environ.get("ORG_CONTACT_EMAIL", "admin@bicstl.com")
 ORG_CONTACT_PHONE = os.environ.get("ORG_CONTACT_PHONE", "")
-APP_NAME = os.environ.get("APP_NAME", "STLIC Poruke")
+APP_NAME = os.environ.get("APP_NAME", "BIC Poruke")
 
 # Messages per second the sender may hand to Twilio.
 SEND_RATE_PER_SECOND = float(os.environ.get("SEND_RATE_PER_SECOND", "3"))

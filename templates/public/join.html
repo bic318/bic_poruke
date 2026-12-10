@@ -4,13 +4,13 @@
 {% if done %}
   <h1>{% translate "Thank you!" %}</h1>
   {% if opted_out %}
-    <p>{% translate "This number had opted out of STLIC texts. To start getting them again, text START to our number." %}</p>
+    <p>{% translate "This number had opted out of BIC texts. To start getting them again, text START to our number." %}</p>
   {% else %}
     <p>{% translate "You're signed up. A welcome text is on its way. Reply STOP at any time to opt out." %}</p>
   {% endif %}
 {% else %}
-  <h1>{% translate "Get STLIC texts" %}</h1>
-  <p class="muted">{% translate "Announcements, events and notices from the St. Louis Islamic Center. Message frequency varies." %}</p>
+  <h1>{% translate "Get BIC texts" %}</h1>
+  <p class="muted">{% translate "Announcements, events and notices from the Bosnian Islamic Center. Message frequency varies." %}</p>
   <form method="post" novalidate>
     {% csrf_token %}
     {{ form.non_field_errors }}

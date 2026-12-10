@@ -28,7 +28,7 @@ class AppSettings(models.Model):
     quiet_start = models.TimeField(_("Send from"), default=time(8, 0), help_text=_("Start of sending hours (Central time)"))
     quiet_end = models.TimeField(_("Send until"), default=time(21, 0), help_text=_("End of sending hours (Central time)"))
     daily_limit = models.PositiveIntegerField(
-        _("Daily limit"), default=2000, help_text=_("T-Mobile daily limit for the STLIC brand (SMS segments + MMS).")
+        _("Daily limit"), default=2000, help_text=_("T-Mobile daily limit for the BIC brand (SMS segments + MMS).")
     )
     mekteb_reserve = models.PositiveIntegerField(
         _("Reserve for Mekteb"), default=300,
@@ -45,7 +45,7 @@ class AppSettings(models.Model):
     default_list = models.ForeignKey(
         "ContactList", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
         verbose_name=_("Default list"),
-        help_text=_("Contacts that end up on no list are put on this list (e.g. STLIC)."),
+        help_text=_("Contacts that end up on no list are put on this list (e.g. BIC)."),
     )
     blocked_link_domains = models.TextField(
         _("Blocked link domains"), default=DEFAULT_BLOCKED_DOMAINS,

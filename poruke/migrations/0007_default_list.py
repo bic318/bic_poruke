@@ -16,7 +16,7 @@ class Migration(migrations.Migration):
             name="default_list",
             field=models.ForeignKey(
                 blank=True,
-                help_text="Contacts that end up on no list are put on this list (e.g. STLIC).",
+                help_text="Contacts that end up on no list are put on this list (e.g. BIC).",
                 null=True,
                 on_delete=django.db.models.deletion.SET_NULL,
                 related_name="+",

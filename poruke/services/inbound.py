@@ -137,7 +137,7 @@ def _join_by_keyword(lst, phone, contact, word):
         contact.opt_in_source = source
         contact.opted_in_at = timezone.now()
         contact.save()
-    welcome = lst.welcome_text or _("Welcome to the %(list)s list from STLIC!") % {"list": lst.name}
+    welcome = lst.welcome_text or _("Welcome to the %(list)s list from BIC!") % {"list": lst.name}
     send_single(phone, welcome, contact=contact, kind=Message.Kind.AUTO)
     return _("Joined %(list)s by keyword %(word)s · consent recorded · welcome text sent") % {"list": lst.name, "word": word}
 

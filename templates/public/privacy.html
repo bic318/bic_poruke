@@ -2,10 +2,10 @@
 {% block title %}{% translate "Privacy Policy" %}{% endblock %}
 {% block content %}
 <h1>{% translate "Privacy Policy" %}</h1>
-<p>{% blocktranslate trimmed with org=ORG_FULL_NAME %}This Privacy Policy covers the STLIC text messaging program of {{ org }} (STLIC).{% endblocktranslate %}</p>
-<p>{% translate "The St. Louis Islamic Center collects your name, mobile number and the lists you join so we can send you the texts you asked for. We also keep a record of when and how you agreed, the messages we sent you and your replies." %}</p>
+<p>{% blocktranslate trimmed with org=ORG_FULL_NAME %}This Privacy Policy covers the BIC text messaging program of {{ org }} (BIC).{% endblocktranslate %}</p>
+<p>{% translate "The Bosnian Islamic Center collects your name, mobile number and the lists you join so we can send you the texts you asked for. We also keep a record of when and how you agreed, the messages we sent you and your replies." %}</p>
 <p>{% translate "We use this information only to run our community text messages." %} <b>{% translate "We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes." %}</b> {% translate "Text messaging originator opt-in data and consent will not be shared with any third parties." %}</p>
 <p>{% translate "Our texting provider (Twilio) processes your number only to deliver messages for us." %}</p>
-<p>{% translate "You can stop texts at any time by replying STOP. To ask us to update or delete your information, contact the STLIC office." %}{% if ORG_CONTACT_EMAIL %} {{ ORG_CONTACT_EMAIL }}{% endif %}</p>
+<p>{% translate "You can stop texts at any time by replying STOP. To ask us to update or delete your information, contact the BIC office." %}{% if ORG_CONTACT_EMAIL %} {{ ORG_CONTACT_EMAIL }}{% endif %}</p>
 <p><a href="{% url 'terms' %}">{% translate "Terms & Conditions" %}</a></p>
 {% endblock %}

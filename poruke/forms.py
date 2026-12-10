@@ -162,7 +162,7 @@ class JoinForm(forms.Form):
     phone = forms.CharField(label=_("Mobile number"), max_length=30)
     lists = ListChoiceField(queryset=ContactList.objects.none(), label=_("What would you like to get?"))
     consent = forms.BooleanField(
-        label=_("I agree to receive text messages from STLIC at this number. Message frequency varies. "
+        label=_("I agree to receive text messages from BIC at this number. Message frequency varies. "
                 "Msg & data rates may apply. Reply STOP to opt out, HELP for help."),
     )
 

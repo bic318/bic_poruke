@@ -59,7 +59,7 @@ class Migration(migrations.Migration):
                     "daily_limit",
                     models.PositiveIntegerField(
                         default=2000,
-                        help_text="T-Mobile daily limit for the STLIC brand (SMS segments + MMS).",
+                        help_text="T-Mobile daily limit for the BIC brand (SMS segments + MMS).",
                     ),
                 ),
                 (
