@@ -8,20 +8,30 @@
   {% if can_send %}<a class="btn pri" href="{% url 'contact_new' %}">{% translate "Add contact" %}</a>{% endif %}
 </div>
 
-<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
-  <form method="get" style="flex:1 1 320px;display:flex;gap:8px">
-    <label class="sr-only" for="q">{% translate "Search last name or phone" %}</label>
-    <input type="search" id="q" name="q" value="{{ q }}" placeholder="{% translate 'Search last name or phone, e.g. Begić or 555-77' %}" style="flex:1" autofocus>
-    <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="dir" value="{% if desc %}desc{% else %}asc{% endif %}"><input type="hidden" name="status" value="{{ status }}">
+<form method="get" class="cfilters" id="cfilters">
+  <div class="cf-search">
+    <label class="sr-only" for="q">{% translate "Search name or phone" %}</label>
+    <input type="search" id="q" name="q" value="{{ q }}" placeholder="{% translate 'Search name or phone, e.g. Emir Begić or 555-77' %}" autofocus>
     <button class="btn" type="submit">{% translate "Search" %}</button>
-  </form>
-  <div class="chips" role="group" aria-label="{% translate 'Filter by status' %}">
-    <a class="chip {% if status == 'all' %}on{% endif %}" href="{{ status_urls.all }}">{% translate "All" %} {{ counts.all|intcomma }}</a>
-    <a class="chip {% if status == 'active' %}on{% endif %}" href="{{ status_urls.active }}">{% translate "Can receive" %} {{ counts.active|intcomma }}</a>
-    <a class="chip {% if status == 'opted_out' %}on{% endif %}" href="{{ status_urls.opted_out }}">{% translate "Opted out" %} {{ counts.opted_out|intcomma }}</a>
-    <a class="chip {% if status == 'invalid' %}on{% endif %}" href="{{ status_urls.invalid }}">{% translate "Invalid" %} {{ counts.invalid|intcomma }}</a>
   </div>
-</div>
+  <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="dir" value="{% if desc %}desc{% else %}asc{% endif %}">
+  <details class="cf-lists">
+    <summary class="btn">{% translate "Lists" %}{% if chosen_names or no_list %}: <b>{{ chosen_names|join:", "|truncatechars:40 }}{% if no_list %}{% if chosen_names %}, {% endif %}{% translate "No list" %}{% endif %}</b>{% else %}: {% translate "all" %}{% endif %} ▾</summary>
+    <div class="cf-pop">
+      {% for lst in all_lists %}<label><input type="checkbox" name="list" value="{{ lst.pk }}" {% if lst.pk|stringformat:"s" in chosen_lists %}checked{% endif %}> {{ lst.name }}{% if not lst.is_active %} <span class="muted small">({% translate "inactive" %})</span>{% endif %}</label>{% endfor %}
+      <label><input type="checkbox" name="list" value="none" {% if no_list %}checked{% endif %}> <i>{% translate "No list" %}</i></label>
+      <div class="cf-pop-actions"><button class="btn sm pri" type="submit">{% translate "Apply" %}</button></div>
+    </div>
+  </details>
+  <fieldset class="chips cf-status">
+    <legend class="sr-only">{% translate "Filter by status" %}</legend>
+    <label class="chip{% if 'active' in statuses %} on{% endif %}"><input type="checkbox" name="status" value="active" {% if 'active' in statuses %}checked{% endif %}> {% translate "Can receive" %} {{ counts.active|intcomma }}</label>
+    <label class="chip{% if 'no_consent' in statuses %} on{% endif %}"><input type="checkbox" name="status" value="no_consent" {% if 'no_consent' in statuses %}checked{% endif %}> {% translate "No consent" %} {{ counts.no_consent|intcomma }}</label>
+    <label class="chip{% if 'opted_out' in statuses %} on{% endif %}"><input type="checkbox" name="status" value="opted_out" {% if 'opted_out' in statuses %}checked{% endif %}> {% translate "Opted out" %} {{ counts.opted_out|intcomma }}</label>
+    <label class="chip{% if 'invalid' in statuses %} on{% endif %}"><input type="checkbox" name="status" value="invalid" {% if 'invalid' in statuses %}checked{% endif %}> {% translate "Invalid" %} {{ counts.invalid|intcomma }}</label>
+  </fieldset>
+  {% if filtered %}<div class="cf-result small"><b>{% blocktranslate trimmed with n=page.paginator.count|intcomma %}Showing {{ n }}{% endblocktranslate %}</b> · <a href="{{ clear_url }}">{% translate "Clear filters" %}</a></div>{% endif %}
+</form>
 
 <div class="two">
   <div class="a card">
@@ -120,3 +130,9 @@
   </aside>
 </div>
 {% endblock %}
+{% block scripts %}<script>
+// Status chips apply at once; the list choices apply with the Apply button
+document.querySelectorAll(".cf-status input").forEach(function (box) {
+  box.addEventListener("change", function () { document.getElementById("cfilters").submit(); });
+});
+</script>{% endblock %}

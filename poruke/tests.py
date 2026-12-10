@@ -323,7 +323,7 @@ class LanguageTests(TestCase):
         ContactList.objects.create(name="Volunteers")
         self.assertContains(c.get("/"), "Nova poruka")
         self.assertContains(c.get("/compose/"), "Pregled primalaca")
-        self.assertContains(c.get("/contacts/"), "Traži po prezimenu ili telefonu")
+        self.assertContains(c.get("/contacts/"), "Traži ime ili broj, npr. Emir Begić")
         self.assertContains(c.get("/join/"), "Prijava za SMS obavještenja")
 
 
@@ -868,3 +868,43 @@ class RepliesByMessageTests(TestCase):
         self.assertTrue(Inbound.objects.filter(in_reply_to=second, read_at__isnull=True).exists())
         # the sent list links to the replies
         self.assertContains(self.client.get("/messages/"), f"/replies/?m={first.pk}")
+
+
+@EN
+class ContactFilterTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
+        self.client.force_login(self.admin)
+        self.stlic = ContactList.objects.create(name="STLIC")
+        self.vol = ContactList.objects.create(name="Volonteri")
+        self.sis = ContactList.objects.create(name="Sestre")
+        self.amina = make_contact("+13145550101", first="Amina", last="Hodžić", lists=[self.stlic, self.sis])
+        self.emir = make_contact("+13145550102", first="Emir", last="Begić", lists=[self.vol])
+        self.dz = make_contact("+13145550103", first="Dženana", last="Mujić", lists=[self.stlic])
+        self.none = make_contact("+13145550104", first="Tarik", last="Avdić")
+        self.none.memberships.all().delete()
+        self.dz.opt_out("STOP")
+        Contact.objects.filter(pk=self.emir.pk).update(opt_in_source="")
+
+    def names(self, url):
+        r = self.client.get(url)
+        return {c.first_name for c in r.context["page"]}
+
+    def test_search_by_name(self):
+        self.assertEqual(self.names("/contacts/?q=emir"), {"Emir"})
+        self.assertEqual(self.names("/contacts/?q=emir begic"), {"Emir"})
+        self.assertEqual(self.names("/contacts/?q=Begić Emir"), {"Emir"})
+        self.assertEqual(self.names("/contacts/?q=hodzic"), {"Amina"})
+        self.assertEqual(self.names("/contacts/?q=Dženana"), {"Dženana"})
+        self.assertEqual(self.names("/contacts/?q=555-0102"), {"Emir"})
+
+    def test_several_lists_and_statuses(self):
+        self.assertEqual(self.names(f"/contacts/?list={self.vol.pk}&list={self.sis.pk}"), {"Emir", "Amina"})
+        self.assertEqual(self.names("/contacts/?list=none"), {"Tarik"})
+        self.assertEqual(self.names(f"/contacts/?list={self.stlic.pk}&status=opted_out"), {"Dženana"})
+        self.assertEqual(self.names("/contacts/?status=no_consent&status=opted_out"), {"Emir", "Dženana"})
+        self.assertEqual(self.names("/contacts/?status=active"), {"Amina", "Tarik"})
+        page = self.client.get(f"/contacts/?list={self.stlic.pk}&status=active&q=amina").content.decode()
+        self.assertIn("Showing 1", page)
+        self.assertIn(f"list={self.stlic.pk}", page)  # sorting and rows keep the filters
+        self.assertIn("status=active", page)

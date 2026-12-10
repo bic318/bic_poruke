@@ -283,3 +283,23 @@ body.home { background: #F7F5F0; }
   .grp-person .conv-side { margin-left: 56px; flex-wrap: wrap; }
 }
 .pill.warn-soft { background: #FDF0DC; color: #8A4B00; text-decoration: none; }
+
+/* Contacts: search + list and status filters */
+.cfilters { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin-bottom: 4px; }
+.cf-search { flex: 1 1 340px; display: flex; gap: 8px; }
+.cf-search input { flex: 1; }
+.cf-lists { position: relative; }
+.cf-lists > summary { list-style: none; cursor: pointer; white-space: nowrap; }
+.cf-lists > summary::-webkit-details-marker { display: none; }
+.cf-pop { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 240px; max-height: 360px; overflow: auto;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: 8px; }
+.cf-pop label { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.cf-pop label:hover { background: #F1F5F2; }
+.cf-pop-actions { border-top: 1px solid var(--line2); margin-top: 6px; padding-top: 8px; display: flex; justify-content: flex-end; }
+.cf-status { border: 0; padding: 0; margin: 0; }
+.cf-status .chip { cursor: pointer; position: relative; }
+.cf-status .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cf-status .chip:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+.cf-result { flex-basis: 100%; color: var(--muted); }
+.cf-pop { left: auto; right: 0; }
+@media (max-width: 700px) { .cf-pop { left: 0; right: auto; } }

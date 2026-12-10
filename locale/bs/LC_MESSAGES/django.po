@@ -978,10 +978,6 @@ msgid "Search last name or phone"
 msgstr "Traži po prezimenu ili telefonu"
 
 #: templates/poruke/contacts.html
-msgid "Search last name or phone, e.g. Begić or 555-77"
-msgstr "Traži po prezimenu ili telefonu, npr. Begić ili 555-77"
-
-#: templates/poruke/contacts.html
 msgid "Search"
 msgstr "Traži"
 
@@ -2295,3 +2291,31 @@ msgstr "Odgovorilo: %(n)s"
 #: templates/poruke/replies.html
 msgid "People: %(n)s"
 msgstr "Osoba: %(n)s"
+
+#: templates/poruke/contacts.html
+msgid "Search name or phone, e.g. Emir Begić or 555-77"
+msgstr "Traži ime ili broj, npr. Emir Begić ili 555-77"
+
+#: templates/poruke/contacts.html
+msgid "No list"
+msgstr "Bez liste"
+
+#: templates/poruke/contacts.html
+msgid "all"
+msgstr "sve"
+
+#: templates/poruke/contacts.html
+msgid "inactive"
+msgstr "neaktivna"
+
+#: templates/poruke/contacts.html
+msgid "Apply"
+msgstr "Primijeni"
+
+#: templates/poruke/contacts.html
+msgid "Clear filters"
+msgstr "Očisti filtere"
+
+#: templates/poruke/contacts.html
+msgid "Showing %(n)s"
+msgstr "Prikazano: %(n)s"

@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Case, IntegerField, Prefetch, Value, When
+from django.db.models import Case, IntegerField, Prefetch, Q, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.utils.translation import gettext as _
@@ -19,6 +19,15 @@ from ..services.text import ascii_fold
 PAGE_SIZE = 100
 
 
+# Status filter: several can be ticked at once (shown OR-ed together)
+STATUS_FILTERS = {
+    "active": Q(status=Contact.Status.ACTIVE) & ~Q(opt_in_source=""),
+    "no_consent": Q(status=Contact.Status.ACTIVE, opt_in_source=""),
+    "opted_out": Q(status=Contact.Status.OPTED_OUT),
+    "invalid": Q(status=Contact.Status.INVALID),
+}
+
+
 def _search(qs, q):
     q = (q or "").strip()
     if not q:
@@ -28,7 +37,12 @@ def _search(qs, q):
                                                               .replace("-", "").replace("+", "").replace(".", ""))
     if looks_like_phone:
         return qs.filter(phone__contains=digits)
-    return qs.filter(last_name_key__contains=ascii_fold(q).lower())
+    # Name: every word must match the first or last name, with or without č ć š ž đ (e.g. "emir begic", "Dženana")
+    for word in q.split():
+        folded = ascii_fold(word).lower()
+        qs = qs.filter(Q(first_name__icontains=word) | Q(last_name__icontains=word)
+                       | Q(last_name_key__contains=folded) | Q(first_name__icontains=folded))
+    return qs
 
 
 @login_required
@@ -36,18 +50,31 @@ def contact_list(request):
     q = request.GET.get("q", "")
     sort = request.GET.get("sort", "last")
     direction = request.GET.get("dir", "asc")
-    status = request.GET.get("status", "all")
+    statuses = [s for s in request.GET.getlist("status") if s in STATUS_FILTERS]
+    list_ids = request.GET.getlist("list")
     selected_id = request.GET.get("c")
+    all_lists = list(ContactList.objects.order_by("-is_active", "name"))
+    chosen_lists = {str(lst.pk) for lst in all_lists} & set(list_ids)
+    no_list = "none" in list_ids
 
     qs = Contact.objects.prefetch_related(Prefetch("memberships", queryset=Membership.objects.select_related("contact_list")))
     counts = {
         "all": Contact.objects.count(),
-        "active": Contact.objects.filter(status=Contact.Status.ACTIVE).count(),
+        "active": Contact.objects.filter(STATUS_FILTERS["active"]).count(),
+        "no_consent": Contact.objects.filter(STATUS_FILTERS["no_consent"]).count(),
         "opted_out": Contact.objects.filter(status=Contact.Status.OPTED_OUT).count(),
         "invalid": Contact.objects.filter(status=Contact.Status.INVALID).count(),
     }
-    if status in ("active", "opted_out", "invalid"):
-        qs = qs.filter(status=status)
+    if statuses:
+        cond = Q()
+        for s in statuses:
+            cond |= STATUS_FILTERS[s]
+        qs = qs.filter(cond)
+    if chosen_lists or no_list:
+        cond = Q(memberships__contact_list_id__in=chosen_lists) if chosen_lists else Q()
+        if no_list:
+            cond |= Q(memberships__isnull=True)
+        qs = qs.filter(cond).distinct()
     qs = _search(qs, q)
     desc = direction == "desc"
     if sort == "phone":
@@ -59,23 +86,26 @@ def contact_list(request):
         qs = qs.order_by(*order, "phone")
     page = Paginator(qs, PAGE_SIZE).get_page(request.GET.get("page"))
 
-    base = {"q": q, "status": status}
+    base = {"q": q, "status": statuses, "list": sorted(chosen_lists) + (["none"] if no_list else [])}
 
     def sort_url(key):
         new_dir = "desc" if (sort == key and not desc) else "asc"
-        return "?" + urlencode({**base, "sort": key, "dir": new_dir})
+        return "?" + urlencode({**base, "sort": key, "dir": new_dir}, doseq=True)
 
     def keep(**extra):
-        return "?" + urlencode({**base, "sort": sort, "dir": direction, **extra})
+        return "?" + urlencode({**base, "sort": sort, "dir": direction, **extra}, doseq=True)
 
     selected = None
     if selected_id:
         selected = _detail(request, get_object_or_404(Contact, pk=selected_id))
 
     ctx = {
-        "page": page, "q": q, "sort": sort, "desc": desc, "status": status, "counts": counts,
+        "page": page, "q": q, "sort": sort, "desc": desc, "statuses": statuses, "counts": counts,
+        "all_lists": all_lists, "chosen_lists": chosen_lists, "no_list": no_list,
+        "chosen_names": [lst.name for lst in all_lists if str(lst.pk) in chosen_lists],
+        "filtered": bool(q or statuses or chosen_lists or no_list),
         "sort_last_url": sort_url("last"), "sort_phone_url": sort_url("phone"),
-        "status_urls": {k: "?" + urlencode({"q": q, "sort": sort, "dir": direction, "status": k}) for k in counts},
+        "clear_url": "?" + urlencode({"sort": sort, "dir": direction}),
         "row_url": keep(page=page.number) + "&c=",
         "sel": selected, "selected_id": int(selected_id) if selected_id and selected_id.isdigit() else None,
         "is_admin": is_admin(request.user), "can_send": can_send(request.user), "nav": "contacts",
