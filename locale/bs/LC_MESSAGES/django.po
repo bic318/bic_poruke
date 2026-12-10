@@ -2237,3 +2237,61 @@ msgstr "čeka odgovor"
 #: templates/poruke/replies.html
 msgid "Nobody is waiting for an answer."
 msgstr "Niko ne čeka odgovor."
+
+#: templates/poruke/replies.html
+msgid "Group"
+msgstr "Grupisanje"
+
+#: templates/poruke/replies.html
+msgid "By message"
+msgstr "Po porukama"
+
+#: templates/poruke/replies.html
+msgid "By person"
+msgstr "Po osobama"
+
+#: templates/poruke/replies.html
+msgid "All messages"
+msgstr "Sve poruke"
+
+#: templates/poruke/replies.html
+msgid "Show the replies to this message"
+msgstr "Prikaži odgovore na ovu poruku"
+
+#: templates/poruke/replies.html
+msgid "Message details"
+msgstr "Detalji poruke"
+
+#: templates/poruke/replies.html
+msgid "Not a reply to a sent message"
+msgstr "Nije odgovor na poslanu poruku"
+
+#: templates/poruke/replies.html
+msgid "Keywords, new numbers and texts that came before any message from us."
+msgstr ""
+"Ključne riječi, novi brojevi i poruke koje su stigle prije ijedne naše "
+"poruke."
+
+#: templates/poruke/replies.html
+msgid "Mark these as read"
+msgstr "Označi ove kao pročitane"
+
+#: templates/poruke/replies.html
+msgid "%(n)s waiting for an answer"
+msgstr "%(n)s čeka odgovor"
+
+#: templates/poruke/replies.html
+msgid "%(n)s texts"
+msgstr "%(n)s poruka"
+
+#: templates/poruke/message_detail.html
+msgid "Replies: %(n)s"
+msgstr "Odgovori: %(n)s"
+
+#: templates/poruke/replies.html
+msgid "Replied: %(n)s"
+msgstr "Odgovorilo: %(n)s"
+
+#: templates/poruke/replies.html
+msgid "People: %(n)s"
+msgstr "Osoba: %(n)s"

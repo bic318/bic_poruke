@@ -14,7 +14,7 @@
 
 <div class="card tbl-wrap">
   <table class="tbl">
-    <thead><tr><th>{% translate "Message" %}</th><th>{% translate "To" %}</th><th>{% translate "Status" %}</th><th class="num">{% translate "People" %}</th><th class="num">{% translate "Delivered" %}</th><th class="num">{% translate "Problems" %}</th><th>{% translate "Sent by" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Message" %}</th><th>{% translate "To" %}</th><th>{% translate "Status" %}</th><th class="num">{% translate "People" %}</th><th class="num">{% translate "Delivered" %}</th><th class="num">{% translate "Problems" %}</th><th class="num">{% translate "Replies" %}</th><th>{% translate "Sent by" %}</th></tr></thead>
     <tbody>
     {% for m in page %}
       <tr>
@@ -22,9 +22,10 @@
         <td class="small">{{ m.audience_label }}</td>
         <td>{% if m.pending %}<span class="pill warn" title="{% translate "Goes out automatically when the daily sending limit resets after midnight (Pacific time)" %}">{% translate "pending" %} {{ m.n_done|intcomma }}/{{ m.n_active|intcomma }}</span>{% else %}<span class="pill {% if m.status == 'sent' %}good{% elif m.status == 'cancelled' %}muted{% else %}neutral{% endif %}">{% if m.status == 'queued' %}<span class="spin" aria-hidden="true"></span>{% translate "sending" %} {{ m.n_done|intcomma }}/{{ m.n_active|intcomma }}{% else %}{{ m.get_status_display }}{% endif %}</span>{% endif %}</td>
         <td class="num">{{ m.n|intcomma }}</td><td class="num">{{ m.n_delivered|intcomma }}</td><td class="num">{{ m.n_problem|intcomma }}</td>
+        <td class="num">{% if m.n_replied %}<a class="pill warn-soft" href="{% url 'replies' %}?m={{ m.pk }}">{{ m.n_replied }}</a>{% else %}<span class="muted">–</span>{% endif %}</td>
         <td class="small muted">{{ m.created_by.get_username|default:"—" }}</td>
       </tr>
-    {% empty %}<tr><td colspan="7" class="muted" style="padding:28px">{% translate "Nothing sent yet." %}</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="8" class="muted" style="padding:28px">{% translate "Nothing sent yet." %}</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>

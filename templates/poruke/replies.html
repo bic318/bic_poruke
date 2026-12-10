@@ -6,17 +6,76 @@
   <div class="card pad muted">{% translate "No replies yet. When someone texts the STLIC number, it shows up here." %}</div>
 {% else %}
 <form method="get" class="conv-filters" role="search">
-  <div class="seg" role="group" aria-label="{% translate 'Show' %}">
-    <a class="btn sm{% if show == 'all' %} on{% endif %}" href="?show=all{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if show == 'all' %}aria-current="page"{% endif %}>{% translate "All" %}</a>
-    <a class="btn sm{% if show == 'unread' %} on{% endif %}" href="?show=unread{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if show == 'unread' %}aria-current="page"{% endif %}>{% translate "Unread" %}{% if n_unread %} ({{ n_unread }}){% endif %}</a>
-    <a class="btn sm{% if show == 'waiting' %} on{% endif %}" href="?show=waiting{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if show == 'waiting' %}aria-current="page"{% endif %}>{% translate "Waiting for an answer" %}{% if n_waiting %} ({{ n_waiting }}){% endif %}</a>
+  <div class="seg" role="group" aria-label="{% translate 'Group' %}">
+    <a class="btn sm{% if view == 'messages' %} on{% endif %}" href="?view=messages&amp;show={{ show }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if view == 'messages' %}aria-current="page"{% endif %}>{% translate "By message" %}</a>
+    <a class="btn sm{% if view == 'people' %} on{% endif %}" href="?view=people&amp;show={{ show }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if view == 'people' %}aria-current="page"{% endif %}>{% translate "By person" %}</a>
   </div>
-  <input type="hidden" name="show" value="{{ show }}">
+  <div class="seg" role="group" aria-label="{% translate 'Show' %}">
+    <a class="btn sm{% if show == 'all' %} on{% endif %}" href="?view={{ view }}&amp;show=all{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if show == 'all' %}aria-current="page"{% endif %}>{% translate "All" %}</a>
+    <a class="btn sm{% if show == 'unread' %} on{% endif %}" href="?view={{ view }}&amp;show=unread{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if show == 'unread' %}aria-current="page"{% endif %}>{% translate "Unread" %}{% if n_unread %} ({{ n_unread }}){% endif %}</a>
+    <a class="btn sm{% if show == 'waiting' %} on{% endif %}" href="?view={{ view }}&amp;show=waiting{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if show == 'waiting' %}aria-current="page"{% endif %}>{% translate "Waiting for an answer" %}{% if n_waiting %} ({{ n_waiting }}){% endif %}</a>
+  </div>
+  <input type="hidden" name="show" value="{{ show }}"><input type="hidden" name="view" value="{{ view }}">
   <label class="sr-only" for="q">{% translate "Search name or phone" %}</label>
   <input type="search" id="q" name="q" value="{{ q }}" placeholder="{% translate 'Search name or phone' %}" style="flex:1 1 220px">
   <button class="btn sm" type="submit">{% translate "Search" %}</button>
 </form>
 
+{% if view == 'messages' %}
+{% if focus %}<p style="margin:0 0 10px"><a href="?view=messages&amp;show={{ show }}">← {% translate "All messages" %}</a></p>{% endif %}
+<div class="grp-list">
+  {% for g in groups %}
+  <section class="card grp{% if g.unread %} unread{% endif %}" id="g{{ g.key }}">
+    <div class="grp-row conv-row">
+      <button type="button" class="conv-toggle" aria-expanded="{% if forloop.first and page.number == 1 or focus %}true{% else %}false{% endif %}" aria-controls="gd{{ g.key }}"
+              aria-label="{% translate 'Show the replies to this message' %}">{% if forloop.first and page.number == 1 or focus %}▾{% else %}▸{% endif %}</button>
+      <div class="conv-main">
+        {% if g.msg %}
+          <div class="grp-title"><b>{{ g.msg.body|truncatechars:140 }}</b></div>
+          <div class="small muted">{{ g.msg.queued_at|default:g.msg.created_at|date:"SHORT_DATETIME_FORMAT" }} · {{ g.msg.audience_label }}
+            · <a href="{% url 'message_detail' g.msg.pk %}">{% translate "Message details" %}</a></div>
+        {% else %}
+          <div class="grp-title"><b>{% translate "Not a reply to a sent message" %}</b></div>
+          <div class="small muted">{% translate "Keywords, new numbers and texts that came before any message from us." %}</div>
+        {% endif %}
+      </div>
+      <div class="grp-counts">
+        <span class="pill neutral">{% if g.msg %}{% blocktranslate trimmed with n=g.n_people %}Replied: {{ n }}{% endblocktranslate %}{% else %}{% blocktranslate trimmed with n=g.n_people %}People: {{ n }}{% endblocktranslate %}{% endif %}</span>
+        {% if g.unread %}<span class="pill warn">{% blocktranslate trimmed with n=g.unread %}{{ n }} new{% endblocktranslate %}</span>{% endif %}
+        {% if g.waiting %}<span class="pill waiting">{% blocktranslate trimmed with n=g.waiting %}{{ n }} waiting for an answer{% endblocktranslate %}</span>{% endif %}
+      </div>
+    </div>
+    <div class="grp-body" id="gd{{ g.key }}" {% if not forloop.first or page.number != 1 %}{% if not focus %}hidden{% endif %}{% endif %}>
+      {% for t in g.people %}
+      <div class="grp-person{% if t.unread %} unread{% endif %}" id="k{{ t.slug }}-{{ g.key }}">
+        <span class="avatar">{{ t.initials }}</span>
+        <div class="conv-main">
+          <div class="conv-name"><b>{{ t.name }}</b>{% if t.contact and t.contact.has_name %} <span class="small muted nowrap">{{ t.phone_display }}</span>{% endif %}
+            {% if t.contact and t.contact.status != 'active' %}<span class="pill muted">{{ t.contact.get_status_display }}</span>{% endif %}</div>
+          <div class="grp-text">{% if t.latest.body %}{{ t.latest.body }}{% else %}<span class="muted">{{ t.latest.system_note }}</span>{% endif %}{% if t.latest.media_urls %} <span class="muted">({% translate "picture" %})</span>{% endif %}
+            {% if t.n > 1 %}<span class="small muted"> · {% blocktranslate trimmed with n=t.n %}{{ n }} texts{% endblocktranslate %}</span>{% endif %}</div>
+          {% if t.latest.body and t.latest.system_note %}<div class="small muted">{{ t.latest.system_note }}</div>{% endif %}
+        </div>
+        <div class="conv-side">
+          <span class="small muted nowrap">{{ t.last|date:"SHORT_DATETIME_FORMAT" }}</span>
+          {% if t.unread %}<span class="pill warn">{% blocktranslate trimmed with n=t.unread %}{{ n }} new{% endblocktranslate %}</span>{% endif %}
+          {% if t.waiting %}<form method="post" action="{% url 'replies_no_reply' %}">{% csrf_token %}
+            <input type="hidden" name="phone" value="{{ t.slug }}"><input type="hidden" name="back" value="{{ request.get_full_path }}#g{{ g.key }}">
+            <button type="submit" class="waiting-btn" title="{% translate 'No answer needed – remove the mark' %}"><span class="w-on">{% translate "waiting for an answer" %} ✕</span><span class="w-off">✓ {% translate "No answer needed" %}</span></button></form>{% endif %}
+        </div>
+        <a class="btn sm{% if t.unread or t.waiting %} pri{% endif %} conv-open" href="{% url 'conversation' t.slug %}#kraj">{% translate "Open conversation" %} ({{ t.total }})</a>
+      </div>
+      {% endfor %}
+      {% if g.unread %}<form method="post" action="{% url 'replies_mark_read' %}" class="grp-foot">{% csrf_token %}
+        <input type="hidden" name="message" value="{{ g.key }}"><input type="hidden" name="back" value="{{ request.get_full_path }}">
+        <button class="btn sm" type="submit">{% translate "Mark these as read" %}</button></form>{% endif %}
+    </div>
+  </section>
+  {% empty %}
+  <div class="card pad muted">{% if show == 'unread' %}{% translate "No unread replies." %} <a href="?view=messages&amp;show=all">{% translate "Show all" %}</a>{% elif show == 'waiting' %}{% translate "Nobody is waiting for an answer." %} <a href="?view=messages&amp;show=all">{% translate "Show all" %}</a>{% else %}{% translate "Nothing found." %}{% endif %}</div>
+  {% endfor %}
+</div>
+{% else %}
 <div class="card conv-list">
   {% for t in threads %}
   <div class="conv{% if t.unread %} unread{% endif %}" id="k{{ t.slug }}">
@@ -64,15 +123,16 @@
   <div class="pad muted">{% if show == 'unread' %}{% translate "No unread replies." %} <a href="?show=all">{% translate "Show all" %}</a>{% elif show == 'waiting' %}{% translate "Nobody is waiting for an answer." %} <a href="?show=all">{% translate "Show all" %}</a>{% else %}{% translate "Nothing found." %}{% endif %}</div>
   {% endfor %}
 </div>
+{% endif %}
 
 <div class="conv-foot">
   {% if n_unread %}<form method="post" action="{% url 'replies_mark_read' %}">{% csrf_token %}<input type="hidden" name="all" value="1">
     <input type="hidden" name="back" value="{{ request.get_full_path }}">
     <button class="btn sm" type="submit">{% translate "Mark all as read" %}</button></form>{% endif %}
   {% if page.has_other_pages %}<div class="pager">
-    {% if page.has_previous %}<a class="btn sm" href="?show={{ show }}&amp;q={{ q|urlencode }}&amp;page={{ page.previous_page_number }}" aria-label="{% translate 'Previous page' %}">←</a>{% endif %}
+    {% if page.has_previous %}<a class="btn sm" href="?view={{ view }}&amp;show={{ show }}&amp;q={{ q|urlencode }}&amp;page={{ page.previous_page_number }}" aria-label="{% translate 'Previous page' %}">←</a>{% endif %}
     <span class="small muted">{{ page.number }} / {{ page.paginator.num_pages }}</span>
-    {% if page.has_next %}<a class="btn sm" href="?show={{ show }}&amp;q={{ q|urlencode }}&amp;page={{ page.next_page_number }}" aria-label="{% translate 'Next page' %}">→</a>{% endif %}
+    {% if page.has_next %}<a class="btn sm" href="?view={{ view }}&amp;show={{ show }}&amp;q={{ q|urlencode }}&amp;page={{ page.next_page_number }}" aria-label="{% translate 'Next page' %}">→</a>{% endif %}
   </div>{% endif %}
 </div>
 {% endif %}
@@ -83,7 +143,8 @@ function setOpen(btn, open) {
   box.hidden = !open;
   btn.setAttribute("aria-expanded", open);
   btn.textContent = open ? "▾" : "▸";
-  btn.closest(".conv").classList.toggle("open", open);
+  var holder = btn.closest(".conv, .grp");
+  if (holder) holder.classList.toggle("open", open);
 }
 document.querySelectorAll(".conv-row").forEach(function (row) {
   var btn = row.querySelector(".conv-toggle");

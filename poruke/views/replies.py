@@ -46,6 +46,78 @@ def waiting_phones(phones=None):
     return {ph for ph, t in last_text.items() if not last_answer.get(ph) or last_answer[ph] < t}
 
 
+def _search(q):
+    """Filter on Inbound by contact name or part of the number."""
+    q = q.strip()
+    digits = "".join(ch for ch in q if ch.isdigit())
+    match = Q()
+    for word in q.split():
+        match &= Q(first_name__icontains=word) | Q(last_name__icontains=word) | Q(last_name_key__icontains=word)
+    cond = Q(phone__in=set(Contact.objects.filter(match).values_list("phone", flat=True)))
+    if len(digits) >= 3:
+        cond |= Q(phone__contains=digits)
+    return cond
+
+
+def _latest_waiting_ids(waiting):
+    """For each waiting number, its newest text that still needs an answer."""
+    ids, seen = [], set()
+    for pk, phone in (Inbound.objects.filter(phone__in=waiting, no_reply_needed=False)
+                      .order_by("phone", "-received_at").values_list("pk", "phone")):
+        if phone not in seen:
+            seen.add(phone)
+            ids.append(pk)
+    return ids
+
+
+def _groups(q, show, waiting):
+    """Replies grouped under the message they answer, newest activity first."""
+    texts = Inbound.objects.all()
+    if show == "unread":
+        texts = texts.filter(read_at__isnull=True)
+    elif show == "waiting":
+        texts = texts.filter(pk__in=_latest_waiting_ids(waiting))
+    if q.strip():
+        texts = texts.filter(_search(q))
+    return texts, list(texts.values("in_reply_to").annotate(
+        last=Max("received_at"), n=Count("id"), people=Count("phone", distinct=True),
+        unread=Count("id", filter=Q(read_at__isnull=True))).order_by("-last"))
+
+
+def _decorate_groups(texts, rows, waiting):
+    waiting_where = dict(Inbound.objects.filter(pk__in=_latest_waiting_ids(waiting)).values_list("phone", "in_reply_to"))
+    msgs = Message.objects.in_bulk([r["in_reply_to"] for r in rows if r["in_reply_to"]])
+    out = []
+    for r in rows:
+        key = r["in_reply_to"]
+        mine = texts.filter(in_reply_to=key) if key else texts.filter(in_reply_to__isnull=True)
+        people = list(mine.values("phone").annotate(last=Max("received_at"), n=Count("id"),
+                                                    unread=Count("id", filter=Q(read_at__isnull=True))).order_by("-last"))
+        phones = [p["phone"] for p in people]
+        contacts = {c.phone: c for c in Contact.objects.filter(phone__in=phones)}
+        latest = {}
+        for ib in mine.filter(phone__in=phones).order_by("phone", "-received_at"):
+            latest.setdefault(ib.phone, ib)
+        n_in = dict(Inbound.objects.filter(phone__in=phones).values("phone").annotate(n=Count("id")).values_list("phone", "n"))
+        n_out = dict(Recipient.objects.filter(phone__in=phones).values("phone").annotate(n=Count("id")).values_list("phone", "n"))
+        rows_people = []
+        for p in people:
+            c, ib = contacts.get(p["phone"]), latest.get(p["phone"])
+            rows_people.append({
+                "phone": p["phone"], "slug": p["phone"].lstrip("+"), "contact": c,
+                "phone_display": display(p["phone"]),
+                "name": c.display_name if c and c.has_name else display(p["phone"]),
+                "initials": c.initials if c and c.has_name else "#",
+                "last": p["last"], "n": p["n"], "unread": p["unread"], "latest": ib,
+                "waiting": p["phone"] in waiting_where and waiting_where[p["phone"]] == key,
+                "total": n_in.get(p["phone"], 0) + n_out.get(p["phone"], 0),
+            })
+        out.append({"key": key or 0, "msg": msgs.get(key), "last": r["last"], "n": r["n"], "people": rows_people,
+                    "n_people": r["people"], "unread": r["unread"],
+                    "waiting": sum(1 for x in rows_people if x["waiting"])})
+    return out
+
+
 def _threads(q="", unread_only=False, waiting=None):
     """One row per phone number that has texted us: unread first, then newest."""
     rows = Inbound.objects.values("phone").annotate(last=Max("received_at"),
@@ -54,17 +126,8 @@ def _threads(q="", unread_only=False, waiting=None):
         rows = rows.filter(unread__gt=0)
     if waiting is not None:
         rows = rows.filter(phone__in=waiting)
-    q = q.strip()
-    if q:
-        digits = "".join(ch for ch in q if ch.isdigit())
-        match = Q()
-        for word in q.split():
-            match &= Q(first_name__icontains=word) | Q(last_name__icontains=word) | Q(last_name_key__icontains=word)
-        phones = set(Contact.objects.filter(match).values_list("phone", flat=True))
-        cond = Q(phone__in=phones)
-        if len(digits) >= 3:
-            cond |= Q(phone__contains=digits)
-        rows = rows.filter(cond)
+    if q.strip():
+        rows = rows.filter(_search(q))
     rows = sorted(rows, key=lambda r: r["last"], reverse=True)
     rows.sort(key=lambda r: r["unread"] == 0)  # unread conversations on top
     return rows
@@ -100,15 +163,27 @@ def _decorate(rows):
 @login_required
 def replies(request):
     show = request.GET.get("show") if request.GET.get("show") in ("unread", "waiting") else "all"
+    view = "people" if request.GET.get("view") == "people" else "messages"
     q = request.GET.get("q", "")
     waiting = waiting_phones()
-    rows = _threads(q, unread_only=(show == "unread"), waiting=waiting if show == "waiting" else None)
-    page = Paginator(rows, 25).get_page(request.GET.get("page"))
-    ctx = {
-        "threads": _decorate(list(page)), "page": page, "show": show, "q": q, "nav": "replies",
+    ctx = {"show": show, "q": q, "view": view, "nav": "replies"}
+    if view == "people":
+        rows = _threads(q, unread_only=(show == "unread"), waiting=waiting if show == "waiting" else None)
+        page = Paginator(rows, 25).get_page(request.GET.get("page"))
+        ctx["threads"] = _decorate(list(page))
+    else:
+        texts, rows = _groups(q, show, waiting)
+        focus = request.GET.get("m", "")
+        if focus.isdigit():
+            rows = [r for r in rows if (r["in_reply_to"] or 0) == int(focus)]
+        page = Paginator(rows, 15).get_page(request.GET.get("page"))
+        ctx["groups"] = _decorate_groups(texts, list(page), waiting)
+        ctx["focus"] = focus
+    ctx.update({
+        "page": page,
         "n_unread": Inbound.objects.filter(read_at__isnull=True).values("phone").distinct().count(),
         "any": Inbound.objects.exists(), "n_waiting": len(waiting),
-    }
+    })
     return render(request, "poruke/replies.html", ctx)
 
 
@@ -116,7 +191,10 @@ def replies(request):
 @require_POST
 def mark_read(request):
     unread = Inbound.objects.filter(read_at__isnull=True)
-    if request.POST.get("all") != "1":
+    if request.POST.get("message", "").isdigit():
+        key = int(request.POST["message"])
+        unread = unread.filter(in_reply_to=key) if key else unread.filter(in_reply_to__isnull=True)
+    elif request.POST.get("all") != "1":
         unread = unread.filter(phone="+" + (request.POST.get("phone") or "").lstrip("+"))
     n = unread.update(read_at=timezone.now(), read_by=request.user)
     if n:

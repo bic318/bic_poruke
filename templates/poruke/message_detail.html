@@ -6,6 +6,7 @@
   <div class="grow"><h1>{{ msg.title }}</h1>
     <p>{% if msg.status == 'scheduled' %}{% translate "Scheduled for" %} {{ msg.scheduled_at|date:"SHORT_DATETIME_FORMAT" }}{% else %}{{ msg.queued_at|default:msg.created_at|date:"SHORT_DATETIME_FORMAT" }}{% endif %} · {{ msg.created_by.get_username|default:"system" }}{% if msg.audience_label %} · {{ msg.audience_label }}{% endif %} · {% if msg.is_mms %}MMS{% else %}{% blocktranslate trimmed with n=segments %}{{ n }} SMS each{% endblocktranslate %}{% endif %}{% if msg.urgent %} · {% translate "urgent" %}{% endif %}</p></div>
   {% if queued %}<form method="post" action="{% url 'message_cancel' msg.pk %}" onsubmit="return confirm('{% translate "Stop sending? People who haven't got it yet won't get it." as q %}{{ q|escapejs }}')">{% csrf_token %}<button class="btn danger" type="submit">{% blocktranslate trimmed with n=queued|intcomma %}Cancel the {{ n }} not sent yet{% endblocktranslate %}</button></form>{% endif %}
+  {% if n_replied %}<a class="btn" href="{% url 'replies' %}?m={{ msg.pk }}">{% blocktranslate trimmed with n=n_replied %}Replies: {{ n }}{% endblocktranslate %}</a>{% endif %}
   <a class="btn" href="{% url 'message_export' msg.pk %}">{% translate "Export CSV" %}</a>
 </div>
 

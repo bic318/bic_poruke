@@ -3,13 +3,13 @@ import csv
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Count, OuterRef, Q, Subquery
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.utils.translation import gettext as _
 
-from ..models import AppSettings, Message, Recipient
+from ..models import AppSettings, Inbound, Message, Recipient
 from ..permissions import is_admin, require_sender
 from ..services import limits, sender
 
@@ -28,6 +28,8 @@ def message_list(request):
         n_problem=Count("recipients", filter=Q(recipients__status__in=["undelivered", "failed", "unknown"])),
         n_active=Count("recipients", filter=~Q(recipients__status="cancelled")),
         n_done=Count("recipients", filter=~Q(recipients__status__in=["queued", "sending", "cancelled"])),
+        n_replied=Subquery(Inbound.objects.filter(in_reply_to=OuterRef("pk")).values("in_reply_to")
+                           .annotate(c=Count("phone", distinct=True)).values("c")[:1]),
     )
     drafts = qs.filter(status=Message.Status.DRAFT)
     if not is_admin(request.user):
@@ -70,7 +72,8 @@ def message_detail(request, pk):
     if opted_after:
         filters.append(("optout", _("Opted out after %(n)s") % {"n": opted_after}))
     s = AppSettings.get()
-    ctx = {"msg": msg, "total": total, "footer": s.footer, "bars": bars, "filters": filters, "status": status, "page": page,
+    ctx = {"msg": msg, "total": total, "footer": s.footer,
+           "n_replied": Inbound.objects.filter(in_reply_to=msg).values("phone").distinct().count(), "bars": bars, "filters": filters, "status": status, "page": page,
            "queued": counts.get("queued", 0), "colors": STATUS_COLORS, "nav": "sent",
            "progress": sender.progress(msg) if msg.status == Message.Status.QUEUED else None,
            "paused": sender.pause_reason(msg, s) if msg.status == Message.Status.QUEUED else None,

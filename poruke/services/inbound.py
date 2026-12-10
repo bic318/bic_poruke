@@ -85,7 +85,23 @@ def handle_inbound(params):
         opt_out_type=opt_type, keyword_list=keyword_list, system_note=note,
         read_at=timezone.now() if opt_type in ("STOP", "START", "HELP") else None,
         no_reply_needed=bool(opt_type or keyword_list or reaction),
+        in_reply_to=answered_message(phone),
     )
+
+
+def answered_message(phone, before=None):
+    """The latest list or one-person message sent to this number: the one a reply answers.
+    Staff replies and automatic texts don't count, so a whole back-and-forth stays under the original message."""
+    from django.db.models import F, Q
+
+    from ..models import Message, Recipient
+
+    before = before or timezone.now()
+    rec = (Recipient.objects.filter(phone=phone, message__kind=Message.Kind.BROADCAST)
+           .exclude(status__in=[Recipient.Status.QUEUED, Recipient.Status.CANCELLED])
+           .filter(Q(sent_at__lte=before) | Q(sent_at__isnull=True, created_at__lte=before))
+           .order_by(F("sent_at").desc(nulls_last=True), "-created_at").select_related("message").first())
+    return rec.message if rec else None
 
 
 REACTION_PATTERNS = [

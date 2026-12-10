@@ -693,7 +693,7 @@ class ReplyListTests(TestCase):
         self.client.post("/replies/13145550199/send/", {"body": "Molim"})
 
     def test_condensed_list(self):
-        page = self.client.get("/replies/")
+        page = self.client.get("/replies/?view=people")
         self.assertEqual(page.status_code, 200)  # no jump into the first conversation
         html = page.content.decode()
         self.assertEqual(html.count('class="conv-row"'), 2)
@@ -702,9 +702,9 @@ class ReplyListTests(TestCase):
         self.assertIn('id="d13145550142" hidden', html)  # expanded only when selected
         self.assertIn("Bringing dessert", html)
         self.assertLess(html.index("Amina"), html.index("Tarik"))  # unread on top
-        self.assertContains(self.client.get("/replies/?show=unread"), 'class="conv-row"', count=1)
-        self.assertContains(self.client.get("/replies/?q=begic"), 'class="conv-row"', count=1)
-        self.assertContains(self.client.get("/replies/?q=0199"), "Tarik")
+        self.assertContains(self.client.get("/replies/?view=people&show=unread"), 'class="conv-row"', count=1)
+        self.assertContains(self.client.get("/replies/?view=people&q=begic"), 'class="conv-row"', count=1)
+        self.assertContains(self.client.get("/replies/?view=people&q=0199"), "Tarik")
 
     def test_open_marks_read_and_shows_days(self):
         page = self.client.get("/replies/13145550142/")
@@ -792,28 +792,79 @@ class NoReplyNeededTests(TestCase):
         handle_inbound({"From": "+13145550199", "Body": "STOP", "MessageSid": "R4"})
         handle_inbound({"From": "+13145550777", "Body": "STLIC", "MessageSid": "R5"})
         self.assertFalse(Inbound.objects.filter(no_reply_needed=False).exists())
-        page = self.client.get("/replies/")
+        page = self.client.get("/replies/?view=people")
         self.assertNotContains(page, "waiting for an answer ✕")
         self.assertContains(page, "Reaction · no answer needed")
 
     def test_mark_undo_and_reply(self):
         handle_inbound({"From": "+13145550142", "Body": "Kad je iftar?", "MessageSid": "Q1"})
         handle_inbound({"From": "+13145550199", "Body": "Hvala", "MessageSid": "Q2"})
-        page = self.client.get("/replies/")
+        page = self.client.get("/replies/?view=people")
         self.assertContains(page, "waiting for an answer ✕", count=2)
         self.assertContains(page, "Waiting for an answer (2)")
         # mark Tarik's "Hvala"
         self.client.post("/replies/no-reply/", {"phone": "13145550199"})
-        self.assertContains(self.client.get("/replies/?show=waiting"), 'class="conv-row"', count=1)
+        self.assertContains(self.client.get("/replies/?view=people&show=waiting"), 'class="conv-row"', count=1)
         conv = self.client.get("/replies/13145550199/")
         self.assertContains(conv, "No answer needed · marked by admin")
         # undo
         self.client.post("/replies/no-reply/", {"phone": "13145550199", "undo": "1"})
-        self.assertContains(self.client.get("/replies/?show=waiting"), 'class="conv-row"', count=2)
+        self.assertContains(self.client.get("/replies/?view=people&show=waiting"), 'class="conv-row"', count=2)
         # answering clears the wait too
         self.client.post("/replies/13145550142/send/", {"body": "U subotu u 17:30."})
-        self.assertContains(self.client.get("/replies/?show=waiting"), 'class="conv-row"', count=1)
+        self.assertContains(self.client.get("/replies/?view=people&show=waiting"), 'class="conv-row"', count=1)
         # a new question makes it wait again
         handle_inbound({"From": "+13145550142", "Body": "Mogu li dovesti goste?", "MessageSid": "Q3"})
-        self.assertContains(self.client.get("/replies/?show=waiting"), 'class="conv-row"', count=2)
+        self.assertContains(self.client.get("/replies/?view=people&show=waiting"), 'class="conv-row"', count=2)
         self.assertContains(self.client.get("/replies/13145550142/"), "Waiting for an answer")
+
+
+
+@EN
+@override_settings(SMS_BACKEND="console", SEND_RATE_PER_SECOND=1000)
+class RepliesByMessageTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
+        self.client.force_login(self.admin)
+        self.lst = ContactList.objects.create(name="STLIC")
+        make_contact("+13145550142", first="Amina", last="Hodzic", lists=[self.lst])
+        make_contact("+13145550199", first="Tarik", last="Begic", lists=[self.lst])
+        self.quiet = mock.patch("poruke.services.limits.in_quiet_hours", return_value=False)
+        self.quiet.start()
+        self.addCleanup(self.quiet.stop)
+
+    def _send(self, body):
+        m = Message.objects.create(body=body, created_by=self.admin)
+        m.include_lists.set([self.lst])
+        sender.queue_message(m)
+        sender.process_queue(message_id=m.pk)
+        return m
+
+    def test_answers_nested_under_the_message(self):
+        handle_inbound({"From": "+13145558888", "Body": "Ko je ovo?", "MessageSid": "N0"})
+        first = self._send("Selam, ovo je novi broj za poruke dzemata.")
+        handle_inbound({"From": "+13145550142", "Body": "Hvala!", "MessageSid": "N1"})
+        handle_inbound({"From": "+13145550199", "Body": "👍 to “Selam, ovo je novi broj”", "MessageSid": "N2"})
+        self.client.post("/replies/13145550142/send/", {"body": "Nema na čemu."})
+        handle_inbound({"From": "+13145550142", "Body": "Vidimo se u petak", "MessageSid": "N3"})
+        second = self._send("Iftar je u subotu u 17:30.")
+        handle_inbound({"From": "+13145550199", "Body": "Dolazim", "MessageSid": "N4"})
+        self.assertEqual(set(Inbound.objects.filter(in_reply_to=first).values_list("sid" if False else "twilio_sid", flat=True)),
+                         {"N1", "N2", "N3"})  # the staff reply in between doesn't start a new group
+        self.assertEqual(Inbound.objects.get(twilio_sid="N4").in_reply_to, second)
+        self.assertIsNone(Inbound.objects.get(twilio_sid="N0").in_reply_to)
+        html = self.client.get("/replies/").content.decode()
+        self.assertEqual(html.count('class="card grp'), 3)
+        self.assertLess(html.index("Iftar je u subotu"), html.index("Selam, ovo je novi broj"))  # newest first
+        self.assertIn("Replied: 2", html)
+        self.assertIn("Not a reply to a sent message", html)
+        self.assertIn('id="gd%s" hidden' % first.pk, html)  # only the newest group starts open
+        # just one message's replies
+        one = self.client.get(f"/replies/?m={first.pk}").content.decode()
+        self.assertEqual(one.count('class="card grp'), 1)
+        self.assertIn("Vidimo se u petak", one)
+        self.client.post("/replies/mark-read/", {"message": str(first.pk)})
+        self.assertFalse(Inbound.objects.filter(in_reply_to=first, read_at__isnull=True).exists())
+        self.assertTrue(Inbound.objects.filter(in_reply_to=second, read_at__isnull=True).exists())
+        # the sent list links to the replies
+        self.assertContains(self.client.get("/messages/"), f"/replies/?m={first.pk}")

@@ -259,3 +259,27 @@ body.home { background: #F7F5F0; }
 .waiting-btn:hover .w-off, .waiting-btn:focus-visible .w-off { display: inline; }
 .convo-waiting { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 20px; border-top: 1px solid var(--line); background: #FFFBF3; }
 .convo-waiting form { margin: 0 0 0 auto; }
+
+/* Replies grouped under the message they answer */
+.grp-list { display: flex; flex-direction: column; gap: 12px; }
+.grp { overflow: hidden; }
+.grp > .grp-row { background: #fff; }
+.grp.unread > .grp-row { background: #FBF7EE; }
+.grp.open > .grp-row { border-bottom: 1px solid var(--line2); }
+.grp-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grp-counts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.pill.waiting { background: #FDF0DC; color: #8A4B00; }
+.grp-body[hidden] { display: none; }
+.grp-body { background: #FAFBFA; }
+.grp-person { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 60px; border-bottom: 1px solid var(--line2); flex-wrap: wrap; }
+.grp-person.unread { background: #FFFCF5; }
+.grp-person .conv-main { flex: 1 1 240px; min-width: 0; }
+.grp-text { font-size: 14.5px; white-space: pre-wrap; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.grp-person.unread .grp-text { font-weight: 600; }
+.grp-foot { padding: 10px 16px 12px 60px; margin: 0; }
+@media (max-width: 700px) {
+  .grp-person, .grp-foot { padding-left: 16px; }
+  .grp-counts { justify-content: flex-start; margin-left: 44px; }
+  .grp-person .conv-side { margin-left: 56px; flex-wrap: wrap; }
+}
+.pill.warn-soft { background: #FDF0DC; color: #8A4B00; text-decoration: none; }
