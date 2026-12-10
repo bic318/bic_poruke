@@ -72,6 +72,9 @@ def handle_inbound(params):
         if keyword_list:
             note = _join_by_keyword(keyword_list, phone, contact, word)
             contact = Contact.objects.filter(phone=phone).first()
+    reaction = not opt_type and not keyword_list and is_reaction(body) and not media
+    if reaction:
+        note = _("Reaction · no answer needed")
 
     if created_now:
         from .defaults import ensure_default_list
@@ -81,7 +84,27 @@ def handle_inbound(params):
         phone=phone, contact=contact, body=body, media_urls=media, twilio_sid=sid,
         opt_out_type=opt_type, keyword_list=keyword_list, system_note=note,
         read_at=timezone.now() if opt_type in ("STOP", "START", "HELP") else None,
+        no_reply_needed=bool(opt_type or keyword_list or reaction),
     )
+
+
+REACTION_PATTERNS = [
+    # iPhone and Android "tapbacks" sent to phones that can't show them, e.g. 👍 to “Selam…”, Liked “…”
+    re.compile(r"^(Liked|Loved|Disliked|Laughed at|Emphasi[sz]ed|Questioned)\s+[“\"']", re.I),
+    re.compile(r"^Removed (a|an) \w+( \S+)? from [“\"']", re.I),
+    re.compile(r"^Reacted\s+\S+\s+to\s+[“\"']", re.I),
+    re.compile(r"^[^\w\s]{1,8}\s+to\s+[“\"']", re.I),
+]
+
+
+def is_reaction(body):
+    """A reaction or emoji-only text (👍, 🙏, ❤️) – nothing to answer."""
+    text = (body or "").strip()
+    if not text:
+        return False
+    if any(p.search(text) for p in REACTION_PATTERNS):
+        return True
+    return len(text) <= 12 and not any(ch.isalnum() for ch in text)
 
 
 def _join_by_keyword(lst, phone, contact, word):

@@ -773,3 +773,47 @@ class OnePersonTests(TestCase):
         self.assertFalse(Message.objects.exists())
         r = self.client.post("/compose/", {"audience": "one", "to_contact": self.amina.pk, "body": "Hi", "when": "now"})
         self.assertEqual(r.status_code, 302)
+
+
+@EN
+@override_settings(SMS_BACKEND="console")
+class NoReplyNeededTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
+        self.client.force_login(self.admin)
+        self.lst = ContactList.objects.create(name="STLIC", keyword="STLIC")
+        make_contact("+13145550142", first="Amina", last="Hodzic", lists=[self.lst])
+        make_contact("+13145550199", first="Tarik", last="Begic", lists=[self.lst])
+
+    def test_reactions_keywords_and_stop_never_wait(self):
+        handle_inbound({"From": "+13145550142", "Body": "👍 to “Selam, Ovo je novi broj za poruke”", "MessageSid": "R1"})
+        handle_inbound({"From": "+13145550142", "Body": "Liked “Selam”", "MessageSid": "R2"})
+        handle_inbound({"From": "+13145550142", "Body": "🙏", "MessageSid": "R3"})
+        handle_inbound({"From": "+13145550199", "Body": "STOP", "MessageSid": "R4"})
+        handle_inbound({"From": "+13145550777", "Body": "STLIC", "MessageSid": "R5"})
+        self.assertFalse(Inbound.objects.filter(no_reply_needed=False).exists())
+        page = self.client.get("/replies/")
+        self.assertNotContains(page, "waiting for an answer ✕")
+        self.assertContains(page, "Reaction · no answer needed")
+
+    def test_mark_undo_and_reply(self):
+        handle_inbound({"From": "+13145550142", "Body": "Kad je iftar?", "MessageSid": "Q1"})
+        handle_inbound({"From": "+13145550199", "Body": "Hvala", "MessageSid": "Q2"})
+        page = self.client.get("/replies/")
+        self.assertContains(page, "waiting for an answer ✕", count=2)
+        self.assertContains(page, "Waiting for an answer (2)")
+        # mark Tarik's "Hvala"
+        self.client.post("/replies/no-reply/", {"phone": "13145550199"})
+        self.assertContains(self.client.get("/replies/?show=waiting"), 'class="conv-row"', count=1)
+        conv = self.client.get("/replies/13145550199/")
+        self.assertContains(conv, "No answer needed · marked by admin")
+        # undo
+        self.client.post("/replies/no-reply/", {"phone": "13145550199", "undo": "1"})
+        self.assertContains(self.client.get("/replies/?show=waiting"), 'class="conv-row"', count=2)
+        # answering clears the wait too
+        self.client.post("/replies/13145550142/send/", {"body": "U subotu u 17:30."})
+        self.assertContains(self.client.get("/replies/?show=waiting"), 'class="conv-row"', count=1)
+        # a new question makes it wait again
+        handle_inbound({"From": "+13145550142", "Body": "Mogu li dovesti goste?", "MessageSid": "Q3"})
+        self.assertContains(self.client.get("/replies/?show=waiting"), 'class="conv-row"', count=2)
+        self.assertContains(self.client.get("/replies/13145550142/"), "Waiting for an answer")

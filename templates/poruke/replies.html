@@ -9,6 +9,7 @@
   <div class="seg" role="group" aria-label="{% translate 'Show' %}">
     <a class="btn sm{% if show == 'all' %} on{% endif %}" href="?show=all{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if show == 'all' %}aria-current="page"{% endif %}>{% translate "All" %}</a>
     <a class="btn sm{% if show == 'unread' %} on{% endif %}" href="?show=unread{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if show == 'unread' %}aria-current="page"{% endif %}>{% translate "Unread" %}{% if n_unread %} ({{ n_unread }}){% endif %}</a>
+    <a class="btn sm{% if show == 'waiting' %} on{% endif %}" href="?show=waiting{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if show == 'waiting' %}aria-current="page"{% endif %}>{% translate "Waiting for an answer" %}{% if n_waiting %} ({{ n_waiting }}){% endif %}</a>
   </div>
   <input type="hidden" name="show" value="{{ show }}">
   <label class="sr-only" for="q">{% translate "Search name or phone" %}</label>
@@ -31,6 +32,9 @@
       <div class="conv-side">
         <span class="small muted nowrap">{{ t.last|date:"SHORT_DATETIME_FORMAT" }}</span>
         {% if t.unread %}<span class="pill warn">{% blocktranslate trimmed with n=t.unread %}{{ n }} new{% endblocktranslate %}</span>{% endif %}
+        {% if t.waiting %}<form method="post" action="{% url 'replies_no_reply' %}">{% csrf_token %}
+          <input type="hidden" name="phone" value="{{ t.slug }}"><input type="hidden" name="back" value="{{ request.get_full_path }}#k{{ t.slug }}">
+          <button type="submit" class="waiting-btn" title="{% translate 'No answer needed – remove the mark' %}"><span class="w-on">{% translate "waiting for an answer" %} ✕</span><span class="w-off">✓ {% translate "No answer needed" %}</span></button></form>{% endif %}
       </div>
       <a class="btn sm{% if t.unread %} pri{% endif %} conv-open" href="{% url 'conversation' t.slug %}#kraj">{% translate "Open conversation" %} ({{ t.total }})</a>
     </div>
@@ -46,6 +50,9 @@
       {% endfor %}
       <div class="conv-actions">
         <a class="btn sm pri" href="{% url 'conversation' t.slug %}#kraj">{% translate "Open conversation" %} ({{ t.total }})</a>
+        {% if t.waiting %}<form method="post" action="{% url 'replies_no_reply' %}">{% csrf_token %}
+          <input type="hidden" name="phone" value="{{ t.slug }}"><input type="hidden" name="back" value="{{ request.get_full_path }}">
+          <button class="btn sm" type="submit">✓ {% translate "No answer needed" %}</button></form>{% endif %}
         {% if t.unread %}<form method="post" action="{% url 'replies_mark_read' %}">{% csrf_token %}
           <input type="hidden" name="phone" value="{{ t.slug }}"><input type="hidden" name="back" value="{{ request.get_full_path }}">
           <button class="btn sm" type="submit">{% translate "Mark as read" %}</button></form>{% endif %}
@@ -54,7 +61,7 @@
     </div>
   </div>
   {% empty %}
-  <div class="pad muted">{% if show == 'unread' %}{% translate "No unread replies." %} <a href="?show=all">{% translate "Show all" %}</a>{% else %}{% translate "Nothing found." %}{% endif %}</div>
+  <div class="pad muted">{% if show == 'unread' %}{% translate "No unread replies." %} <a href="?show=all">{% translate "Show all" %}</a>{% elif show == 'waiting' %}{% translate "Nobody is waiting for an answer." %} <a href="?show=all">{% translate "Show all" %}</a>{% else %}{% translate "Nothing found." %}{% endif %}</div>
   {% endfor %}
 </div>
 

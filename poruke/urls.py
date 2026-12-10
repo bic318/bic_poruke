@@ -29,6 +29,7 @@ urlpatterns = [
 
     path("replies/", replies.replies, name="replies"),
     path("replies/mark-read/", replies.mark_read, name="replies_mark_read"),
+    path("replies/no-reply/", replies.no_reply, name="replies_no_reply"),
     path("replies/<str:phone>/", replies.conversation, name="conversation"),
     path("replies/<str:phone>/send/", replies.reply, name="reply"),
 

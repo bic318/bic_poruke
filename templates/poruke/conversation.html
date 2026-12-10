@@ -27,6 +27,20 @@
     {% endfor %}
     <span id="kraj"></span>
   </div>
+  {% if waiting %}
+    <div class="convo-waiting">
+      <span class="pill warn">{% translate "Waiting for an answer" %}</span>
+      <span class="small muted">{% translate "Reply below, or mark it if nothing needs to be said (e.g. “Hvala”)." %}</span>
+      <form method="post" action="{% url 'replies_no_reply' %}">{% csrf_token %}<input type="hidden" name="phone" value="{{ slug }}">
+        <input type="hidden" name="back" value="{{ request.get_full_path }}"><button class="btn sm" type="submit">✓ {% translate "No answer needed" %}</button></form>
+    </div>
+  {% elif marked %}
+    <div class="convo-waiting small muted">
+      ✓ {% blocktranslate trimmed with who=marked.no_reply_by.get_username when=marked.no_reply_at|date:"SHORT_DATETIME_FORMAT" %}No answer needed · marked by {{ who }}, {{ when }}{% endblocktranslate %}
+      <form method="post" action="{% url 'replies_no_reply' %}">{% csrf_token %}<input type="hidden" name="phone" value="{{ slug }}"><input type="hidden" name="undo" value="1">
+        <input type="hidden" name="back" value="{{ request.get_full_path }}"><button class="btn sm" type="submit">{% translate "Undo" %}</button></form>
+    </div>
+  {% endif %}
   {% if can_reply %}
     {% if blocked %}
       <div class="pad small muted" style="border-top:1px solid var(--line)">{% translate "This person opted out. You can reply only after they text START." %}</div>

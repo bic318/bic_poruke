@@ -387,6 +387,11 @@ class Inbound(models.Model):
     received_at = models.DateTimeField(default=timezone.now, db_index=True)
     read_at = models.DateTimeField(null=True, blank=True)
     read_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    # STOP/START/HELP, keywords and reactions (👍 to "…") never need an answer; staff can mark any other text too
+    no_reply_needed = models.BooleanField(default=False)
+    no_reply_at = models.DateTimeField(null=True, blank=True)
+    no_reply_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                    related_name="+")
 
     class Meta:
         ordering = ["-received_at"]

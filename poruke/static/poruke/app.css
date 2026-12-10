@@ -248,3 +248,14 @@ body.home { background: #F7F5F0; }
 }
 #to-lists[hidden], #to-one[hidden] { display: none; }
 #person[aria-invalid="true"] { border-color: #C2410C; }
+
+/* Replies: "waiting for an answer" → click: "No answer needed" */
+.conv-side form { margin: 0; }
+.waiting-btn { border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  background: #FDF0DC; color: #8A4B00; white-space: nowrap; }
+.waiting-btn .w-off { display: none; }
+.waiting-btn:hover, .waiting-btn:focus-visible { background: var(--green-t); color: var(--green-ink); }
+.waiting-btn:hover .w-on, .waiting-btn:focus-visible .w-on { display: none; }
+.waiting-btn:hover .w-off, .waiting-btn:focus-visible .w-off { display: inline; }
+.convo-waiting { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 20px; border-top: 1px solid var(--line); background: #FFFBF3; }
+.convo-waiting form { margin: 0 0 0 auto; }

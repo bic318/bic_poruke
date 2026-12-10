@@ -2193,3 +2193,47 @@ msgid ""
 msgstr ""
 "Prikazane su samo osobe koje su pristale primati poruke. {ime} postaje "
 "njihovo ime."
+
+#: poruke/services/inbound.py
+msgid "Reaction · no answer needed"
+msgstr "Reakcija · ne treba odgovor"
+
+#: poruke/views/replies.py
+msgid "Marked as waiting for an answer again."
+msgstr "Ponovo označeno da čeka odgovor."
+
+#: poruke/views/replies.py
+msgid "Marked: no answer needed."
+msgstr "Označeno: nije potreban odgovor."
+
+#: templates/poruke/conversation.html
+msgid "Waiting for an answer"
+msgstr "Čeka odgovor"
+
+#: templates/poruke/conversation.html
+msgid "Reply below, or mark it if nothing needs to be said (e.g. “Hvala”)."
+msgstr "Odgovorite ispod ili označite ako ne treba ništa reći (npr. „Hvala“)."
+
+#: templates/poruke/conversation.html
+msgid "No answer needed"
+msgstr "Nije potreban odgovor"
+
+#: templates/poruke/conversation.html
+msgid "Undo"
+msgstr "Poništi"
+
+#: templates/poruke/conversation.html
+msgid "No answer needed · marked by %(who)s, %(when)s"
+msgstr "Nije potreban odgovor · označio/la %(who)s, %(when)s"
+
+#: templates/poruke/replies.html
+msgid "No answer needed – remove the mark"
+msgstr "Nije potreban odgovor – ukloni oznaku"
+
+#: templates/poruke/replies.html
+msgid "waiting for an answer"
+msgstr "čeka odgovor"
+
+#: templates/poruke/replies.html
+msgid "Nobody is waiting for an answer."
+msgstr "Niko ne čeka odgovor."
