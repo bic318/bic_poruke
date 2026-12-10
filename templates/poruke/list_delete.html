@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load i18n humanize %}
+{% block title %}{% translate "Delete list" %}{% endblock %}
+{% block content %}
+<a href="{% url 'list_edit' lst.pk %}" style="text-decoration:none">← {% translate "Back to the list" %}</a>
+<div class="head"><div class="grow"><h1>{% translate "Delete list" %}: {{ lst.name }}</h1></div></div>
+
+<div class="card pad" style="max-width:720px;display:flex;flex-direction:column;gap:14px">
+  <div>
+    <b>{% translate "What happens:" %}</b>
+    <ul style="margin:6px 0 0;padding-left:20px">
+      <li>{% blocktranslate trimmed with name=lst.name %}The list “{{ name }}” is deleted.{% endblocktranslate %}</li>
+      <li>{% blocktranslate trimmed with n=n_members|intcomma %}Its {{ n }} people <b>stay in Contacts</b>, with their consent and their other lists.{% endblocktranslate %}</li>
+      {% if only_here and default %}<li>{% blocktranslate trimmed with n=only_here|intcomma default=default.name %}{{ n }} of them are on no other list, so they are put on <b>{{ default }}</b>.{% endblocktranslate %}</li>{% endif %}
+      {% if lst.keyword %}<li>{% blocktranslate trimmed with kw=lst.keyword %}The keyword <b>{{ kw }}</b> stops working, and the list disappears from the sign-up page.{% endblocktranslate %}</li>{% endif %}
+      {% if n_messages %}<li>{% blocktranslate trimmed with n=n_messages|intcomma %}{{ n }} sent message(s) keep the list's name, marked “deleted”.{% endblocktranslate %}</li>{% endif %}
+    </ul>
+    <p class="small muted" style="margin:8px 0 0">{% translate "It can't be undone. To only stop using it, you can untick “Active” on the list instead." %}</p>
+  </div>
+  <form method="post" class="actions">
+    {% csrf_token %}
+    <button class="btn" type="submit" style="background:#B3261E;border-color:#B3261E;color:#fff">{% translate "Delete list" %}</button>
+    <a class="btn" href="{% url 'list_edit' lst.pk %}">{% translate "Cancel" %}</a>
+  </form>
+</div>
+{% endblock %}

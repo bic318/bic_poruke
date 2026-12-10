@@ -6,7 +6,7 @@ from django.contrib.auth.models import User
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 
-from .models import AppSettings, Contact, ContactList, ImportJob, Inbound, Membership, Message, Recipient
+from .models import AppSettings, AuditLog, Contact, ContactList, ImportJob, Inbound, Membership, Message, Recipient
 from .services import importer, links, sender  # noqa: F401
 from .services.backends import SendResult
 from .services.inbound import handle_inbound, handle_status
@@ -908,3 +908,43 @@ class ContactFilterTests(TestCase):
         self.assertIn("Showing 1", page)
         self.assertIn(f"list={self.stlic.pk}", page)  # sorting and rows keep the filters
         self.assertIn("status=active", page)
+
+
+@EN
+@override_settings(SMS_BACKEND="console", SEND_RATE_PER_SECOND=1000)
+class DeleteListTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("admin", "a@example.com", "pw-for-tests-123")
+        self.client.force_login(self.admin)
+        self.stlic = ContactList.objects.create(name="STLIC")
+        self.vol = ContactList.objects.create(name="Volonteri", keyword="VOLONTER")
+        s = AppSettings.get()
+        s.default_list = self.stlic
+        s.save()
+        self.both = make_contact("+13145550101", first="Amina", last="Hodzic", lists=[self.stlic, self.vol])
+        self.only = make_contact("+13145550102", first="Emir", last="Begic", lists=[self.vol])
+
+    def test_delete_keeps_contacts_and_moves_lonely_ones(self):
+        m = Message.objects.create(body="Hi", created_by=self.admin)
+        m.include_lists.set([self.vol])
+        page = self.client.get(f"/lists/{self.vol.pk}/delete/")
+        self.assertContains(page, "1 of them are on no other list")
+        self.assertContains(page, "VOLONTER")
+        r = self.client.post(f"/lists/{self.vol.pk}/delete/")
+        self.assertRedirects(r, "/", fetch_redirect_response=False)
+        self.assertFalse(ContactList.objects.filter(name="Volonteri").exists())
+        self.assertEqual(Contact.objects.count(), 2)
+        self.assertEqual(list(self.only.memberships.values_list("contact_list__name", flat=True)), ["STLIC"])
+        m.refresh_from_db()
+        self.assertEqual(m.audience_label(), "Volonteri (deleted)")
+        self.assertTrue(AuditLog.objects.filter(action="list_delete").exists())
+
+    def test_default_list_and_non_admins_cannot_delete(self):
+        r = self.client.post(f"/lists/{self.stlic.pk}/delete/")
+        self.assertTrue(ContactList.objects.filter(pk=self.stlic.pk).exists())
+        self.assertContains(self.client.get(r.url), "default list")
+        mgr = User.objects.create_user("mgr", password="pw-for-tests-123")
+        self.vol.managers.add(mgr)
+        self.client.force_login(mgr)
+        self.client.post(f"/lists/{self.vol.pk}/delete/")
+        self.assertTrue(ContactList.objects.filter(pk=self.vol.pk).exists())

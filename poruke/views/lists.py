@@ -2,6 +2,7 @@ import csv
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -11,6 +12,7 @@ from django.utils.translation import gettext as _
 from ..forms import ContactListForm
 from ..models import AppSettings, AuditLog, Contact, ContactList, Membership, Message
 from ..permissions import can_manage_list, is_admin, require_admin
+from ..services.defaults import default_list, ensure_default_list
 from ..services.phones import try_normalize
 
 
@@ -53,6 +55,39 @@ def list_edit(request, pk=None):
         messages.success(request, _("Saved “%(name)s”.") % {"name": lst.name})
         return redirect("list_detail", pk=lst.pk)
     return render(request, "poruke/list_form.html", {"form": form, "lst": lst, "nav": "lists"})
+
+
+@login_required
+def list_delete(request, pk):
+    """Delete a list. Its people stay in Contacts; anyone left on no list goes to the default list."""
+    require_admin(request.user)
+    lst = get_object_or_404(ContactList, pk=pk)
+    default = default_list()
+    if default and default.pk == lst.pk:
+        messages.error(request, _("“%(name)s” is the default list, so it can't be deleted. Choose another default list in Settings first.") % {"name": lst.name})
+        return redirect("list_edit", pk=lst.pk)
+    member_ids = list(Membership.objects.filter(contact_list=lst).values_list("contact_id", flat=True))
+    only_here = (Contact.objects.filter(pk__in=member_ids).annotate(n=Count("memberships")).filter(n=1).count())
+    if request.method == "POST":
+        name = lst.name
+        with transaction.atomic():
+            for m in Message.objects.filter(Q(include_lists=lst) | Q(exclude_lists=lst)).distinct():
+                gone = dict(m.deleted_lists or {})
+                side = "in" if m.include_lists.filter(pk=lst.pk).exists() else "out"
+                gone[side] = gone.get(side, []) + [name]
+                Message.objects.filter(pk=m.pk).update(deleted_lists=gone)
+            lst.delete()
+            moved = ensure_default_list(member_ids)
+        AuditLog.log(request.user, "list_delete", f"{name} ({len(member_ids)} members, {moved} moved to default)")
+        text = _("Deleted the list “%(name)s”. Its %(n)s people are still in Contacts.") % {"name": name, "n": len(member_ids)}
+        if moved:
+            text += " " + _("%(n)s of them were on no other list and were put on %(default)s.") % {"n": moved, "default": default.name}
+        messages.success(request, text)
+        return redirect("lists")
+    ctx = {"lst": lst, "n_members": len(member_ids), "only_here": only_here, "default": default,
+           "n_messages": Message.objects.filter(Q(include_lists=lst) | Q(exclude_lists=lst)).distinct().count(),
+           "nav": "lists"}
+    return render(request, "poruke/list_delete.html", ctx)
 
 
 @login_required

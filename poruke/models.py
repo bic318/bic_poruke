@@ -272,6 +272,8 @@ class Message(models.Model):
     to_contact = models.ForeignKey("Contact", null=True, blank=True, on_delete=models.SET_NULL,
                                    related_name="direct_messages", verbose_name=_("To one person"))
     exclude_lists = models.ManyToManyField(ContactList, blank=True, related_name="messages_ex")
+    # Names of lists that were deleted later, so the message still shows who it went to: {"in": [...], "out": [...]}
+    deleted_lists = models.JSONField(default=dict, blank=True, editable=False)
     picture_count = models.PositiveSmallIntegerField(default=0, editable=False)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT, db_index=True)
     urgent = models.BooleanField(default=False, help_text="Ignore quiet hours")
@@ -316,8 +318,10 @@ class Message(models.Model):
         if self.to_contact_id:
             c = self.to_contact
             return f"{c.display_name} · {c.phone_display}" if c.has_name else c.phone_display
-        inc = ", ".join(lst.name for lst in self.include_lists.all())
-        exc = ", ".join(lst.name for lst in self.exclude_lists.all())
+        gone = self.deleted_lists or {}
+        marker = " (" + str(_("deleted")) + ")"
+        inc = ", ".join([lst.name for lst in self.include_lists.all()] + [n + marker for n in gone.get("in", [])])
+        exc = ", ".join([lst.name for lst in self.exclude_lists.all()] + [n + marker for n in gone.get("out", [])])
         return inc + (f" − {exc}" if exc else "")
 
 

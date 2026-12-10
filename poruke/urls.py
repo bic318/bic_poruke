@@ -7,6 +7,7 @@ urlpatterns = [
     path("lists/new/", lists.list_edit, name="list_new"),
     path("lists/<int:pk>/", lists.list_detail, name="list_detail"),
     path("lists/<int:pk>/edit/", lists.list_edit, name="list_edit"),
+    path("lists/<int:pk>/delete/", lists.list_delete, name="list_delete"),
     path("lists/<int:pk>/add/", lists.list_add_member, name="list_add_member"),
     path("lists/<int:pk>/export.csv", lists.list_export, name="list_export"),
 

@@ -10,6 +10,7 @@
   <div class="actions">
     <button class="btn pri" type="submit">{% translate "Save list" %}</button>
     <a class="btn" href="{% if lst %}{% url 'list_detail' lst.pk %}{% else %}{% url 'lists' %}{% endif %}">{% translate "Cancel" %}</a>
+    {% if lst %}<a class="btn" style="margin-left:auto;color:#B3261E;border-color:#E6B8B3" href="{% url 'list_delete' lst.pk %}">{% translate "Delete list" %}</a>{% endif %}
   </div>
 </form>
 {% endblock %}

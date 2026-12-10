@@ -2319,3 +2319,77 @@ msgstr "Očisti filtere"
 #: templates/poruke/contacts.html
 msgid "Showing %(n)s"
 msgstr "Prikazano: %(n)s"
+
+#: poruke/models.py
+msgid "deleted"
+msgstr "obrisana"
+
+#: poruke/views/lists.py
+msgid "Deleted the list “%(name)s”. Its %(n)s people are still in Contacts."
+msgstr ""
+"Lista „%(name)s“ je obrisana. Njenih %(n)s osoba je i dalje u Kontaktima."
+
+#: poruke/views/lists.py
+msgid ""
+"“%(name)s” is the default list, so it can't be deleted. Choose another "
+"default list in Settings first."
+msgstr ""
+"„%(name)s“ je zadana lista, pa se ne može obrisati. Prvo u Postavkama "
+"odaberite drugu zadanu listu."
+
+#: poruke/views/lists.py
+msgid "%(n)s of them were on no other list and were put on %(default)s."
+msgstr ""
+"%(n)s od njih nije bilo ni na jednoj drugoj listi, pa su stavljeni na "
+"%(default)s."
+
+#: templates/poruke/list_delete.html
+msgid "Delete list"
+msgstr "Obriši listu"
+
+#: templates/poruke/list_delete.html
+msgid "Back to the list"
+msgstr "Nazad na listu"
+
+#: templates/poruke/list_delete.html
+msgid "What happens:"
+msgstr "Šta će se desiti:"
+
+#: templates/poruke/list_delete.html
+msgid ""
+"It can't be undone. To only stop using it, you can untick “Active” on the "
+"list instead."
+msgstr ""
+"Ovo se ne može poništiti. Ako listu samo ne želite koristiti, umjesto "
+"brisanja isključite „Aktivna“."
+
+#: templates/poruke/list_delete.html
+msgid "The list “%(name)s” is deleted."
+msgstr "Lista „%(name)s“ se briše."
+
+#: templates/poruke/list_delete.html
+msgid ""
+"Its %(n)s people <b>stay in Contacts</b>, with their consent and their other"
+" lists."
+msgstr ""
+"Njenih %(n)s osoba <b>ostaje u Kontaktima</b>, sa saglasnošću i ostalim "
+"listama."
+
+#: templates/poruke/list_delete.html
+msgid ""
+"%(n)s of them are on no other list, so they are put on <b>%(default)s</b>."
+msgstr ""
+"%(n)s od njih nije ni na jednoj drugoj listi, pa se stavljaju na "
+"<b>%(default)s</b>."
+
+#: templates/poruke/list_delete.html
+msgid ""
+"The keyword <b>%(kw)s</b> stops working, and the list disappears from the "
+"sign-up page."
+msgstr ""
+"Ključna riječ <b>%(kw)s</b> prestaje raditi, a lista nestaje sa stranice za "
+"prijavu."
+
+#: templates/poruke/list_delete.html
+msgid "%(n)s sent message(s) keep the list's name, marked “deleted”."
+msgstr "%(n)s poslanih poruka zadržava ime liste, s oznakom „obrisana“."
