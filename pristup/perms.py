@@ -59,10 +59,10 @@ def module_access(user):
 def home_url(user):
     """Where a user lands after signing in: the first module they may use."""
     acc = module_access(user)
+    if acc["donacije"]:
+        return "/donacije/"      # donations Overview is everyone's first page
     if acc["poruke"]:
         return "/"
-    if acc["donacije"]:
-        return "/donacije/"
     if acc["ljudi"]:
         return "/ljudi/"
     if acc["kalendar"]:

@@ -14,7 +14,8 @@
 <body>
 <div class="shell">
   <nav class="side" aria-label="{% translate 'Main menu' %}">
-    <a class="brand" href="{% url 'lists' %}"><span class="mark"><img src="{% static 'poruke/logo.png' %}" alt=""></span><span><b>{{ APP_NAME }}</b><span>{% translate "Community portal" %}</span></span></a>
+    <a class="brand" href="/"><span class="mark"><img src="{% static 'poruke/logo.png' %}" alt=""></span><span><b>{{ APP_NAME }}</b><span>{% translate "Community portal" %}</span></span></a>
+    {% if ACCESS.donacije %}{% include "donacije/_nav.html" %}{% endif %}
     {% if ACCESS.poruke %}{% if ACCESS.donacije or ACCESS.ljudi %}<div class="nav-sec">{% translate "Messages" %}</div>{% endif %}
     {% if ACCESS.poruke_view %}<a class="nav {% if nav == 'lists' %}on{% endif %}" href="{% url 'lists' %}">{% translate "Lists" %}</a>
     <a class="nav {% if nav == 'contacts' %}on{% endif %}" href="{% url 'contacts' %}">{% translate "Contacts" %}</a>{% endif %}
@@ -23,9 +24,8 @@
     {% if ACCESS.poruke_replies %}<a class="nav {% if nav == 'replies' %}on{% endif %}" href="{% url 'replies' %}">{% translate "Replies" %}{% if unread_replies %} <span class="badge">{{ unread_replies }}</span>{% endif %}</a>{% endif %}
     {% if user.is_staff %}
     <a class="nav {% if nav == 'import' %}on{% endif %}" href="{% url 'import' %}">{% translate "Import contacts" %}</a>
-    <a class="nav {% if nav == 'settings' %}on{% endif %}" href="{% url 'settings' %}">{% translate "Settings" %}</a>
+    <a class="nav {% if nav == 'settings' %}on{% endif %}" href="{% url 'settings' %}">{% translate "Message settings" %}</a>
     {% endif %}{% endif %}
-    {% if ACCESS.donacije %}{% include "donacije/_nav.html" %}{% endif %}
     {% if ACCESS.ljudi %}{% include "donacije/_nav_people.html" %}{% endif %}
     {% if ACCESS.kalendar %}{% include "kalendar/_nav.html" %}{% endif %}
     {% if ACCESS.admin %}<div class="nav-sec">{% translate "Administration" %}</div>

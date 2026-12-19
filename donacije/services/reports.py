@@ -1,4 +1,4 @@
-"""Reports: by fund, date, donor, method, details, lapsed donors."""
+"""Reports: by fund, date, donor, method, details, lapsed donors, contact info."""
 import datetime as dt
 from collections import defaultdict
 from decimal import Decimal
@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as _l
 from django.urls import reverse
 from django.utils import timezone
 
-from ..models import Donation, DonationLine, Fund
+from ..models import Donation, DonationLine, Fund, Household, HouseholdMember
 
 class Link(str):
     """Text in a report cell that the page shows as a link (Excel gets the plain text)."""
@@ -21,7 +21,12 @@ class Link(str):
 
 REPORTS = [
     ("fund", _l("By fund")), ("date", _l("By date")), ("donor", _l("By donor")),
-    ("method", _l("By payment method")), ("detail", _l("Detailed list")),
+    ("method", _l("By payment method")), ("detail", _l("Detailed list")), ("contacts", _l("Contact info")),
+]
+
+CONTACT_GROUPS = [
+    ("members", _l("Members this year")), ("members_prev", _l("Members last year")),
+    ("donors", _l("Donors this year")), ("donors_prev", _l("Donors last year")), ("all", _l("All donors")),
 ]
 
 
@@ -67,7 +72,9 @@ def lines_in(start, end, fund=None):
     return qs
 
 
-def run(kind, start, end, fund=None, group="month"):
+def run(kind, start, end, fund=None, group="month", by_fund=False, who="members", today=None):
+    if kind == "contacts":
+        return contacts(who, today)
     lines = list(lines_in(start, end, fund))
     total = sum((ln.amount for ln in lines), Decimal("0"))
     pct = (lambda v: f"{(v / total * 100):.1f}%" if total else "—")
@@ -117,47 +124,92 @@ def run(kind, start, end, fund=None, group="month"):
         foot = [_("Total"), len({ln.donation_id for ln in lines}), total, "100%" if total else ""]
         money_cols = {2}
     elif kind == "date":
+        # funds (categories) in rows, days / months / years in columns
         key = (lambda d: d.isoformat()) if group == "day" else ((lambda d: str(d.year)) if group == "year" else (lambda d: d.strftime("%Y-%m")))
-        cols = sorted({(ln.fund.parent or ln.fund) for ln in lines} if not fund else {ln.fund for ln in lines}, key=lambda f: (f.sort_order, f.name))
-        agg = defaultdict(lambda: {"n": set(), "c": defaultdict(Decimal), "t": Decimal("0")})
+        label = ((lambda k: dt.date.fromisoformat(k).strftime("%m/%d/%Y")) if group == "day" else
+                 (lambda k: k) if group == "year" else (lambda k: dt.date.fromisoformat(k + "-01").strftime("%m/%Y")))
+        cat = (lambda ln: ln.fund) if fund else (lambda ln: ln.fund.parent or ln.fund)
+        cats = sorted({cat(ln) for ln in lines}, key=lambda f: (f.sort_order, f.name))
+        periods = sorted({key(ln.donation.date) for ln in lines})
+        cell = defaultdict(Decimal)
         for ln in lines:
-            a = agg[key(ln.donation.date)]
-            a["n"].add(ln.donation_id)
-            col = ln.fund if fund else (ln.fund.parent or ln.fund)
-            a["c"][col.pk] += ln.amount
-            a["t"] += ln.amount
-        head = [{"day": _("Date"), "year": _("Year")}.get(group, _("Month")), _("Receipts")] + [c.name for c in cols] + [_("Total")]
-        for k in sorted(agg):
-            a = agg[k]
-            label = dt.date.fromisoformat(k).strftime("%m/%d/%Y") if group == "day" else (k if group == "year" else dt.date.fromisoformat(k + "-01").strftime("%m/%Y"))
-            rows.append([label, len(a["n"])] + [a["c"].get(c.pk, Decimal("0")) for c in cols] + [a["t"]])
-        foot = [_("Total"), len({ln.donation_id for ln in lines})] + [sum((r[2 + i] for r in rows), Decimal("0")) for i in range(len(cols))] + [total]
-        money_cols = set(range(2, 3 + len(cols)))
+            cell[(cat(ln).pk, key(ln.donation.date))] += ln.amount
+        head = [_("Fund")] + [label(k) for k in periods] + [_("Total")]
+        for c in cats:
+            vals = [cell.get((c.pk, k), Decimal("0")) for k in periods]
+            rows.append([c.name] + vals + [sum(vals, Decimal("0"))])
+        foot = [_("Total")] + [sum((cell.get((c.pk, k), Decimal("0")) for c in cats), Decimal("0")) for k in periods] + [total]
+        money_cols = set(range(1, 2 + len(periods)))
     elif kind == "donor":
-        agg = defaultdict(lambda: {"n": set(), "t": Decimal("0"), "ded": Decimal("0"), "first": None, "last": None, "h": None})
-        for ln in lines:
-            d = ln.donation
-            a = agg[d.household_id or "anon"]
-            a["h"] = d.household
-            a["n"].add(d.pk)
-            a["t"] += ln.amount
-            if ln.fund.deductible and not d.is_in_kind:
-                a["ded"] += ln.amount
-            a["first"] = min(a["first"] or d.date, d.date)
-            a["last"] = max(a["last"] or d.date, d.date)
         head = [_("Donor"), "ID", _("Donations"), _("First donation"), _("Last donation"), _("Total"), _("Deductible")]
-        for k, a in sorted(agg.items(), key=lambda kv: -kv[1]["t"]):
-            h = a["h"]
-            rows.append([h.name if h else _("Anonymous"), h.code if h else "", len(a["n"]), a["first"].strftime("%m/%d/%Y"),
-                         a["last"].strftime("%m/%d/%Y"), a["t"], a["ded"]])
-        foot = [_("Total") + f" ({len(rows)})", "", len({ln.donation_id for ln in lines}), "", "", total, sum((r[6] for r in rows), Decimal("0"))]
         money_cols = {5, 6}
+
+        def donor_rows(some_lines, indent=""):
+            agg = defaultdict(lambda: {"n": set(), "t": Decimal("0"), "ded": Decimal("0"), "first": None, "last": None, "h": None})
+            for ln in some_lines:
+                d = ln.donation
+                a = agg[d.household_id or "anon"]
+                a["h"] = d.household
+                a["n"].add(d.pk)
+                a["t"] += ln.amount
+                if ln.fund.deductible and not d.is_in_kind:
+                    a["ded"] += ln.amount
+                a["first"] = min(a["first"] or d.date, d.date)
+                a["last"] = max(a["last"] or d.date, d.date)
+            out = []
+            for k, a in sorted(agg.items(), key=lambda kv: -kv[1]["t"]):
+                h = a["h"]
+                out.append([indent + (h.name if h else _("Anonymous")), h.code if h else "", len(a["n"]), a["first"].strftime("%m/%d/%Y"),
+                            a["last"].strftime("%m/%d/%Y"), a["t"], a["ded"]])
+            return out
+
+        if by_fund:
+            cat = (lambda ln: ln.fund) if fund else (lambda ln: ln.fund.parent or ln.fund)
+            groups = defaultdict(list)
+            for ln in lines:
+                groups[cat(ln)].append(ln)
+            donors = set()
+            for f in sorted(groups, key=lambda f: (f.sort_order, f.name)):
+                some = groups[f]
+                bold.add(len(rows))
+                rows.append([f.name, "", "", "", "", "", ""])
+                part = donor_rows(some, "    ")
+                rows.extend(part)
+                donors.update(ln.donation.household_id or "anon" for ln in some)
+                bold.add(len(rows))
+                rows.append([f"{f.name} — {_('total')}", "", len({ln.donation_id for ln in some}), "", "",
+                             sum((r[5] for r in part), Decimal("0")), sum((r[6] for r in part), Decimal("0"))])
+            ded = sum((ln.amount for ln in lines if ln.fund.deductible and not ln.donation.is_in_kind), Decimal("0"))
+            foot = [_("Total") + f" ({len(donors)})", "", len({ln.donation_id for ln in lines}), "", "", total, ded]
+        else:
+            rows = donor_rows(lines)
+            foot = [_("Total") + f" ({len(rows)})", "", len({ln.donation_id for ln in lines}), "", "", total, sum((r[6] for r in rows), Decimal("0"))]
     elif kind == "detail":
         head = [_("Receipt"), _("Date"), _("Donor"), _("Fund"), _("Notes"), _("Payment method"), _("Amount")]
-        for ln in sorted(lines, key=lambda x: (x.donation.date, x.donation.series, x.donation.number)):
-            d = ln.donation
-            rows.append([Link("#" + d.receipt_no, reverse("don_detail", args=[d.key])), d.date.strftime("%m/%d/%Y"), d.name,
-                         ln.fund.path, ln.note, d.method + (f" #{d.check_no}" if d.check_no else ""), ln.amount])
+
+        def detail_rows(some_lines):
+            out = []
+            for ln in sorted(some_lines, key=lambda x: (x.donation.date, x.donation.series, x.donation.number)):
+                d = ln.donation
+                out.append([Link("#" + d.receipt_no, reverse("don_detail", args=[d.key])), d.date.strftime("%m/%d/%Y"), d.name,
+                            ln.fund.path, ln.note, d.method + (f" #{d.check_no}" if d.check_no else ""), ln.amount])
+            return out
+
+        if by_fund:
+            # one block per fund (main fund, or the exact fund when one fund is picked), each with its subtotal
+            cat = (lambda ln: ln.fund) if fund else (lambda ln: ln.fund.parent or ln.fund)
+            groups = defaultdict(list)
+            for ln in lines:
+                groups[cat(ln)].append(ln)
+            for f in sorted(groups, key=lambda f: (f.sort_order, f.name)):
+                some = groups[f]
+                bold.add(len(rows))
+                rows.append([f.name, "", "", "", "", "", ""])
+                rows.extend(detail_rows(some))
+                bold.add(len(rows))
+                rows.append([f"{f.name} — {_('total')}", "", "", "", "", "", sum((ln.amount for ln in some), Decimal("0"))])
+        else:
+            rows = detail_rows(lines)
         foot = [_("Total"), "", "", "", "", "", total]
         money_cols = {6}
     elif kind == "lapsed":
@@ -181,6 +233,44 @@ def run(kind, start, end, fund=None, group="month"):
         money_cols = {3}
     num_cols = {i for i, v in enumerate(foot) if isinstance(v, (int, Decimal))} | money_cols
     return {"head": head, "rows": rows, "foot": foot, "money": money_cols, "num": num_cols, "bold": bold, "total": total}
+
+
+def contact_households(who, today=None):
+    """Household ids for the contact info report."""
+    from .membership import paid_by_year
+
+    y = (today or timezone.localdate()).year
+    if who in ("members", "members_prev"):
+        yy = y if who == "members" else y - 1
+        return set(paid_by_year([yy])[yy])
+    qs = Donation.objects.filter(status="active", household__isnull=False)
+    if who == "donors":
+        qs = qs.filter(date__year=y)
+    elif who == "donors_prev":
+        qs = qs.filter(date__year=y - 1)
+    return set(qs.values_list("household_id", flat=True))
+
+
+def contacts(who, today=None):
+    """Each living adult (18+, or age not known) of the chosen households, with their contact details.
+    Everyone is listed, also when the address, phone or email is blank."""
+    from poruke.services.phones import display
+
+    hids = contact_households(who, today)
+    hh = {h.pk: h for h in Household.objects.filter(pk__in=hids, merged_into__isnull=True)}
+    seen, people = set(), []
+    for m in (HouseholdMember.objects.filter(household_id__in=hh.keys(), end_date__isnull=True, person__is_deceased=False)
+              .select_related("person").order_by("household__name_key", "role_order", "person__birth_date", "person__first_name")):
+        p = m.person
+        if p.pk in seen or (p.age is not None and p.age < 18):
+            continue
+        seen.add(p.pk)
+        people.append((p, hh[m.household_id]))
+    head = [_("Name"), _("Address"), _("Phone numbers"), _("Emails")]
+    rows = [[p.display_name, ", ".join(h.address_lines), ", ".join(display(x) for x in p.phones()),
+             ", ".join(e for e in (p.email, p.email2) if e)] for p, h in people]
+    foot = [_("%(n)s people in %(h)s households") % {"n": len(rows), "h": len({h.pk for _p, h in people})}, "", "", ""]
+    return {"head": head, "rows": rows, "foot": foot, "money": set(), "num": set(), "bold": set(), "total": Decimal("0")}
 
 
 def xlsx(title, sub, rep):

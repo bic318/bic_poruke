@@ -528,6 +528,8 @@ def commit(recs, user=None):
         fields = {"address1": rec["address1"][:160], "address2": rec["address2"][:160], "city": rec["city"][:80],
                   "state": rec["state"][:20], "zip": rec["zip"][:12], "member_no": rec["member_no"][:40], "notes": rec["notes"]}
         if h:
+            if h.locked:            # read-only household (e.g. a donor who passed away): the import leaves it as it is
+                continue
             changed = False
             for f, v in fields.items():
                 if v and not getattr(h, f):

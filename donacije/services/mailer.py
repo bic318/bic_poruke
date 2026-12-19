@@ -215,6 +215,29 @@ def send_statement(household, year, signer=None, user=None, connection=None, log
     return to
 
 
+def send_receipt(donation, user=None):
+    """Emails one receipt (PDF attached) to the household's addresses. Returns the addresses it went to.
+    Raises ValueError("void") for a void receipt and ValueError("no_email") when nobody has an email."""
+    if donation.is_void:
+        raise ValueError("void")
+    to, subject, body = docs.receipt_letter(donation)
+    if not to:
+        raise ValueError("no_email")
+    ctx = docs.receipt(donation)
+    o = ctx["org"]
+    msg = EmailMessage(subject=subject, body=body, from_email=settings.DEFAULT_FROM_EMAIL, to=to,
+                       reply_to=[o["email"]] if o.get("email") else None)
+    msg.attach(pdf.receipt_filename(ctx), pdf.receipt_pdf(ctx), "application/pdf")
+    connection, _m = open_connection()
+    msg.connection = connection
+    try:
+        msg.send(fail_silently=False)
+    finally:
+        connection.close()
+    Activity.log(user, "receipt_email", f"#{donation.key}", ", ".join(to)[:400])
+    return to
+
+
 # --- "Email all" ------------------------------------------------------------------------------
 
 def households_with_email(year):

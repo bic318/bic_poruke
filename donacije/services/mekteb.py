@@ -307,6 +307,8 @@ def apply(rows, chosen, user=None):
             done["new"] += 1
             done["add_child"] += len(fam["kids"])
             continue
+        if h.locked:                # read-only household: no changes from the Mekteb list
+            continue
         people_ = list(h.people())
         for c in mine:
             kind = c["kind"]

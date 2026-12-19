@@ -13,10 +13,14 @@ class Event(models.Model):
         MEETING = "meeting", _("Meeting")
         FUNERAL = "funeral", _("Funeral (dženaza)")
         FUNDRAISER = "fundraiser", _("Fundraiser")
+        WEDDING = "wedding", _("Wedding (vjenčanje)")
+        AKIKA = "akika", _("Akika (aqiqah)")
+        DOVA = "dova", _("Dova (prayer gathering)")
         OTHER = "other", _("Other")
 
     COLORS = {"community": "#00763A", "religious": "#7A5C1E", "mekteb": "#2F6FB0", "youth": "#C0602A",
-              "meeting": "#5B5F97", "funeral": "#4A4A4A", "fundraiser": "#B0346A", "other": "#7C8A84"}
+              "meeting": "#5B5F97", "funeral": "#4A4A4A", "fundraiser": "#B0346A",
+              "wedding": "#C9407A", "akika": "#2E9C9A", "dova": "#3E7D4F", "other": "#7C8A84"}
 
     title = models.CharField(_("Event name"), max_length=160)
     kind = models.CharField(_("Type"), max_length=12, choices=Kind.choices, default=Kind.COMMUNITY)

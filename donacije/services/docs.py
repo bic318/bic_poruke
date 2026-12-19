@@ -102,11 +102,11 @@ def statement(household, year, signer=None, s=None):
     }
 
 
-def receipt_email(d, s=None):
-    """(to, subject, body) for a mailto: link."""
+def receipt_letter(d, s=None):
+    """(to list, subject, body) of the email that goes with the receipt PDF."""
     s = s or DonSettings.get()
     h = d.household
-    to = ",".join(h.emails()) if h else ""
+    to = h.emails() if h else []
     subject = f"Uplatnica / Donation receipt #{d.receipt_no} – {s.org_name}"
     rows = "\n".join(f"  {ln.fund.name}{' (' + ln.note + ')' if ln.note else ''}: {money(ln.amount)}" for ln in d.lines.all())
     body = (f"Esselamu alejkum / Assalamu alaikum,\n\nU prilogu je Vaša uplatnica (PDF). / Your receipt is attached (PDF).\n\n"
@@ -114,7 +114,13 @@ def receipt_email(d, s=None):
             f"Datum / Date: {d.date:%m/%d/%Y}\nNačin uplate / Payment: {d.method}{' #' + d.check_no if d.check_no else ''}\n\n"
             f"{rows}\n  Ukupno / Total: {money(d.total)}\n\n{_fmt(s.receipt_thanks, org_name=s.org_name, ein=s.ein)}\n\n{s.no_goods}\n\n"
             f"{(d.signer or Signer.default() or '')}\n{s.org_name}")
-    return to, subject, body[:1800]
+    return to, subject, body
+
+
+def receipt_email(d, s=None):
+    """(to, subject, body) for a mailto: link (kept short: long links fail in some mail programs)."""
+    to, subject, body = receipt_letter(d, s)
+    return ",".join(to), subject, body[:1800]
 
 
 def sms_receipt_text(d, s=None):

@@ -289,3 +289,16 @@ render.yaml             Render Blueprint
 
 - Render: about $13/month (web $7 + Postgres $6); +$7 for a separate worker if needed.
 - Twilio: about 1.2¢ per SMS part and about 3¢ per MMS, carrier fees included, plus A2P campaign fees.
+
+## Fundraising page (/fundraising)
+
+Public page: portal.bicstl.com/fundraising (no sign-in). Settings: Donation settings → Fundraising (donation administrators).
+
+1. Choose the funds that count, the dates, the goal and the texts; tick "Public page on" and save.
+2. Starting amount (money collected before the campaign): enter it with a reason; every change is kept with name and time.
+3. Donors show by household name. Under "Donors on the page" tick Anonymous or Hide amounts, or type a public name, when a donor asks.
+4. "Preview public page" shows the page as visitors will see it, also while it is off.
+5. "Check against the donation records" lists the total per fund, with links to Reports → Detailed list; Excel/CSV download.
+
+Counted: active receipts (not void, not deleted) in the chosen funds, dated within the campaign; in-kind gifts are left out.
+The page refreshes its numbers every minute. Alerts go by text to the phones on Security and backups.

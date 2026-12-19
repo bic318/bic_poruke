@@ -1,4 +1,5 @@
 import datetime as dt
+import json
 import io
 from decimal import Decimal
 
@@ -990,6 +991,86 @@ class ReceiptPdfTests(TestCase):
         self.assertTrue(pdf.receipt_pdf(docs.receipt(d)).startswith(b"%PDF"))
 
 
+class ReceiptEmailTests(TestCase):
+    """'Email receipt' sends the PDF from the site when email is set up; otherwise it opens Mail."""
+
+    def setUp(self):
+        self.h, (dad, _mom) = family("Abaz i Vezirka Beganovic")
+        dad.email = "abaz@example.com"
+        dad.save()
+        s = DonSettings.get()
+        s.org_email = "info@bicstl.com"
+        s.save()
+        self.d = give(self.h, "210")
+        self.client.force_login(user("v", "don_view", "don_enter"))
+
+    def test_sends_pdf_from_the_site(self):
+        from django.core import mail
+        from django.test import override_settings
+
+        from .models import Activity
+
+        url = f"/donacije/{self.d.key}/email/"
+        with override_settings(EMAIL_READY=True):
+            page = self.client.get(f"/donacije/{self.d.key}/")
+            self.assertContains(page, f'action="{url}"')
+            self.assertContains(page, 'id="sendreceipt"')
+            self.assertNotContains(page, 'id="mailreceipt"')
+            r = self.client.post(url, follow=True)
+        self.assertRedirects(r, f"/donacije/{self.d.key}/")
+        self.assertContains(r, "abaz@example.com")
+        self.assertEqual(len(mail.outbox), 1)
+        m = mail.outbox[0]
+        self.assertEqual(m.to, ["abaz@example.com"])
+        self.assertEqual(m.reply_to, ["info@bicstl.com"])
+        self.assertIn(f"#{self.d.receipt_no}", m.subject)
+        self.assertIn("$210.00", m.body)
+        name, content, kind = m.attachments[0]
+        self.assertEqual((name, kind), (f"Uplatnica-{self.d.receipt_no}.pdf", "application/pdf"))
+        self.assertTrue(content.startswith(b"%PDF"))
+        a = Activity.objects.get(action="receipt_email")
+        self.assertEqual((a.ref, a.detail), (f"#{self.d.key}", "abaz@example.com"))
+        self.assertTrue(r.context["history"])       # shows on the receipt page
+
+    def test_without_email_setup_keeps_mail_program(self):
+        from django.core import mail
+        from django.test import override_settings
+
+        with override_settings(EMAIL_READY=False):
+            page = self.client.get(f"/donacije/{self.d.key}/")
+            self.assertContains(page, 'id="mailreceipt"')
+            self.assertNotContains(page, 'id="sendreceipt"')
+            r = self.client.post(f"/donacije/{self.d.key}/email/")
+        self.assertRedirects(r, f"/donacije/{self.d.key}/", fetch_redirect_response=False)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(self.client.get(f"/donacije/{self.d.key}/email/").status_code, 405)
+
+    def test_void_and_no_email_send_nothing(self):
+        from django.core import mail
+        from django.test import override_settings
+
+        lone, _p = family("Hasan Hasic", phone="+13145550199")
+        d2 = give(lone, "20")
+        core.void(self.d, "test")
+        with override_settings(EMAIL_READY=True):
+            for d in (self.d, d2):
+                page = self.client.get(f"/donacije/{d.key}/")
+                self.assertNotContains(page, 'id="sendreceipt"')
+                self.assertNotContains(page, 'id="mailreceipt"')
+                self.client.post(f"/donacije/{d.key}/email/")
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_entry_only_user_cannot_email_other_old_receipts(self):
+        from django.core import mail
+        from django.test import override_settings
+
+        Donation.objects.filter(pk=self.d.pk).update(created_at=self.d.created_at - dt.timedelta(days=3))
+        self.client.force_login(user("e", "don_enter"))
+        with override_settings(EMAIL_READY=True):
+            self.assertEqual(self.client.post(f"/donacije/{self.d.key}/email/").status_code, 404)
+        self.assertEqual(len(mail.outbox), 0)
+
+
 class ReportPageTests(TestCase):
     def setUp(self):
         self.h, _p = family("Abaz i Vezirka Beganovic")
@@ -1058,7 +1139,7 @@ class QaRoundTests(TestCase):
         self.client.force_login(user("reader", "poruke_view"))
         self.assertNotContains(self.client.get("/"), 'href="/compose/"')
         self.client.force_login(user("boss", superuser=True))
-        self.assertContains(self.client.get("/"), 'href="/compose/"')
+        self.assertContains(self.client.get("/lists/"), 'href="/compose/"')
 
     def test_statement_pdf_streams_and_empty_year_is_404(self):
         self.client.force_login(user("acct", "don_enter", "don_view", "don_admin", "ppl_view"))
@@ -1162,3 +1243,246 @@ class DonationFormContactTests(TestCase):
         self.post({"people": [{"id": op[0].pk, "phone": "314-555-0123", "phone2": "", "email": "", "email2": ""}]})
         op[0].refresh_from_db()
         self.assertEqual(op[0].phone, "+13145550199")
+
+
+class MenuAndPagesTests(TestCase):
+    """Donations first in the menu, Overview as the first page, Import under Donation settings."""
+
+    def test_overview_is_the_first_page(self):
+        boss = user("boss", superuser=True, staff=True)
+        self.client.force_login(boss)
+        self.assertRedirects(self.client.get("/"), "/donacije/", fetch_redirect_response=False)
+        self.assertEqual(self.client.get("/lists/").status_code, 200)        # Poruke lists have their own address
+        page = self.client.get("/donacije/").content.decode()
+        self.assertLess(page.index('href="/donacije/nova/"'), page.index('href="/lists/"'))    # Donations above Messages
+        self.assertIn("Postavke poruka", page)
+        self.assertIn("Dnevne uplate", page)
+        self.assertNotIn('href="/donacije/uvoz/" ', page)
+        self.client.logout()
+        r = self.client.post("/login/", {"username": "boss", "password": "x" * 12})
+        self.assertRedirects(r, "/", fetch_redirect_response=False)
+        # someone with Messages only still lands on the lists
+        self.client.force_login(user("reader", "poruke_view"))
+        self.assertEqual(self.client.get("/").status_code, 200)
+
+    def test_import_is_a_settings_tab(self):
+        self.client.force_login(user("adm", "don_admin"))
+        self.assertRedirects(self.client.get("/donacije/postavke/import/"), "/donacije/uvoz/", fetch_redirect_response=False)
+        page = self.client.get("/donacije/uvoz/")
+        self.assertContains(page, 'class="dn-tabs"')
+        self.assertContains(page, 'class="on" href="/donacije/uvoz/"')
+        self.assertContains(self.client.get("/donacije/postavke/"), 'href="/donacije/uvoz/"')
+
+    def test_receipt_page_and_daily_page(self):
+        h, _p = family()
+        d = give(h, "100")
+        self.client.force_login(user("v", "don_view", "don_enter"))
+        self.assertNotContains(self.client.get(f"/donacije/{d.key}/"), "<dt>Porezno odbitno</dt>")
+        daily = self.client.get("/donacije/dnevno/")
+        self.assertContains(daily, "<h1>Dnevne uplate</h1>")
+        self.assertNotContains(daily, 'name="cash"')
+
+    def test_new_calendar_types(self):
+        from kalendar.models import Event
+
+        self.assertTrue({"wedding", "akika", "dova"} <= set(Event.Kind.values))
+        self.client.force_login(user("cal", "cal_view", "cal_edit"))
+        page = self.client.get("/kalendar/")
+        for name in ("Vjenčanje", "Akika", "Dova"):
+            self.assertContains(page, name)
+
+
+class NewReportTests(TestCase):
+    def setUp(self):
+        from django.utils import translation
+
+        translation.activate("en")
+        self.addCleanup(translation.deactivate)
+        self.sadaka = Fund.objects.get(name__startswith="Sadaka")
+        self.vakuf = Fund.objects.get(name="Vakuf / Waqf")
+        self.h1, (self.dad, self.mom) = family("Senad i Amra Hodzic")
+        self.h2, (self.solo,) = family("Hasan Hasic", phone="+13145550199")
+        Person = self.dad.__class__
+        kid = Person.objects.create(first_name="Amar", last_name="Hodzic", birth_date=TODAY - dt.timedelta(days=365 * 8))
+        HouseholdMember.objects.create(household=self.h1, person=kid, role="child")
+        self.h1.address1, self.h1.city, self.h1.state, self.h1.zip = "1 Main St", "St. Louis", "MO", "63116"
+        self.h1.save()
+        self.dad.email = "senad@example.com"
+        self.dad.save()
+        y = TODAY.year
+        give(self.h1, "100", self.sadaka, dt.date(y, 1, 5))
+        give(self.h1, "50", self.vakuf, dt.date(y, 1, 20))
+        give(self.h2, "30", self.sadaka, dt.date(y, 2, 3))
+        give(self.h2, "400", Fund.objects.get(is_membership=True), dt.date(y - 1, 3, 1))
+
+    def test_by_date_has_funds_in_rows(self):
+        from .services import reports as rep
+
+        y = TODAY.year
+        r = rep.run("date", dt.date(y, 1, 1), dt.date(y, 2, 28), group="month")
+        self.assertEqual(r["head"], ["Fund", f"01/{y}", f"02/{y}", "Total"])
+        rows = {row[0]: row[1:] for row in r["rows"]}
+        self.assertEqual(rows[self.sadaka.name], [Decimal("100"), Decimal("30"), Decimal("130")])
+        self.assertEqual(rows[self.vakuf.name], [Decimal("50"), Decimal("0"), Decimal("50")])
+        self.assertEqual(r["foot"], ["Total", Decimal("150"), Decimal("30"), Decimal("180")])
+
+    def test_by_donor_grouped_by_fund(self):
+        from .services import reports as rep
+
+        y = TODAY.year
+        r = rep.run("donor", dt.date(y, 1, 1), dt.date(y, 12, 31), by_fund=True)
+        names = [row[0] for row in r["rows"]]
+        i = names.index(self.sadaka.name)
+        self.assertEqual(names[i + 1:i + 4], ["    Senad i Amra Hodzic", "    Hasan Hasic", f"{self.sadaka.name} — total"])
+        self.assertEqual(r["rows"][i + 3][5], Decimal("130"))
+        self.assertIn(i, r["bold"])
+        self.assertEqual(r["foot"][5], Decimal("180"))
+        self.assertEqual(r["foot"][0], "Total (2)")
+        self.client.force_login(user("v", "don_view"))
+        page = self.client.get(f"/donacije/izvjestaji/?kind=donor&preset=ytd&byfund=1")
+        self.assertContains(page, 'name="byfund" value="1" checked')
+
+    def test_detailed_list_grouped_by_fund(self):
+        from .services import reports as rep
+
+        y = TODAY.year
+        r = rep.run("detail", dt.date(y, 1, 1), dt.date(y, 12, 31), by_fund=True)
+        names = [str(row[0]) for row in r["rows"]]
+        i = names.index(self.sadaka.name)
+        self.assertIn(i, r["bold"])
+        self.assertEqual(names[i + 3], f"{self.sadaka.name} — total")
+        self.assertEqual(r["rows"][i + 3][6], Decimal("130"))
+        self.assertEqual(r["rows"][names.index(f"{self.vakuf.name} — total")][6], Decimal("50"))
+        self.assertEqual(r["foot"][6], Decimal("180"))
+        self.client.force_login(user("v2", "don_view"))
+        page = self.client.get("/donacije/izvjestaji/?kind=detail&preset=ytd&byfund=1")
+        self.assertContains(page, 'name="byfund" value="1" checked')
+
+    def test_contact_info_lists_adults(self):
+        from .services import reports as rep
+
+        both = rep.run("contacts", None, None, who="all")
+        names = [row[0] for row in both["rows"]]
+        self.assertEqual(sorted(names), ["Amra Hodzic", "Hasan Hasic", "Senad Hodzic"])      # the child is left out
+        senad = next(row for row in both["rows"] if row[0] == "Senad Hodzic")
+        self.assertEqual(senad[1], "1 Main St, St. Louis, MO 63116")
+        self.assertEqual(senad[3], "senad@example.com")
+        amra = next(row for row in both["rows"] if row[0] == "Amra Hodzic")
+        self.assertEqual(amra[2:], ["", ""])          # listed even with no phone or email
+        self.assertEqual([r[0] for r in rep.run("contacts", None, None, who="members_prev")["rows"]], ["Hasan Hasic"])
+        self.assertEqual(rep.run("contacts", None, None, who="members")["rows"], [])
+        self.assertEqual(len(rep.run("contacts", None, None, who="donors")["rows"]), 3)
+        self.assertEqual([r[0] for r in rep.run("contacts", None, None, who="donors_prev")["rows"]], ["Hasan Hasic"])
+        self.client.force_login(user("v", "don_view"))
+        page = self.client.get("/donacije/izvjestaji/?kind=contacts&who=all")
+        self.assertContains(page, "Senad Hodzic")
+        x = self.client.get("/donacije/izvjestaji/?kind=contacts&who=all&format=xlsx")
+        self.assertEqual(x["Content-Type"], "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+
+class ReadOnlyRecordTests(TestCase):
+    """A donor who passed away is kept (not hidden or emptied) and their records become read-only."""
+
+    def setUp(self):
+        from .models import Person
+
+        self.Person = Person
+        self.h, (self.p,) = family("Nesib Vereget", phone="+13145550177")
+        self.d = give(self.h, "100")
+        self.boss = user("boss", superuser=True)
+
+    def death(self, person, who=None):
+        return events.apply("death", person, dt.date(2026, 7, 20), {}, user=who or self.boss)
+
+    def test_last_member_dies_household_kept_read_only(self):
+        self.death(self.p)
+        self.h.refresh_from_db()
+        self.p.refresh_from_db()
+        self.assertTrue(self.p.is_deceased and self.p.locked)
+        self.assertTrue(self.h.locked)
+        self.assertFalse(self.h.is_active)
+        self.assertEqual(self.h.closed_reason, "Preminuo/la / deceased")
+        self.assertEqual([m.person for m in self.h.current_members()], [self.p])      # still in the household
+        self.assertEqual(self.h.donations.count(), 1)
+        self.client.force_login(self.boss)
+        found = self.client.get("/ljudi/?q=Vereget")
+        self.assertContains(found, "Nesib Vereget")                                   # a search finds it
+        page = self.client.get(f"/ljudi/d/{self.h.pk}/")
+        self.assertContains(page, "Samo za čitanje")
+        self.assertNotContains(page, f'href="/ljudi/d/{self.h.pk}/uredi/"')
+        self.assertContains(self.client.get(f"/donacije/porezne/{self.h.pk}/?year={self.d.date.year}"), "Vereget")   # statements still work
+
+    def test_one_of_two_dies(self):
+        h, (dad, mom) = family("Senad i Amra Hodzic")
+        self.death(dad)
+        h.refresh_from_db()
+        dad.refresh_from_db()
+        self.assertTrue(dad.locked)
+        self.assertFalse(h.locked)
+        self.assertTrue(h.is_active)
+        self.assertEqual([m.person for m in h.current_members()], [mom])
+
+    def test_read_only_blocks_every_change(self):
+        self.death(self.p)
+        self.client.force_login(self.boss)
+        hp, pp = f"/ljudi/d/{self.h.pk}/", f"/ljudi/o/{self.p.pk}/"
+        self.assertRedirects(self.client.get(f"{hp}uredi/"), hp, fetch_redirect_response=False)
+        self.client.post(f"{hp}uredi/", {"name": "Changed"})
+        self.assertRedirects(self.client.post(f"{hp}clan/", {"first_name": "New", "role": "child"}), hp, fetch_redirect_response=False)
+        self.assertRedirects(self.client.get(f"{pp}uredi/"), pp, fetch_redirect_response=False)
+        self.client.post(f"{pp}uredi/", {"first_name": "Changed", "last_name": "X"})
+        self.assertRedirects(self.client.get(f"{pp}dogadjaj/?kind=milestone"), pp, fetch_redirect_response=False)
+        r = self.client.post(f"/donacije/api/kontakt/{self.h.pk}/", data=json.dumps({"household": {"address1": "Somewhere 1"}}),
+                             content_type="application/json")
+        self.assertEqual(r.status_code, 400)
+        other, _p = family("Hasan Hasic", phone="+13145550199")
+        self.client.post("/ljudi/spoji/", {"h": [other.pk], "target": self.h.code, "go": "merge"})
+        self.h.refresh_from_db()
+        self.p.refresh_from_db()
+        other.refresh_from_db()
+        self.assertEqual((self.h.name, self.h.address1, self.p.first_name), ("Nesib Vereget", "", "Nesib"))
+        self.assertEqual(self.h.current_members().count(), 1)
+        self.assertIsNone(other.merged_into_id)
+        # donations still work
+        self.assertEqual(self.client.get(f"/donacije/nova/?household={self.h.pk}").status_code, 200)
+
+    def test_who_may_lock_and_unlock(self):
+        from .models import Activity
+
+        self.client.force_login(user("fam", "ppl_view", "ppl_private"))
+        self.client.post(f"/ljudi/d/{self.h.pk}/zakljucaj/", {"action": "lock", "reason": "na zahtjev porodice"})
+        self.h.refresh_from_db()
+        self.assertTrue(self.h.locked)
+        self.client.post(f"/ljudi/d/{self.h.pk}/zakljucaj/", {"action": "unlock", "reason": "x"})
+        self.h.refresh_from_db()
+        self.assertTrue(self.h.locked)                    # only an administrator unlocks
+        self.client.force_login(self.boss)
+        self.client.post(f"/ljudi/d/{self.h.pk}/zakljucaj/", {"action": "unlock", "reason": ""})
+        self.h.refresh_from_db()
+        self.assertTrue(self.h.locked)                    # a reason is required
+        self.client.post(f"/ljudi/d/{self.h.pk}/zakljucaj/", {"action": "unlock", "reason": "ispravka adrese"})
+        self.h.refresh_from_db()
+        self.assertFalse(self.h.locked)
+        self.assertEqual(list(Activity.objects.filter(ref=self.h.code, action__in=["household_lock", "household_unlock"])
+                              .order_by("at").values_list("action", flat=True)), ["household_lock", "household_unlock"])
+        self.client.force_login(user("viewer", "ppl_view"))
+        self.client.post(f"/ljudi/d/{self.h.pk}/zakljucaj/", {"action": "lock"})
+        self.h.refresh_from_db()
+        self.assertFalse(self.h.locked)                   # lock needs family details or donation admin rights
+
+    def test_restore_households_emptied_by_a_death(self):
+        import importlib
+
+        from django.apps import apps
+
+        # the state before this fix: membership ended on the date of death, household closed as "no members"
+        self.p.is_deceased, self.p.death_date = True, dt.date(2026, 7, 20)
+        self.p.save()
+        HouseholdMember.objects.filter(person=self.p).update(end_date=dt.date(2026, 7, 20))
+        Household.objects.filter(pk=self.h.pk).update(is_active=False, closed_reason="no members")
+        importlib.import_module("donacije.migrations.0019_read_only_records").restore_deceased_households(apps, None)
+        self.h.refresh_from_db()
+        self.p.refresh_from_db()
+        self.assertTrue(self.h.locked and self.p.locked)
+        self.assertEqual(self.h.closed_reason, "Preminuo/la / deceased")
+        self.assertEqual([m.person for m in self.h.current_members()], [self.p])

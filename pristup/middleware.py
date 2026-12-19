@@ -41,6 +41,8 @@ class ModuleAccessMiddleware:
         if p == NO_ACCESS:
             return None
         if p == "/":
+            if has_any(user, "don_enter", "don_view", "don_admin"):
+                return redirect("/donacije/")      # Overview first; Poruke lists are at /lists/
             if not has_any(user, "poruke_view", "poruke_replies"):
                 target = home_url(user)
                 return redirect(target if target and target != "/" else NO_ACCESS)

@@ -1,0 +1,2 @@
+{% load i18n %}<div class="head"><div class="grow"><h1>{% translate "Donation settings" %}</h1></div></div>
+<nav class="dn-tabs">{% for k, l in tabs %}<a class="{% if k == tab %}on{% endif %}" href="{% if k == 'import' %}{% url 'don_import' %}{% elif k == 'fundraising' %}{% url 'fundraising_settings' %}{% else %}{% url 'don_settings_tab' k %}{% endif %}">{{ l }}</a>{% endfor %}</nav>

@@ -49,6 +49,15 @@ so it runs fine against the same database.
 | `templates/base.html` | "Security and backups" menu item for administrators; red `SECURITY_WARN` line above the messages | backups not working must be visible |
 | `templates/registration/login.html` | "locked for 15 minutes" message when `request.login_locked` | lockout |
 | `requirements.txt` | `pyzipper`, `segno`, `requests` | encrypted ZIP, QR code, Google Drive |
+| `config/urls.py` | `lists/` → Poruke's `lists_home` (last, so `{% url 'lists' %}` now gives `/lists/`); `login/` uses `next_page="/"` | `/` opens the donations Overview for users with donation access; the lists page moved to `/lists/` |
+| `pristup/middleware.py`, `pristup/perms.py` | `/` → `/donacije/` for users with donation access; `home_url()` checks Donations first | Overview is everyone's first page (Messages-only users still land on the lists) |
+| `templates/base.html` | Donations section above Messages; brand links to `/`; Messages "Settings" is now "Message settings" | menu order |
+| `templates/poruke/settings.html` | title and heading "Message settings" | same name as in the menu |
+| `poruke/tests.py` | the lists page is checked at `/lists/` instead of `/` | the address moved |
+
+## Fundraising page (December 2026)
+
+`/fundraising` (public) and Donation settings → Fundraising live inside the `donacije` app, in `donacije/fundraising/`. No Poruke file was changed for it. It adds three tables (`donacije_fundraisingcampaign`, `…fundraisingstart`, `…fundraisingdonor`; migration `donacije/0018_fundraising`) and never writes to donations: totals are read from the receipts on every page load. Text alerts run in the existing background loop (`poruke.hooks.background_jobs`, registered in `donacije/apps.py`).
 
 Links from the new apps into Poruke's data (read-only for Poruke):
 

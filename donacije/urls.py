@@ -1,6 +1,7 @@
 from django.urls import path, re_path, register_converter
 from django.views.generic import RedirectView
 
+from .fundraising import views as fr
 from .views import admin, donations as don, people as ppl, portal, reports as rep
 
 
@@ -48,6 +49,8 @@ urlpatterns = [
     path("donacije/postavke/potpisnik/<int:pk>/", admin.signer_edit, name="don_signer_edit"),
     path("donacije/postavke/fond/novi/", admin.fund_edit, name="don_fund_new"),
     path("donacije/postavke/fond/<int:pk>/", admin.fund_edit, name="don_fund_edit"),
+    path("donacije/postavke/fundraising/", fr.settings_tab, name="fundraising_settings"),
+    path("donacije/postavke/fundraising/izvoz.<str:fmt>", fr.export, name="fundraising_export"),
     path("donacije/postavke/<str:tab>/", admin.settings_view, name="don_settings_tab"),
     path("donacije/api/donori/", don.donor_search, name="don_api_donors"),
     path("donacije/api/kontakt/<int:hid>/", don.donor_contact, name="don_api_contact"),
@@ -57,6 +60,7 @@ urlpatterns = [
     path("donacije/<rno:number>/ponisti/", don.void, name="don_void"),
     path("donacije/<rno:number>/obrisi/", don.delete, name="don_delete"),
     path("donacije/<rno:number>/sms/", don.sms, name="don_sms"),
+    path("donacije/<rno:number>/email/", don.email_receipt, name="don_receipt_send"),
     # People (staff)
     path("ljudi/", ppl.people_home, name="ppl"),
     path("ljudi/novo/", ppl.household_edit, name="ppl_household_new"),
@@ -68,6 +72,8 @@ urlpatterns = [
     path("ljudi/api/osobe/", ppl.person_search, name="ppl_api_people"),
     path("ljudi/d/<int:pk>/", ppl.household_detail, name="ppl_household"),
     path("ljudi/d/<int:pk>/uredi/", ppl.household_edit, name="ppl_household_edit"),
+    path("ljudi/d/<int:pk>/zakljucaj/", ppl.household_lock, name="ppl_household_lock"),
+    path("ljudi/o/<int:pk>/zakljucaj/", ppl.person_lock, name="ppl_person_lock"),
     path("ljudi/d/<int:pk>/clan/", ppl.member_add, name="ppl_member_add"),
     path("ljudi/clan/<int:pk>/uloga/", ppl.member_role, name="ppl_member_role"),
     path("ljudi/o/<int:pk>/", ppl.person_detail, name="ppl_person"),
@@ -75,6 +81,9 @@ urlpatterns = [
     path("ljudi/o/<int:pk>/spoji/", ppl.person_merge, name="ppl_person_merge"),
     path("ljudi/o/<int:pk>/dogadjaj/", ppl.life_event, name="ppl_event"),
     path("ljudi/dogadjaj/<int:pk>/obrisi/", ppl.event_delete, name="ppl_event_delete"),
+    # Fundraising page (public, no sign-in): settings are in Donation settings → Fundraising
+    path("fundraising/", fr.public, name="fundraising"),
+    path("fundraising/live/", fr.live, name="fundraising_live"),
     # Donor portal (public): last name + phone -> code by text. Lives at /donor/ (e.g. portal.bicstl.com/donor/).
     path("donor/", portal.start, name="portal"),
     path("donor/kod/", portal.code, name="portal_code"),

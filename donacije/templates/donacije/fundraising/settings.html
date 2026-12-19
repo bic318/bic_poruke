@@ -1,0 +1,108 @@
+{% extends "base.html" %}{% load i18n poruke_tags %}
+{% block title %}{% translate "Fundraising" %} · {% translate "Donation settings" %}{% endblock %}
+{% block content %}
+{% include "donacije/_settings_tabs.html" %}
+
+<div class="dn-flex fr-adm-top" style="flex-wrap:wrap;gap:10px;margin-bottom:14px">
+  <div class="grow">{% if c.enabled %}<span class="pill good">{% translate "Public page is on" %}</span>{% else %}<span class="pill muted">{% translate "Public page is off" %}</span>{% endif %}
+    {% if c.ended %}<span class="pill bad">{% translate "Campaign ended" %}</span>{% elif c.not_started %}<span class="pill neutral">{% translate "Not started yet" %}</span>{% endif %}
+    <span class="small muted">portal.bicstl.com/fundraising</span></div>
+  <a class="btn" href="{% url 'fundraising' %}?preview=1" target="_blank" rel="noopener">{% translate "Preview public page" %}</a>
+  {% if c.enabled %}<a class="btn" href="{% url 'fundraising' %}" target="_blank" rel="noopener">{% translate "Open public page" %}</a>{% endif %}
+</div>
+
+<div class="grid-stats">
+  <div class="stat"><div class="k">{% translate "Current total" %}</div><div class="v dn-num">{{ st.total_txt }}</div><div class="dn-sub">{{ st.pct_txt }} · {% translate "goal" %} {{ st.goal_txt }}</div></div>
+  <div class="stat"><div class="k">{% translate "Donations in the campaign" %}</div><div class="v dn-num">{{ st.donated_txt }}</div><div class="dn-sub">{% translate "Starting amount" %} {{ st.start_txt }}</div></div>
+  <div class="stat"><div class="k">{% translate "Remaining" %}</div><div class="v dn-num">{{ st.remaining_txt }}</div><div class="dn-sub">{% if st.exceeded %}{% blocktranslate with x=st.over_txt %}Goal exceeded by {{ x }}{% endblocktranslate %}{% elif st.reached %}{% translate "Goal reached" %}{% else %}&nbsp;{% endif %}</div></div>
+  <div class="stat"><div class="k">{% translate "Receipts · donors" %}</div><div class="v dn-num">{{ st.receipts }} · {{ st.donors }}</div><div class="dn-sub">{% translate "Average donation" %} {{ st.average_txt }}</div></div>
+</div>
+
+<form method="post" class="card pad" novalidate>{% csrf_token %}<input type="hidden" name="action" value="save">
+  {% if form.non_field_errors %}<div class="alert error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <h2>{% translate "Campaign" %}</h2>
+  <label class="dn-check"><input type="checkbox" name="c-enabled" {% if form.enabled.value %}checked{% endif %}> <span><b>{% translate "Public page on" %}</b><br><span class="small muted">{% translate "When off, visitors to /fundraising see a short notice that the page is not open." %}</span></span></label>
+  <div class="dn-grid2">
+    {% for f in form.main_fields %}
+    <div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}{% if f.name == 'goal' %} ({{ c.currency }}){% endif %}</label>{{ f }}{% for e in f.errors %}<span class="help dn-down">{{ e }}</span>{% endfor %}</div>
+    {% endfor %}
+  </div>
+  <div class="field"><label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>{{ form.description }}</div>
+
+  <h2 id="funds">{% translate "Funds counted toward the campaign" %}</h2>
+  <p class="small muted">{% translate "Only receipts in the ticked funds, dated between the start and end date, count. Void and deleted receipts never count, and in-kind gifts are left out. Ticking a main fund ticks its sub-funds too; you can untick any of them." %}</p>
+  {% for e in form.funds.errors %}<div class="alert error">{{ e }}</div>{% endfor %}
+  <div class="fr-funds">{% for f in form.fund_tree %}
+    <label class="dn-check{% if f.parent_id %} sub{% endif %}" style="{% if f.parent_id %}margin-left:28px;{% endif %}padding:4px 0"><input type="checkbox" name="c-funds" value="{{ f.pk }}" data-parent="{{ f.parent_id|default:'' }}" {% if f.pk in selected %}checked{% endif %}> <span>{{ f.name }}{% if not f.is_active %} <span class="pill muted">{% translate "inactive" %}</span>{% endif %}{% if not f.deductible %} <span class="pill muted">{% translate "not deductible" %}</span>{% endif %}</span></label>
+  {% endfor %}</div>
+
+  <h2>{% translate "What the public page shows" %}</h2>
+  <div class="dn-grid2">
+    {% for f in form.display_flags %}
+    <label class="dn-check"><input type="checkbox" name="{{ f.html_name }}" {% if f.value %}checked{% endif %}> <span>{{ f.label }}</span></label>
+    {% endfor %}
+    {% for f in form.display_fields %}
+    <div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<span class="help dn-down">{{ e }}</span>{% endfor %}</div>
+    {% endfor %}
+  </div>
+  <p class="small muted">{% translate "Donors appear by their household name unless you change it below (Donors on the page). Addresses, phones, emails and payment details are never shown." %}</p>
+
+  <h2>{% translate "Text alerts" %}</h2>
+  <p class="small muted">{% translate "Sent to the phones listed under Security and backups → Phones for security alerts. Each alert is sent once; changing the goal or the dates allows it again." %}</p>
+  <div class="dn-grid2">
+    {% for f in form.alert_flags %}
+    <label class="dn-check"><input type="checkbox" name="{{ f.html_name }}" {% if f.value %}checked{% endif %}> <span>{{ f.label }}</span></label>
+    {% endfor %}
+    <div class="field"><label for="{{ form.alert_ending_days.id_for_label }}">{{ form.alert_ending_days.label }}</label>{{ form.alert_ending_days }}{% for e in form.alert_ending_days.errors %}<span class="help dn-down">{{ e }}</span>{% endfor %}</div>
+  </div>
+  <p class="small muted">{% translate "After the end date the page shows that the campaign has ended; it keeps showing the final total. To extend the campaign, change the end date." %}</p>
+  <button class="btn pri" type="submit">{% translate "Save changes" %}</button>
+</form>
+
+<div>
+  <div class="card pad" id="start">
+    <h2>{% translate "Starting amount" %}</h2>
+    <p>{% blocktranslate with a=c.start_amount|money %}Now: <b>{{ a }}</b>{% endblocktranslate %}{% if c.start_amount_date %} · {{ c.start_amount_date|date:"m/d/Y" }}{% endif %}{% if c.start_amount_note %} · {{ c.start_amount_note }}{% endif %}</p>
+    <p class="small muted">{% translate "Money collected before the campaign dates. It is added to the total but kept apart from the receipts." %}</p>
+    <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="start">
+      <div class="dn-grid2">{% for f in start_form %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.help_text %}<span class="help">{{ f.help_text }}</span>{% endif %}{% for e in f.errors %}<span class="help dn-down">{{ e }}</span>{% endfor %}</div>{% endfor %}</div>
+      <button class="btn" type="submit">{% translate "Change starting amount" %}</button></form>
+    {% if adjustments %}<h3 style="margin-top:18px">{% translate "History" %}</h3>
+    <div class="tbl-wrap"><table class="tbl small"><thead><tr><th>{% translate "When" %}</th><th>{% translate "Who" %}</th><th class="num">{% translate "From" %}</th><th class="num">{% translate "To" %}</th><th>{% translate "Reason" %}</th></tr></thead>
+      <tbody>{% for a in adjustments %}<tr><td class="nowrap">{{ a.at|date:"m/d/Y H:i" }}</td><td>{{ a.by.get_username|default:"—" }}</td><td class="num">{{ a.old_amount|money }}</td><td class="num">{{ a.new_amount|money }}</td><td>{{ a.reason }}{% if a.note %} <span class="muted">· {{ a.note }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  </div>
+  <div class="card pad" id="check">
+    <h2>{% translate "Check against the donation records" %}</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>{% translate "Fund" %}</th><th class="num">{% translate "Receipts" %}</th><th class="num">{% translate "Total" %}</th></tr></thead>
+      <tbody>{% for r in by_fund %}<tr><td><a href="{% url 'don_reports' %}?kind=detail&amp;preset=custom&amp;fund={{ r.fund.pk }}{% if c.start_date %}&amp;start={{ c.start_date|date:'Y-m-d' }}{% endif %}{% if c.end_date %}&amp;end={{ c.end_date|date:'Y-m-d' }}{% endif %}" title="{% translate 'Open these receipts in Reports → Detailed list' %}">{{ r.fund.path }}</a></td><td class="num">{{ r.receipts }}</td><td class="num">{{ r.total|money }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="dn-empty">{% translate "No funds chosen yet." %}</td></tr>{% endfor %}</tbody>
+      {% if by_fund %}<tfoot><tr><td><b>{% translate "Donations in the campaign" %}</b></td><td class="num"><b>{{ st.receipts }}</b></td><td class="num"><b>{{ st.donated|money }}</b></td></tr>
+        <tr><td>{% translate "Starting amount" %}</td><td></td><td class="num">{{ st.start|money }}</td></tr>
+        <tr><td><b>{% translate "Current total" %}</b></td><td></td><td class="num"><b>{{ st.total|money }}</b></td></tr></tfoot>{% endif %}</table></div>
+    <p class="small muted">{% translate "A receipt split over two chosen funds is counted once, with each part under its fund. Reports → Detailed list may include sub-funds you did not tick." %}</p>
+    <a class="btn" href="{% url 'fundraising_export' 'xlsx' %}">{% translate "Download Excel" %}</a> <a class="btn" href="{% url 'fundraising_export' 'csv' %}">CSV</a>
+  </div>
+</div>
+
+<form method="post" class="card" id="donors">{% csrf_token %}<input type="hidden" name="action" value="donors">
+  <div class="pad"><h2 style="margin:0">{% translate "Donors on the page" %}</h2>
+    <p class="small muted" style="margin:6px 0 0">{% translate "Everyone who gave to the campaign, largest first. Tick “Anonymous” for donors who don't want to be named (they still count toward the goal), hide amounts on request, or type the name they prefer." %}{% if anon_receipts %} {% blocktranslate count n=anon_receipts %}{{ n }} receipt has no household and shows as anonymous.{% plural %}{{ n }} receipts have no household and show as anonymous.{% endblocktranslate %}{% endif %}</p></div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>{% translate "Household" %}</th><th class="num">{% translate "Total" %}</th><th>{% translate "Shown as" %}</th><th>{% translate "Public name" %}</th><th>{% translate "Anonymous" %}</th><th>{% translate "Hide amounts" %}</th></tr></thead>
+    <tbody>{% for r in donor_rows %}<tr><td><input type="hidden" name="hid" value="{{ r.h.pk }}"><a href="{% url 'ppl_household' r.h.pk %}">{{ r.h.name }}</a> <span class="muted small">{{ r.h.code }}</span></td><td class="num">{{ r.amount|money }}</td><td class="small">{{ r.shown }}</td>
+      <td><label class="sr-only" for="name_{{ r.h.pk }}">{% translate "Public name" %}</label><input type="text" id="name_{{ r.h.pk }}" name="name_{{ r.h.pk }}" value="{{ r.pref.public_name|default:'' }}" maxlength="80" placeholder="{{ r.h.name }}"></td>
+      <td><input type="checkbox" name="anon_{{ r.h.pk }}" value="1" aria-label="{% translate 'Anonymous' %}: {{ r.h.name }}" {% if r.pref.hide_name %}checked{% endif %}></td>
+      <td><input type="checkbox" name="noamt_{{ r.h.pk }}" value="1" aria-label="{% translate 'Hide amounts' %}: {{ r.h.name }}" {% if r.pref.hide_amount %}checked{% endif %}></td></tr>
+    {% empty %}<tr><td colspan="6" class="dn-empty">{% translate "Nobody has given to the campaign yet." %}</td></tr>{% endfor %}</tbody></table></div>
+  {% if donor_rows %}<div class="pad"><button class="btn pri" type="submit">{% translate "Save donor display" %}</button></div>{% endif %}
+</form>
+
+{% if history %}<div class="card pad"><h2>{% translate "Change history" %}</h2>{% for a in history %}<div class="small" style="padding:3px 0">{{ a.at|date:"m/d/Y H:i" }} · {{ a.user.get_username|default:"—" }} · {{ a.action }} · {{ a.detail }}</div>{% endfor %}</div>{% endif %}
+{% endblock %}
+{% block scripts %}<script>
+(() => {   // ticking a main fund ticks its sub-funds
+  document.querySelectorAll('input[name="c-funds"]').forEach(box => box.addEventListener("change", () => {
+    if (box.dataset.parent) return;
+    document.querySelectorAll(`input[name="c-funds"][data-parent="${box.value}"]`).forEach(k => { k.checked = box.checked; });
+  }));
+})();
+</script>{% endblock %}

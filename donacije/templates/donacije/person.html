@@ -2,9 +2,12 @@
 {% block title %}{{ p.display_name }}{% endblock %}
 {% block content %}
 <div class="head"><div class="grow"><div class="small">{% if h %}<a href="{% url 'ppl_household' h.pk %}">← {{ h.name }}</a>{% else %}<a href="{% url 'ppl' %}">← {% translate "Households" %}</a>{% endif %}</div>
-  <h1>{{ p.display_name }} <span class="muted" style="font-size:16px">{{ p.code }}</span>{% if p.is_deceased %} <span class="pill off">☪︎ {{ p.death_date|date:"m/d/Y" }}</span>{% endif %}{% if p.moved_away %} <span class="pill muted">{% translate "Moved away" %}</span>{% endif %}</h1>
+  <h1>{{ p.display_name }} <span class="muted" style="font-size:16px">{{ p.code }}</span>{% if p.is_deceased %} <span class="pill off">☪︎ {{ p.death_date|date:"m/d/Y" }}</span>{% endif %}{% if p.moved_away %} <span class="pill muted">{% translate "Moved away" %}</span>{% endif %}{% if read_only %} <span class="pill warn">🔒 {% translate "Read-only" %}</span>{% endif %}</h1>
   <p>{% if private and p.age is not None %}{% blocktranslate with a=p.age %}{{ a }} years{% endblocktranslate %} · {% endif %}{{ p.phone_display }}{% if p.email %} · {{ p.email }}{% endif %}</p></div>
-  <div class="actions"><a class="btn" href="{% url 'ppl_person_edit' p.pk %}">{% translate "Edit" %}</a>{% if private %}<a class="btn" href="{% url 'ppl_person_merge' p.pk %}">{% translate "Duplicate? Merge…" %}</a>{% endif %}{% if private %}<a class="btn pri" href="{% url 'ppl_event' p.pk %}">+ {% translate "Life event" %}</a>{% endif %}</div></div>
+  <div class="actions">{% if not read_only %}<a class="btn" href="{% url 'ppl_person_edit' p.pk %}">{% translate "Edit" %}</a>{% if private %}<a class="btn" href="{% url 'ppl_person_merge' p.pk %}">{% translate "Duplicate? Merge…" %}</a>{% endif %}{% if private %}<a class="btn pri" href="{% url 'ppl_event' p.pk %}">+ {% translate "Life event" %}</a>{% endif %}{% endif %}</div></div>
+{% if read_only %}<div class="dn-hint warn">🔒 {% if p.locked %}{% translate "This record is read-only and can't be changed." %}{% else %}{% translate "This person's household is read-only, so their record can't be changed." %}{% endif %}
+  {% if p.locked and user.is_superuser %}<form method="post" action="{% url 'ppl_person_lock' p.pk %}" class="dn-flex" style="gap:8px;margin-top:8px">{% csrf_token %}<input type="hidden" name="action" value="unlock"><label class="sr-only" for="unlock-why">{% translate "Why unlock?" %}</label><input type="text" id="unlock-why" name="reason" required maxlength="200" placeholder="{% translate 'Why unlock?' %}"><button class="btn sm" type="submit">{% translate "Unlock (allow changes)" %}</button></form>{% endif %}</div>
+{% elif may_lock %}<form method="post" action="{% url 'ppl_person_lock' p.pk %}" style="margin:-6px 0 12px" onsubmit="return confirm('{% filter escapejs %}{% translate "Make this record read-only? Only an administrator can unlock it." %}{% endfilter %}')">{% csrf_token %}<input type="hidden" name="action" value="lock"><button class="btn sm" type="submit">🔒 {% translate "Make read-only" %}</button></form>{% endif %}
 <div class="two">
   <div class="a dn-section">
     {% if tree %}<div class="card pad"><h2>{% translate "Family" %}</h2><div class="dn-tree">
@@ -15,9 +18,9 @@
       {% if tree.grandchildren %}<div class="lbl">{% translate "Grandchildren" %}</div><div class="gen">{% for x in tree.grandchildren %}{% include "donacije/_pcard.html" %}{% endfor %}</div>{% endif %}
     </div><p class="small muted" style="margin:12px 0 0">{% translate "People in other households stay linked: a child who moved out still shows here, with their own household." %}</p></div>{% endif %}
     {% if private %}<div class="card pad"><div class="dn-flex"><h2 class="grow" style="margin:0">{% translate "Life events" %}</h2></div>
-      <div class="dn-kinds" style="margin:10px 0 14px">{% for k, l in kinds %}<a class="chip" href="{% url 'ppl_event' p.pk %}?kind={{ k }}">{{ l }}</a>{% endfor %}</div>
+      {% if not read_only %}<div class="dn-kinds" style="margin:10px 0 14px">{% for k, l in kinds %}<a class="chip" href="{% url 'ppl_event' p.pk %}?kind={{ k }}">{{ l }}</a>{% endfor %}</div>{% endif %}
       <ul class="dn-timeline">{% for e in events %}<li><div class="when">{{ e.date|date:"m/d/Y" }} · {{ e.get_kind_display }}{% if e.source %} · {{ e.source }}{% endif %}</div><b>{{ e.label }}</b>{% if e.related %} — <a href="{% url 'ppl_person' e.related.pk %}">{{ e.related.display_name }}</a>{% endif %}{% if e.note %}<div class="small muted">{{ e.note }}</div>{% endif %}
-        <form method="post" action="{% url 'ppl_event_delete' e.pk %}" style="display:inline" onsubmit="return confirm('{% translate "Remove from the timeline?" %}')">{% csrf_token %}<button class="btn sm" style="min-height:26px;padding:0 8px;margin-top:4px">{% translate "Remove" %}</button></form></li>
+        {% if not read_only %}<form method="post" action="{% url 'ppl_event_delete' e.pk %}" style="display:inline" onsubmit="return confirm('{% translate "Remove from the timeline?" %}')">{% csrf_token %}<button class="btn sm" style="min-height:26px;padding:0 8px;margin-top:4px">{% translate "Remove" %}</button></form>{% endif %}</li>
       {% empty %}<li class="muted">{% translate "Nothing recorded yet." %}</li>{% endfor %}</ul></div>{% endif %}
   </div>
   <div class="b dn-section">

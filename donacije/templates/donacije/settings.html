@@ -1,8 +1,7 @@
 {% extends "base.html" %}{% load i18n poruke_tags %}
 {% block title %}{% translate "Donation settings" %}{% endblock %}
 {% block content %}
-<div class="head"><div class="grow"><h1>{% translate "Donation settings" %}</h1></div></div>
-<nav class="dn-tabs">{% for k, l in tabs %}<a class="{% if k == tab %}on{% endif %}" href="{% url 'don_settings_tab' k %}">{{ l }}</a>{% endfor %}</nav>
+{% include "donacije/_settings_tabs.html" %}
 {% if tab == 'org' %}
 <form method="post" enctype="multipart/form-data" class="two">{% csrf_token %}
   <div class="a card pad">{{ form.non_field_errors }}<div class="dn-grid2">{% for field in form %}{% if field.name != 'logo_file' and field.name != 'seal_file' %}{% include "poruke/_field.html" %}{% endif %}{% endfor %}</div>

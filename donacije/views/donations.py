@@ -20,8 +20,8 @@ from django.utils import timezone
 
 from poruke.services.phones import display as phone_display
 
-from ..models import Activity, DailyCount, DonSettings, Donation, DonationLine, Fund, Household, Person, Signer
-from ..services import core, docs, membership, people as ppl
+from ..models import Activity, DonSettings, Donation, DonationLine, Fund, Household, Person, Signer
+from ..services import core, docs, mailer, membership, people as ppl
 from .common import can, need, parse_date
 
 
@@ -273,8 +273,29 @@ def detail(request, number):
         "nav": "don_all", "d": d, "lines": d.lines.select_related("fund", "fund__parent"),
         "mailto": f"mailto:{quote(to)}?subject={quote(subject)}&body={quote(body)}", "email_to": to,
         "sms_people": phones, "sms_text": docs.sms_receipt_text(d), "history": history,
-        "can_admin": can(request, "don_admin"),
+        "can_admin": can(request, "don_admin"), "email_ready": mailer.ready(),
     })
+
+
+@need("don_enter", "don_view")
+@require_POST
+def email_receipt(request, number):
+    """Sends the receipt PDF from the site (when email is set up); the Mail-program link stays as the fallback."""
+    d = _get(number)
+    _check_enter_only(request, d)
+    if not mailer.ready():
+        messages.error(request, _("Email isn't set up for the site yet (EMAIL_HOST and the other email settings on Render)."))
+        return redirect("don_detail", number=d.key)
+    try:
+        to = mailer.send_receipt(d, request.user)
+    except ValueError as e:
+        messages.error(request, _("A void receipt can't be emailed.") if str(e) == "void"
+                       else _("This donor has no email address."))
+    except Exception as e:     # SMTP problems: show them, don't crash
+        messages.error(request, _("The email could not be sent: %(e)s") % {"e": str(e)[:300]} + " " + mailer.explain(e))
+    else:
+        messages.success(request, _("Receipt #%(n)s (PDF) emailed to %(to)s.") % {"n": d.receipt_no, "to": ", ".join(to)})
+    return redirect("don_detail", number=d.key)
 
 
 @need("don_enter", "don_view")
@@ -483,26 +504,10 @@ def daily(request, day=None):
         for ln in r.lines.all():
             k = ln.fund.path
             by_fund[k] = by_fund.get(k, Decimal("0")) + ln.amount
-    cash = sum((r.total for r in active if r.method.lower().startswith("cash")), Decimal("0"))
-    checks = sum((r.total for r in active if r.is_check), Decimal("0"))
-    count = DailyCount.objects.filter(date=d).first()
-    if request.method == "POST":
-        count = count or DailyCount(date=d)
-        for f in ("cash", "checks"):
-            setattr(count, f, core.parse_amount(request.POST.get(f, "")))
-        count.counted_by = request.POST.get("counted_by", "")[:80]
-        count.verified_by = request.POST.get("verified_by", "")[:80]
-        count.slip = request.POST.get("slip", "")[:40]
-        count.save()
-        messages.success(request, _("Count saved."))
-        return redirect("don_daily_day", day=d.isoformat())
     return render(request, "donacije/daily.html", {
         "nav": "don_daily", "day": d, "prev": d - dt.timedelta(days=1), "next": d + dt.timedelta(days=1), "today": timezone.localdate(),
         "rows": rows, "total": sum((r.total for r in active), Decimal("0")), "n": len(active),
         "by_method": sorted(by_method.items(), key=lambda kv: -kv[1][1]), "by_fund": sorted(by_fund.items(), key=lambda kv: -kv[1]),
-        "cash": cash, "checks": checks, "count": count,
-        "cash_diff": (count.cash - cash) if count and count.cash is not None else None,
-        "check_diff": (count.checks - checks) if count and count.checks is not None else None,
         "print": request.GET.get("print") == "1",
     })
 
@@ -623,6 +628,9 @@ def donor_contact(request, hid):
         data = json.loads(request.body or b"{}")
     except ValueError:
         return JsonResponse({"errors": {"": [_("Something went wrong. Try again.")]}}, status=400)
+    if h.read_only:
+        return JsonResponse({"errors": {"": [_("%(name)s is read-only, so nothing was changed. An administrator can unlock it on its page.")
+                                              % {"name": h.name}]}}, status=400)
     hform = ContactAddressForm({f: str((data.get("household") or {}).get(f, getattr(h, f) or "")) for f in ContactAddressForm.Meta.fields},
                                instance=Household.objects.get(pk=h.pk))
     sent = {str(x.get("id")): x for x in data.get("people") or [] if isinstance(x, dict)}

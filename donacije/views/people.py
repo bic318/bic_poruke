@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 
 from ..models import Activity, Category, Donation, Household, HouseholdMember, LifeEvent, Person, PortalRequest
 from ..services import events, membership, people as ppl
-from .common import can, need, parse_date
+from .common import read_only_stop, can, need, parse_date
 
 
 class HouseholdForm(forms.ModelForm):
@@ -78,7 +78,7 @@ def people_home(request):
         qs = Household.objects.filter(pk__in=ids)
     else:
         qs = Household.objects.all()
-    if show == "active":
+    if show == "active" and not q:      # a search finds closed households too (e.g. a deceased donor's)
         qs = qs.filter(is_active=True)
     elif show == "closed":
         qs = qs.filter(is_active=False)
@@ -122,6 +122,8 @@ def merge_households(request):
     roles = {int(k[5:]): v for k, v in request.POST.items() if k.startswith("role_") and k[5:].isdigit()
              and v in dict(HouseholdMember.Role.choices)}
     if request.method == "POST" and request.POST.get("go") == "merge" and target and sources:
+        if stop := read_only_stop(request, target, *sources, back=f"/ljudi/d/{target.pk}/"):
+            return stop
         n, p = merge.merge(sources, target, request.user, roles=roles)
         messages.success(request, _("Moved %(n)s donations and %(p)s people into %(t)s. The old households are closed and marked “merged”.")
                          % {"n": n, "p": p, "t": target.name})
@@ -152,7 +154,8 @@ def household_detail(request, pk):
         "nav": "ppl", "h": h, "current": current, "past": past, "donations": donations[:15] if show_money else [],
         "years": sorted(years.values(), key=lambda g: -g["date__year"]) if show_money else [],
         "member_years": membership.member_years(h) if show_money else {}, "show_money": show_money,
-        "events": events_, "private": can(request, "ppl_private"), "roles": HouseholdMember.Role.choices,
+        "events": events_, "private": can(request, "ppl_private"), "roles": None if h.locked else HouseholdMember.Role.choices,
+        "may_lock": _may_lock(request),
         "head_p": next((m.person for m in current if m.role == "head"), None),
         "spouse_p": next((m.person for m in current if m.role == "spouse"), None),
         "requests": PortalRequest.objects.filter(household=h, status="pending") if can(request, "ppl_review") else [],
@@ -162,6 +165,8 @@ def household_detail(request, pk):
 @need("ppl_view", "ppl_private")
 def household_edit(request, pk=None):
     h = get_object_or_404(Household, pk=pk) if pk else Household()
+    if pk and (stop := read_only_stop(request, h, back=f"/ljudi/d/{h.pk}/")):
+        return stop
     form = HouseholdForm(request.POST or None, instance=h, private=can(request, "ppl_private"))
     if request.method == "POST" and form.is_valid():
         h = form.save()
@@ -183,10 +188,14 @@ def household_edit(request, pk=None):
 def member_add(request, pk):
     """Add a person to a household (new person or an existing one)."""
     h = get_object_or_404(Household, pk=pk)
+    if stop := read_only_stop(request, h, back=f"/ljudi/d/{h.pk}/"):
+        return stop
     form = PersonForm(request.POST or None, private=can(request, "ppl_private"))
     if request.method == "POST":
         role = request.POST.get("role", "other")
         existing = Person.objects.filter(pk=request.POST.get("existing") or 0).first()
+        if stop := read_only_stop(request, existing, back=f"/ljudi/d/{h.pk}/"):
+            return stop
         if existing:
             for m in existing.memberships.filter(end_date__isnull=True):
                 m.end_date = timezone.localdate()
@@ -213,6 +222,8 @@ def member_add(request, pk):
 def member_role(request, pk):
     """Change someone's role in the household (e.g. Other → Child). Links them to the parents/spouse."""
     m = get_object_or_404(HouseholdMember, pk=pk, end_date__isnull=True)
+    if stop := read_only_stop(request, m.household, m.person, back=f"/ljudi/d/{m.household_id}/"):
+        return stop
     role = request.POST.get("role", "")
     if role not in dict(HouseholdMember.Role.choices):
         return redirect("ppl_household", pk=m.household_id)
@@ -268,7 +279,8 @@ def person_detail(request, pk):
                 "siblings": once(p.siblings()), "children": children, "grandchildren": grandchildren}
     homes = p.memberships.select_related("household").order_by("-end_date", "-start_date")
     return render(request, "donacije/person.html", {
-        "nav": "ppl", "p": p, "h": h, "private": private, "tree": tree, "homes": homes,
+        "nav": "ppl", "p": p, "h": h, "private": private, "tree": tree, "homes": homes, "read_only": p.read_only,
+        "may_lock": _may_lock(request),
         "events": p.events.select_related("related") if private else [],
         "kinds": LifeEvent.Kind.choices, "lists": p.contact.memberships.select_related("contact_list") if p.contact_id else [],
         "donations": p.donations.filter(status="active")[:10] if (can(request, "don_view")) else [],
@@ -278,6 +290,8 @@ def person_detail(request, pk):
 @need("ppl_view", "ppl_private")
 def person_edit(request, pk):
     p = get_object_or_404(Person, pk=pk)
+    if stop := read_only_stop(request, p, back=f"/ljudi/o/{p.pk}/"):
+        return stop
     form = PersonForm(request.POST or None, instance=p, private=can(request, "ppl_private"))
     m = p.membership()
     if request.method == "POST" and form.is_valid():
@@ -314,6 +328,8 @@ def person_merge(request, pk):
             keep_id = max((p, other), key=score).pk
         keep, dup = (p, other) if keep_id == p.pk else (other, p)
         if request.method == "POST" and request.POST.get("go") == "merge":
+            if stop := read_only_stop(request, keep, dup, back=f"/ljudi/o/{p.pk}/"):
+                return stop
             empty_homes = [m.household for m in dup.memberships.filter(end_date__isnull=True).select_related("household")
                            if m.household.current_members().count() == 1 and not keep.memberships.filter(household=m.household).exists()]
             out = merge.merge_people(dup, keep, request.user)
@@ -325,6 +341,10 @@ def person_merge(request, pk):
             return redirect("ppl_person", pk=keep.pk)
         ctx.update(keep=keep, dup=dup, pv=merge.person_preview(dup, keep))
     return render(request, "donacije/person_merge.html", ctx)
+
+
+class ReadOnlyRecord(Exception):
+    pass
 
 
 def _event_data(post, kind):
@@ -345,6 +365,8 @@ def _event_data(post, kind):
 @need("ppl_private")
 def life_event(request, pk):
     p = get_object_or_404(Person, pk=pk)
+    if stop := read_only_stop(request, p, back=f"/ljudi/o/{p.pk}/"):
+        return stop
     kind = request.POST.get("kind") or request.GET.get("kind") or "milestone"
     if kind not in dict(LifeEvent.Kind.choices):
         kind = "milestone"
@@ -375,6 +397,8 @@ def life_event(request, pk):
 def event_delete(request, pk):
     ev = get_object_or_404(LifeEvent, pk=pk)
     person = ev.person
+    if stop := read_only_stop(request, person, back=f"/ljudi/o/{person.pk}/"):
+        return stop
     Activity.log(request.user, "life_event_delete", person.code, ev.label)
     ev.delete()
     messages.success(request, _("Removed the event from the timeline. Changes it made to the records stay; edit them if needed."))
@@ -396,7 +420,11 @@ def review_action(request, pk):
     r = get_object_or_404(PortalRequest, pk=pk, status="pending")
     act = request.POST.get("action")
     if act == "approve":
-        _apply_request(r, request)
+        try:
+            _apply_request(r, request)
+        except ReadOnlyRecord:
+            messages.error(request, _("This record is read-only, so the update was not applied. An administrator can unlock it first."))
+            return redirect("ppl_review")
         r.status = "approved"
         messages.success(request, _("Approved and saved."))
     elif act == "decline":
@@ -414,6 +442,8 @@ def review_action(request, pk):
 
 def _apply_request(r, request):
     d = r.data or {}
+    if (r.household and r.household.read_only) or (r.person and r.person.read_only):
+        raise ReadOnlyRecord
     if r.kind == "address" and r.household:
         h = r.household
         for f in ("address1", "address2", "city", "state", "zip"):
@@ -484,3 +514,63 @@ def person_search(request):
     return JsonResponse({"results": [{"id": p.pk, "name": p.display_name, "phone": p.phone_display,
                                       "household": p.household.name if p.household else ""}
                                      for p in ppl.search_people(request.GET.get("q", ""), 10)]})
+
+
+def _may_lock(request):
+    return can(request, "ppl_private") or can(request, "don_admin")
+
+
+@need("ppl_view", "ppl_private")
+@require_POST
+def household_lock(request, pk):
+    """Make a household read-only, or (administrators only) unlock it. Logged."""
+    h = get_object_or_404(Household, pk=pk)
+    reason = (request.POST.get("reason") or "").strip()[:200]
+    if request.POST.get("action") == "unlock":
+        if not request.user.is_superuser:
+            messages.error(request, _("Only an administrator can unlock a read-only record."))
+            return redirect("ppl_household", pk=h.pk)
+        if not reason:
+            messages.error(request, _("Write why it is unlocked."))
+            return redirect("ppl_household", pk=h.pk)
+        h.locked, h.locked_reason, h.locked_at, h.locked_by = False, "", None, None
+        h.save(update_fields=["locked", "locked_reason", "locked_at", "locked_by", "updated_at"])
+        Activity.log(request.user, "household_unlock", h.code, reason)
+        messages.success(request, _("%(h)s can be changed again.") % {"h": h.name})
+    else:
+        if not _may_lock(request):
+            messages.error(request, _("You don't have access to that page. Ask the administrator."))
+            return redirect("ppl_household", pk=h.pk)
+        h.locked, h.locked_reason, h.locked_at, h.locked_by = True, reason, timezone.now(), request.user
+        h.save(update_fields=["locked", "locked_reason", "locked_at", "locked_by", "updated_at"])
+        Activity.log(request.user, "household_lock", h.code, reason)
+        messages.success(request, _("%(h)s is now read-only.") % {"h": h.name})
+    return redirect("ppl_household", pk=h.pk)
+
+
+@need("ppl_view", "ppl_private")
+@require_POST
+def person_lock(request, pk):
+    """Make one person read-only (e.g. deceased), or (administrators only) unlock them. Logged."""
+    p = get_object_or_404(Person, pk=pk)
+    reason = (request.POST.get("reason") or "").strip()[:200]
+    if request.POST.get("action") == "unlock":
+        if not request.user.is_superuser:
+            messages.error(request, _("Only an administrator can unlock a read-only record."))
+            return redirect("ppl_person", pk=p.pk)
+        if not reason:
+            messages.error(request, _("Write why it is unlocked."))
+            return redirect("ppl_person", pk=p.pk)
+        p.locked = False
+        p.save(update_fields=["locked", "updated_at"])
+        Activity.log(request.user, "person_unlock", p.code, reason)
+        messages.success(request, _("%(h)s can be changed again.") % {"h": p.display_name})
+    else:
+        if not _may_lock(request):
+            messages.error(request, _("You don't have access to that page. Ask the administrator."))
+            return redirect("ppl_person", pk=p.pk)
+        p.locked = True
+        p.save(update_fields=["locked", "updated_at"])
+        Activity.log(request.user, "person_lock", p.code, reason)
+        messages.success(request, _("%(h)s is now read-only.") % {"h": p.display_name})
+    return redirect("ppl_person", pk=p.pk)

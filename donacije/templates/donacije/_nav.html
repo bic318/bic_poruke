@@ -1,10 +1,9 @@
 {% load i18n %}<div class="nav-sec">{% translate "Donations" %}</div>
 <a class="nav {% if nav == 'don_home' %}on{% endif %}" href="{% url 'don_home' %}">{% translate "Overview" %}</a>
 {% if ACCESS.don_enter %}<a class="nav {% if nav == 'don_new' %}on{% endif %}" href="{% url 'don_new' %}">{% translate "New donation" %}</a>
-<a class="nav {% if nav == 'don_daily' %}on{% endif %}" href="{% url 'don_daily' %}">{% translate "Today's donations" %}</a>{% endif %}
+<a class="nav {% if nav == 'don_daily' %}on{% endif %}" href="{% url 'don_daily' %}">{% translate "Daily donations" %}</a>{% endif %}
 {% if ACCESS.don_view %}<a class="nav {% if nav == 'don_all' %}on{% endif %}" href="{% url 'don_all' %}">{% translate "All donations" %}</a>
 <a class="nav {% if nav == 'don_members' %}on{% endif %}" href="{% url 'don_members' %}">{% translate "Members" %}</a>
 <a class="nav {% if nav == 'don_reports' %}on{% endif %}" href="{% url 'don_reports' %}">{% translate "Reports" %}</a>
 <a class="nav {% if nav == 'don_tax' %}on{% endif %}" href="{% url 'don_tax' %}">{% translate "Tax statements" %}</a>{% endif %}
-{% if ACCESS.don_admin %}<a class="nav {% if nav == 'don_import' %}on{% endif %}" href="{% url 'don_import' %}">{% translate "Import" %}</a>
-<a class="nav {% if nav == 'don_settings' %}on{% endif %}" href="{% url 'don_settings' %}">{% translate "Donation settings" %}</a>{% endif %}
+{% if ACCESS.don_admin %}<a class="nav {% if nav == 'don_settings' %}on{% endif %}" href="{% url 'don_settings' %}">{% translate "Donation settings" %}</a>{% endif %}

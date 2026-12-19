@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load i18n %}
-{% block title %}{% translate "Settings" %}{% endblock %}
+{% block title %}{% translate "Message settings" %}{% endblock %}
 {% block content %}
-<div class="head"><div class="grow"><h1>{% translate "Settings" %}</h1><p>{% translate "Users, templates and passwords are managed in" %} <a href="/admin/">Admin</a>.</p></div></div>
+<div class="head"><div class="grow"><h1>{% translate "Message settings" %}</h1><p>{% translate "Users, templates and passwords are managed in" %} <a href="/admin/">Admin</a>.</p></div></div>
 <div class="two">
   <form method="post" class="a card pad">
     {% csrf_token %}

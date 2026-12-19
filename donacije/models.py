@@ -200,6 +200,11 @@ class Household(models.Model):
     notes = models.TextField(_("Notes"), blank=True)
     is_active = models.BooleanField(_("Active"), default=True)
     closed_reason = models.CharField(max_length=120, blank=True)
+    # read-only: nobody can change the household, its people or its members until an administrator unlocks it
+    locked = models.BooleanField(_("Read-only"), default=False)
+    locked_reason = models.CharField(_("Why it is read-only"), max_length=200, blank=True)
+    locked_at = models.DateTimeField(null=True, blank=True)
+    locked_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     merged_into = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="merged",
                                     verbose_name=_("Merged into"))
     name_key = models.CharField(max_length=160, blank=True, db_index=True, editable=False)
@@ -219,6 +224,10 @@ class Household(models.Model):
     @property
     def code(self):
         return f"H-{self.pk:04d}" if self.pk else "H-new"
+
+    @property
+    def read_only(self):
+        return self.locked
 
     @property
     def sort_name(self):
@@ -296,6 +305,7 @@ class Person(models.Model):
                                 verbose_name=_("Poruke contact"))
     is_deceased = models.BooleanField(_("Deceased"), default=False)
     death_date = models.DateField(_("Date of death"), null=True, blank=True)
+    locked = models.BooleanField(_("Read-only"), default=False)      # set when a death is recorded; an administrator can unlock
     moved_away = models.BooleanField(_("Moved away"), default=False)
     employment = models.CharField(_("Employment status"), max_length=12, choices=Employment.choices, blank=True, default="")
     occupation_category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
@@ -324,6 +334,13 @@ class Person(models.Model):
     @property
     def code(self):
         return f"P-{self.pk:04d}" if self.pk else "P-new"
+
+    @property
+    def read_only(self):
+        """Locked itself (e.g. deceased), or living in a read-only household."""
+        if self.locked:
+            return True
+        return self.pk is not None and self.memberships.filter(end_date__isnull=True, household__locked=True).exists()
 
     @property
     def display_name(self):
@@ -800,3 +817,7 @@ class Activity(models.Model):
     def log(cls, user, action, ref="", detail=""):
         cls.objects.create(user=user if getattr(user, "is_authenticated", False) else None,
                            action=action, ref=str(ref)[:60], detail=str(detail)[:400])
+
+
+# fundraising page (/fundraising): settings, starting-amount history, donor display wishes
+from .fundraising.models import FundraisingCampaign, FundraisingDonor, FundraisingStart  # noqa: E402,F401

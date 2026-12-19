@@ -1680,7 +1680,7 @@ msgid ""
 "Announcements, events and notices from the Bosnian Islamic Center. Message "
 "frequency varies."
 msgstr ""
-"Obavještenja, događaji i vijesti Bosanskog islamskog centra. Broj poruka "
+"Obavještenja, događaji i vijesti St. Louis Islamskog centra. Broj poruka "
 "varira."
 
 #: templates/public/join.html
@@ -1693,7 +1693,7 @@ msgid ""
 "you join so we can send you the texts you asked for. We also keep a record "
 "of when and how you agreed, the messages we sent you and your replies."
 msgstr ""
-"Bosanski islamski centar prikuplja vaše ime, broj mobitela i liste na koje "
+"St. Louis Islamski centar prikuplja vaše ime, broj mobitela i liste na koje "
 "se prijavite kako bismo vam slali poruke koje ste tražili. Čuvamo i zapis o "
 "tome kada i kako ste dali saglasnost, poruke koje smo vam poslali i vaše "
 "odgovore."
@@ -7461,6 +7461,715 @@ msgstr "Obriši korisnika"
 #: pristup/templates/pristup/user_form.html
 msgid "Type “%(name)s” to confirm"
 msgstr "Upišite „%(name)s“ za potvrdu"
+
+#: donacije/views/donations.py
+msgid "Receipt #%(n)s (PDF) emailed to %(to)s."
+msgstr "Uplatnica #%(n)s (PDF) poslana na %(to)s."
+
+#: donacije/views/donations.py
+msgid "A void receipt can't be emailed."
+msgstr "Poništena uplatnica se ne može poslati emailom."
+
+#: donacije/views/donations.py
+msgid "This donor has no email address."
+msgstr "Ovaj donator nema email adresu."
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Email receipt #%(n)s to %(to)s?"
+msgstr "Poslati uplatnicu #%(n)s na %(to)s?"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Sends the receipt PDF from the site to: %(to)s"
+msgstr "Šalje uplatnicu (PDF) sa stranice na: %(to)s"
+
+#: donacije/services/reports.py
+msgid "Contact info"
+msgstr "Kontakt podaci"
+
+#: donacije/services/reports.py
+msgid "Members this year"
+msgstr "Članovi ove godine"
+
+#: donacije/services/reports.py
+msgid "Members last year"
+msgstr "Članovi prošle godine"
+
+#: donacije/services/reports.py
+msgid "Donors this year"
+msgstr "Donatori ove godine"
+
+#: donacije/services/reports.py
+msgid "Donors last year"
+msgstr "Donatori prošle godine"
+
+#: donacije/services/reports.py
+msgid "All donors"
+msgstr "Svi donatori"
+
+#: donacije/services/reports.py
+msgid "Phone numbers"
+msgstr "Telefoni"
+
+#: donacije/services/reports.py
+msgid "Emails"
+msgstr "Email adrese"
+
+#: donacije/services/reports.py
+msgid "%(n)s people in %(h)s households"
+msgstr "Osoba: %(n)s · domaćinstava: %(h)s"
+
+#: donacije/views/reports.py
+msgid "Grouped by fund"
+msgstr "Grupisano po fondu"
+
+#: kalendar/models.py
+msgid "Wedding (vjenčanje)"
+msgstr "Vjenčanje"
+
+#: kalendar/models.py
+msgid "Akika (aqiqah)"
+msgstr "Akika"
+
+#: kalendar/models.py
+msgid "Dova (prayer gathering)"
+msgstr "Dova"
+
+#: donacije/templates/donacije/reports.html
+msgid "Group by fund type"
+msgstr "Grupiši po vrsti fonda"
+
+#: templates/base.html
+msgid "Message settings"
+msgstr "Postavke poruka"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Funds counted toward the campaign"
+msgstr "Fondovi koji se računaju u akciju"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Starting amount"
+msgstr "Početni iznos"
+
+#: donacije/fundraising/forms.py
+msgid "Date of the starting balance"
+msgstr "Datum početnog stanja"
+
+#: donacije/fundraising/forms.py
+msgid "Reason for the change"
+msgstr "Razlog promjene"
+
+#: donacije/fundraising/forms.py
+msgid "Kept in the history with your name and the time."
+msgstr "Čuva se u historiji, s Vašim imenom i vremenom."
+
+#: donacije/fundraising/forms.py
+msgid "The end date is before the start date."
+msgstr "Datum završetka je prije datuma početka."
+
+#: donacije/fundraising/forms.py
+msgid "Choose at least one fund before turning the page on."
+msgstr "Odaberite bar jedan fond prije uključivanja stranice."
+
+#: donacije/fundraising/forms.py
+msgid "Enter the goal before turning the page on."
+msgstr "Upišite cilj prije uključivanja stranice."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Public page on"
+msgstr "Javna stranica uključena"
+
+#: donacije/fundraising/models.py
+msgid "Campaign name"
+msgstr "Naziv akcije"
+
+#: donacije/fundraising/models.py
+msgid "Campaign description"
+msgstr "Opis akcije"
+
+#: donacije/fundraising/models.py
+msgid "Main headline"
+msgstr "Glavni naslov"
+
+#: donacije/fundraising/models.py
+msgid "Subtitle"
+msgstr "Podnaslov"
+
+#: donacije/fundraising/models.py
+msgid "Start date"
+msgstr "Datum početka"
+
+#: donacije/fundraising/models.py
+msgid "End date"
+msgstr "Datum završetka"
+
+#: donacije/fundraising/models.py
+msgid "Fundraising goal"
+msgstr "Cilj akcije"
+
+#: donacije/fundraising/models.py
+msgid "Show top donors"
+msgstr "Prikaži najveće donatore"
+
+#: donacije/fundraising/models.py
+msgid "Show latest donations"
+msgstr "Prikaži posljednje uplate"
+
+#: donacije/fundraising/models.py
+msgid "Show donor ranking numbers"
+msgstr "Prikaži redne brojeve donatora"
+
+#: donacije/fundraising/models.py
+msgid "Show donation amounts"
+msgstr "Prikaži iznose"
+
+#: donacije/fundraising/models.py
+msgid "Show campaign dates"
+msgstr "Prikaži datume akcije"
+
+#: donacije/fundraising/models.py
+msgid "Show the goal and progress bar"
+msgstr "Prikaži cilj i traku napretka"
+
+#: donacije/fundraising/models.py
+msgid "Name shown for anonymous donors"
+msgstr "Ime za anonimne donatore"
+
+#: donacije/fundraising/models.py
+msgid "Number of top donors"
+msgstr "Broj najvećih donatora"
+
+#: donacije/fundraising/models.py
+msgid "Number of latest donations"
+msgstr "Broj posljednjih uplata"
+
+#: donacije/fundraising/models.py
+msgid "Currency"
+msgstr "Valuta"
+
+#: donacije/fundraising/models.py
+msgid "25% of the goal"
+msgstr "25% cilja"
+
+#: donacije/fundraising/models.py
+msgid "50% of the goal"
+msgstr "50% cilja"
+
+#: donacije/fundraising/models.py
+msgid "75% of the goal"
+msgstr "75% cilja"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Goal reached"
+msgstr "Cilj ostvaren"
+
+#: donacije/fundraising/models.py
+msgid "Goal exceeded"
+msgstr "Cilj premašen"
+
+#: donacije/fundraising/models.py
+msgid "End date is near"
+msgstr "Bliži se kraj akcije"
+
+#: donacije/fundraising/models.py
+msgid "Days before the end date"
+msgstr "Dana prije završetka"
+
+#: donacije/fundraising/models.py
+msgid "Fundraising campaign"
+msgstr "Donatorska akcija"
+
+#: donacije/fundraising/models.py
+msgid "Show as anonymous"
+msgstr "Prikaži kao anonimnog"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Hide amounts"
+msgstr "Sakrij iznose"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Public name"
+msgstr "Javno ime"
+
+#: donacije/fundraising/models.py
+msgid "Funds counted"
+msgstr "Fondovi koji se računaju"
+
+#: donacije/fundraising/models.py
+msgid "Leave empty to use the household name."
+msgstr "Ostavite prazno za ime domaćinstva."
+
+#: donacije/fundraising/services.py
+msgid "today"
+msgstr "danas"
+
+#: donacije/fundraising/services.py
+msgid "yesterday"
+msgstr "jučer"
+
+#: donacije/fundraising/services.py
+msgid "Top %(n)s – by total amount"
+msgstr "Top %(n)s – prema ukupnom iznosu"
+
+#: donacije/fundraising/services.py
+msgid "Shown on the page as"
+msgstr "Na stranici prikazan kao"
+
+#: donacije/fundraising/services.py
+msgid "Anonymous donor"
+msgstr "Anonimni donator"
+
+#: donacije/fundraising/services.py
+msgid "Fundraising “%(name)s”: %(pct)s of the goal – %(total)s of %(goal)s."
+msgstr "Akcija „%(name)s“: %(pct)s cilja – %(total)s od %(goal)s."
+
+#: donacije/fundraising/views.py
+msgid "Summary"
+msgstr "Sažetak"
+
+#: donacije/fundraising/views.py
+msgid "Please check the marked fields."
+msgstr "Provjerite označena polja."
+
+#: donacije/fundraising/views.py
+msgid "Donor display saved (%(n)s changed)."
+msgstr "Prikaz donatora sačuvan (promijenjeno: %(n)s)."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Campaign"
+msgstr "Akcija"
+
+#: donacije/templates/donacije/fundraising/_live.html
+msgid "Goal"
+msgstr "Cilj"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Donations in the campaign"
+msgstr "Donacije u akciji"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Current total"
+msgstr "Trenutno ukupno"
+
+#: donacije/fundraising/views.py
+msgid "Percent of the goal"
+msgstr "Postotak cilja"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Remaining"
+msgstr "Preostalo"
+
+#: donacije/fundraising/views.py
+msgid "Receipts counted"
+msgstr "Uračunate uplatnice"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Average donation"
+msgstr "Prosječna donacija"
+
+#: donacije/fundraising/views.py
+msgid "Saved. The public page shows the change right away."
+msgstr "Sačuvano. Javna stranica odmah prikazuje promjenu."
+
+#: donacije/fundraising/views.py
+msgid "Starting amount saved and added to the history."
+msgstr "Početni iznos sačuvan i upisan u historiju."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Fundraising"
+msgstr "Donatorska akcija"
+
+#: donacije/templates/donacije/fundraising/_live.html
+msgid "Collected"
+msgstr "Prikupljeno"
+
+#: donacije/templates/donacije/fundraising/_live.html
+msgid "Progress toward the goal"
+msgstr "Napredak prema cilju"
+
+#: donacije/templates/donacije/fundraising/_live.html
+msgid "Goal reached – thank you!"
+msgstr "Cilj je ostvaren – hvala vam!"
+
+#: donacije/templates/donacije/fundraising/_live.html
+msgid "This campaign has ended. Thank you to everyone who gave."
+msgstr "Akcija je završena. Hvala svima koji su dali svoj doprinos."
+
+#: donacije/templates/donacije/fundraising/_live.html
+msgid "Top donors"
+msgstr "Najveći donatori"
+
+#: donacije/templates/donacije/fundraising/_live.html
+msgid "Show fewer"
+msgstr "Prikaži manje"
+
+#: donacije/templates/donacije/fundraising/_live.html
+msgid "The first donations will appear here."
+msgstr "Ovdje će se pojaviti prve donacije."
+
+#: donacije/templates/donacije/fundraising/_live.html
+msgid "%(p)s of the goal reached"
+msgstr "%(p)s ostvarenog cilja"
+
+#: donacije/templates/donacije/fundraising/_live.html
+msgid "Goal reached and exceeded by %(x)s – thank you!"
+msgstr "Cilj je ostvaren i premašen za %(x)s – hvala vam!"
+
+#: donacije/templates/donacije/fundraising/_live.html
+msgid "%(x)s to go"
+msgstr "Još %(x)s do cilja"
+
+#: donacije/templates/donacije/fundraising/page.html
+msgid "Design preview with made-up numbers – not real donations."
+msgstr "Pregled izgleda s izmišljenim brojevima – nisu stvarne donacije."
+
+#: donacije/templates/donacije/fundraising/page.html
+msgid "Preview – this is what the public sees now."
+msgstr "Pregled – ovo javnost sada vidi."
+
+#: donacije/templates/donacije/fundraising/page.html
+msgid ""
+"Preview – the public page is turned off, visitors see a short notice "
+"instead."
+msgstr ""
+"Pregled – javna stranica je isključena; posjetioci vide samo kratko "
+"obavještenje."
+
+#: donacije/templates/donacije/fundraising/page.html
+msgid "Bosnian Islamic Center logo"
+msgstr "Logo St. Louis Islamic Centra"
+
+#: donacije/templates/donacije/fundraising/page.html
+msgid "The fundraising page is not open right now."
+msgstr "Stranica donatorske akcije trenutno nije otvorena."
+
+#: donacije/templates/donacije/fundraising/page.html
+msgid ""
+"Thank you for your interest. Please check back soon, or contact the Islamic "
+"Center."
+msgstr ""
+"Hvala na interesovanju. Svratite uskoro ponovo ili se javite Islamskom "
+"centru."
+
+#: donacije/templates/donacije/fundraising/page.html
+msgid "Thank you for your support and trust."
+msgstr "Hvala vam na podršci i povjerenju."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Public page is on"
+msgstr "Javna stranica je uključena"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Public page is off"
+msgstr "Javna stranica je isključena"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Campaign ended"
+msgstr "Akcija završena"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Not started yet"
+msgstr "Još nije počela"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Preview public page"
+msgstr "Pregled javne stranice"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Open public page"
+msgstr "Otvori javnu stranicu"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "goal"
+msgstr "cilj"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Receipts · donors"
+msgstr "Uplatnice · donatori"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid ""
+"When off, visitors to /fundraising see a short notice that the page is not "
+"open."
+msgstr ""
+"Kad je isključena, posjetioci na /fundraising vide kratko obavještenje da "
+"stranica nije otvorena."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid ""
+"Only receipts in the ticked funds, dated between the start and end date, "
+"count. Void and deleted receipts never count, and in-kind gifts are left "
+"out. Ticking a main fund ticks its sub-funds too; you can untick any of "
+"them."
+msgstr ""
+"Računaju se samo uplatnice u označenim fondovima, s datumom između početka i"
+" završetka. Poništene i obrisane uplatnice se nikad ne računaju, a nenovčane"
+" donacije se izostavljaju. Označavanjem glavnog fonda označavaju se i "
+"njegovi podfondovi; svaki možete odznačiti."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "What the public page shows"
+msgstr "Šta javna stranica prikazuje"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid ""
+"Donors appear by their household name unless you change it below (Donors on "
+"the page). Addresses, phones, emails and payment details are never shown."
+msgstr ""
+"Donatori se prikazuju po imenu domaćinstva, osim ako to ne promijenite ispod"
+" (Donatori na stranici). Adrese, telefoni, emailovi i podaci o plaćanju se "
+"nikad ne prikazuju."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Text alerts"
+msgstr "SMS obavještenja"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid ""
+"Sent to the phones listed under Security and backups → Phones for security "
+"alerts. Each alert is sent once; changing the goal or the dates allows it "
+"again."
+msgstr ""
+"Šalju se na telefone navedene pod Sigurnost i backup → Telefoni za "
+"sigurnosna upozorenja. Svako obavještenje se šalje jednom; promjena cilja "
+"ili datuma ga ponovo omogućava."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid ""
+"After the end date the page shows that the campaign has ended; it keeps "
+"showing the final total. To extend the campaign, change the end date."
+msgstr ""
+"Nakon datuma završetka stranica prikazuje da je akcija završena i konačni "
+"iznos. Za produženje akcije promijenite datum završetka."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid ""
+"Money collected before the campaign dates. It is added to the total but kept"
+" apart from the receipts."
+msgstr ""
+"Novac prikupljen prije datuma akcije. Dodaje se ukupnom iznosu, ali se vodi "
+"odvojeno od uplatnica."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Change starting amount"
+msgstr "Promijeni početni iznos"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Reason"
+msgstr "Razlog"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Check against the donation records"
+msgstr "Provjera prema evidenciji donacija"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Open these receipts in Reports → Detailed list"
+msgstr "Otvori ove uplatnice u Izvještaji → Detaljna lista"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "No funds chosen yet."
+msgstr "Još nije odabran nijedan fond."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid ""
+"A receipt split over two chosen funds is counted once, with each part under "
+"its fund. Reports → Detailed list may include sub-funds you did not tick."
+msgstr ""
+"Uplatnica podijeljena na dva odabrana fonda računa se jednom, svaki dio pod "
+"svojim fondom. Izvještaji → Detaljna lista može uključiti podfondove koje "
+"niste označili."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Donors on the page"
+msgstr "Donatori na stranici"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid ""
+"Everyone who gave to the campaign, largest first. Tick “Anonymous” for "
+"donors who don't want to be named (they still count toward the goal), hide "
+"amounts on request, or type the name they prefer."
+msgstr ""
+"Svi koji su dali u akciju, od najvećeg. Označite „Anonimno“ za donatore koji"
+" ne žele biti imenovani (i dalje se računaju u cilj), sakrijte iznose na "
+"zahtjev ili upišite ime koje žele."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Shown as"
+msgstr "Prikazan kao"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Nobody has given to the campaign yet."
+msgstr "Još niko nije dao u akciju."
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Save donor display"
+msgstr "Sačuvaj prikaz donatora"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Change history"
+msgstr "Historija promjena"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Goal exceeded by %(x)s"
+msgstr "Cilj premašen za %(x)s"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "Now: <b>%(a)s</b>"
+msgstr "Sada: <b>%(a)s</b>"
+
+#: donacije/templates/donacije/fundraising/settings.html
+msgid "%(n)s receipt has no household and shows as anonymous."
+msgid_plural "%(n)s receipts have no household and show as anonymous."
+msgstr[0] "%(n)s uplatnica nema domaćinstvo i prikazuje se kao anonimna."
+msgstr[1] "%(n)s uplatnice nemaju domaćinstvo i prikazuju se kao anonimne."
+msgstr[2] "%(n)s uplatnica nema domaćinstvo i prikazuju se kao anonimne."
+
+msgid "%(n)s day ago"
+msgid_plural "%(n)s days ago"
+msgstr[0] "prije %(n)s dan"
+msgstr[1] "prije %(n)s dana"
+msgstr[2] "prije %(n)s dana"
+
+msgid "%(n)s latest donation"
+msgid_plural "%(n)s latest donations"
+msgstr[0] "%(n)s najnovija donacija"
+msgstr[1] "%(n)s najnovije donacije"
+msgstr[2] "%(n)s najnovijih donacija"
+
+msgid "… and %(n)s more donor"
+msgid_plural "… and %(n)s more donors"
+msgstr[0] "… i još %(n)s donator"
+msgstr[1] "… i još %(n)s donatora"
+msgstr[2] "… i još %(n)s donatora"
+
+msgid "… and %(n)s more donation"
+msgid_plural "… and %(n)s more donations"
+msgstr[0] "… i još %(n)s donacija"
+msgstr[1] "… i još %(n)s donacije"
+msgstr[2] "… i još %(n)s donacija"
+
+msgid ""
+"Fundraising “%(name)s” ends in %(n)s day (%(end)s): %(pct)s of the goal."
+msgid_plural ""
+"Fundraising “%(name)s” ends in %(n)s days (%(end)s): %(pct)s of the goal."
+msgstr[0] "Akcija „%(name)s“ završava za %(n)s dan (%(end)s): %(pct)s cilja."
+msgstr[1] "Akcija „%(name)s“ završava za %(n)s dana (%(end)s): %(pct)s cilja."
+msgstr[2] "Akcija „%(name)s“ završava za %(n)s dana (%(end)s): %(pct)s cilja."
+
+#: donacije/templates/donacije/fundraising/_live.html
+msgid "Most recent donations"
+msgstr "Posljednje uplate"
+
+#: donacije/templates/donacije/household.html
+msgid "Read-only"
+msgstr "Samo za čitanje"
+
+#: donacije/models.py
+msgid "Why it is read-only"
+msgstr "Zašto je samo za čitanje"
+
+#: donacije/services/events.py
+msgid "Their record becomes read-only; an administrator can unlock it."
+msgstr ""
+"Njegov/njen zapis postaje samo za čitanje; administrator ga može otključati."
+
+#: donacije/services/events.py
+msgid "%(p)s passed away (%(d)s)."
+msgstr "%(p)s – preminuo/la (%(d)s)."
+
+#: donacije/services/events.py
+msgid ""
+"%(p)s is the last living member: the household is kept (closed and read-"
+"only) with all its receipts and statements."
+msgstr ""
+"%(p)s je posljednji živi član: domaćinstvo ostaje (zatvoreno i samo za "
+"čitanje) sa svim uplatnicama i potvrdama."
+
+#: donacije/views/common.py
+msgid ""
+"%(name)s is read-only, so nothing was changed. An administrator can unlock "
+"it on its page."
+msgstr ""
+"%(name)s je samo za čitanje, pa ništa nije promijenjeno. Administrator ga "
+"može otključati na njegovoj stranici."
+
+#: donacije/views/people.py
+msgid "Only an administrator can unlock a read-only record."
+msgstr "Samo administrator može otključati zapis."
+
+#: donacije/views/people.py
+msgid "Write why it is unlocked."
+msgstr "Napišite zašto se otključava."
+
+#: donacije/views/people.py
+msgid "%(h)s can be changed again."
+msgstr "%(h)s se ponovo može mijenjati."
+
+#: donacije/views/people.py
+msgid "%(h)s is now read-only."
+msgstr "%(h)s je sada samo za čitanje."
+
+#: donacije/views/people.py
+msgid ""
+"This record is read-only, so the update was not applied. An administrator "
+"can unlock it first."
+msgstr ""
+"Ovaj zapis je samo za čitanje, pa promjena nije primijenjena. Administrator "
+"ga prvo može otključati."
+
+#: donacije/templates/donacije/household.html
+msgid ""
+"This household is read-only: its details, people and members can't be "
+"changed. Donations, receipts and tax statements work as usual."
+msgstr ""
+"Ovo domaćinstvo je samo za čitanje: podaci, osobe i članovi se ne mogu "
+"mijenjati. Donacije, uplatnice i porezne potvrde rade kao i inače."
+
+#: donacije/templates/donacije/household.html
+msgid "Why unlock?"
+msgstr "Zašto otključati?"
+
+#: donacije/templates/donacije/household.html
+msgid "Unlock (allow changes)"
+msgstr "Otključaj (dozvoli promjene)"
+
+#: donacije/templates/donacije/household.html
+msgid "Make this household read-only? Only an administrator can unlock it."
+msgstr ""
+"Zaključati ovo domaćinstvo (samo za čitanje)? Samo administrator ga može "
+"otključati."
+
+#: donacije/templates/donacije/household.html
+msgid ""
+"Locks the household and its people against changes (e.g. after a donor "
+"passed away). Donations and statements still work."
+msgstr ""
+"Zaključava domaćinstvo i njegove osobe od promjena (npr. kad donator "
+"premine). Donacije i potvrde i dalje rade."
+
+#: donacije/templates/donacije/household.html
+msgid "Reason (optional)"
+msgstr "Razlog (nije obavezno)"
+
+#: donacije/templates/donacije/household.html
+msgid "Make read-only"
+msgstr "Zaključaj (samo za čitanje)"
+
+#: donacije/templates/donacije/person.html
+msgid "This record is read-only and can't be changed."
+msgstr "Ovaj zapis je samo za čitanje i ne može se mijenjati."
+
+#: donacije/templates/donacije/person.html
+msgid ""
+"This person's household is read-only, so their record can't be changed."
+msgstr ""
+"Domaćinstvo ove osobe je samo za čitanje, pa se ni njen zapis ne može "
+"mijenjati."
+
+#: donacije/templates/donacije/person.html
+msgid "Make this record read-only? Only an administrator can unlock it."
+msgstr ""
+"Zaključati ovaj zapis (samo za čitanje)? Samo administrator ga može "
+"otključati."
 
 #: donacije/templates/donacije/settings.html
 msgid ""

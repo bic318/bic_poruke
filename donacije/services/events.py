@@ -87,6 +87,11 @@ def preview(kind, person, data):
         out.append(("ok", _("The person who leaves gets their own household; the type of the old household is updated (e.g. single parent).")))
     elif kind == K.DEATH:
         out.append(("ok", _("%(p)s is marked deceased. The record and all giving history are kept.") % {"p": person.display_name}))
+        out.append(("ok", _("Their record becomes read-only; an administrator can unlock it.")))
+        hh = person.household
+        if hh and not any(x.person_id != person.pk and not x.person.is_deceased for x in hh.current_members()):
+            out.append(("ok", _("%(p)s is the last living member: the household is kept (closed and read-only) with all its receipts and statements.")
+                        % {"p": person.display_name}))
         out.append(("ok", _("Their phone is opted out of every SMS list, so they are never texted again.")))
         out.append(("ok", _("The household's name on receipts changes to what you enter; this year's tax statement goes to the household.")))
         out.append(("warn", _("Nothing is texted to the family automatically.")))
@@ -226,12 +231,25 @@ def apply(kind, person, date, data, user=None, source="", note=""):
     elif kind == K.DEATH:
         person.is_deceased = True
         person.death_date = date
+        person.locked = True            # read-only from now on; an administrator can unlock
         person.save()
         if person.contact_id:
             c = person.contact
             c.opt_out(note="Preminuo/la / deceased")
             c.memberships.all().delete()
-        if h:
+        last = h and not any(x.person_id != person.pk and not x.person.is_deceased for x in h.current_members())
+        if last:
+            # the last living member: the household stays, with them in it, as a closed read-only record
+            # (it is not hidden or emptied; all receipts and statements stay with it)
+            if data.get("household_name"):
+                h.name = data["household_name"]
+            h.is_active = False
+            h.closed_reason = "Preminuo/la / deceased"
+            h.locked, h.locked_at = True, timezone.now()
+            h.locked_by = user if getattr(user, "is_authenticated", False) else None
+            h.locked_reason = _("%(p)s passed away (%(d)s).") % {"p": person.display_name, "d": date.strftime("%m/%d/%Y")}
+            h.save()
+        elif h:
             m = person.memberships.filter(end_date__isnull=True, household=h).first()
             was_head = m and m.role == "head"
             if m:

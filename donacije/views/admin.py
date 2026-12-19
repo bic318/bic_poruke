@@ -81,11 +81,16 @@ class FundForm(forms.ModelForm):
 
 
 TABS = [("org", _l("Organization")), ("signers", _l("Signers")), ("funds", _l("Funds")), ("receipts", _l("Receipts and rates")),
-        ("lists", _l("Automatic lists"))]
+        ("lists", _l("Automatic lists")), ("import", _l("Import")),
+        ("fundraising", _l("Fundraising"))]
 
 
 @need("don_admin")
 def settings_view(request, tab="org"):
+    if tab == "import":
+        return redirect("don_import")
+    if tab == "fundraising":
+        return redirect("fundraising_settings")
     s = DonSettings.get()
     ctx = {"nav": "don_settings", "tab": tab, "tabs": TABS, "s": s}
     if tab == "org":
@@ -230,14 +235,14 @@ def import_upload(request):
     from django.db.models import Count
 
     recent = ImportBatch.objects.defer("data").annotate(on_site=Count("donations"))[:15]
-    return render(request, "donacije/import_upload.html", {"nav": "don_import", "recent": recent})
+    return render(request, "donacije/import_upload.html", {"nav": "don_settings", "tab": "import", "tabs": TABS, "recent": recent})
 
 
 @need("don_admin")
 def import_map(request, pk):
     b = get_object_or_404(ImportBatch, pk=pk)
     if b.done:
-        return render(request, "donacije/import_done.html", {"nav": "don_import", "b": b})
+        return render(request, "donacije/import_done.html", {"nav": "don_settings", "b": b})
     if b.kind == "qb_customers":
         return _customers_map(request, b)
     if b.kind == "mekteb":
@@ -292,7 +297,7 @@ def import_map(request, pk):
         hi = (b.options or {}).get("header_row", 0)
         sample = rows[hi + 1:hi + 6]
     return render(request, "donacije/import_map.html", {
-        "nav": "don_import", "b": b, "fields": fields, "preview": preview, "missing": missing, "sample": sample,
+        "nav": "don_settings", "b": b, "fields": fields, "preview": preview, "missing": missing, "sample": sample,
         "methods": DonSettings.get().method_list, "numbers": (b.options or {}).get("numbers", _default_numbers(b)),
         "default_method": (b.options or {}).get("default_method", "Unspecified"),
     })
@@ -314,7 +319,7 @@ def _commit_part(request, b):
     b.refresh_from_db()
     if remaining:
         done = (b.options or {}).get("imported", 0)
-        return render(request, "donacije/import_progress.html", {"nav": "don_import", "b": b, "done": done, "remaining": remaining,
+        return render(request, "donacije/import_progress.html", {"nav": "don_settings", "b": b, "done": done, "remaining": remaining,
                                                                  "pct": int(done * 100 / (done + remaining))})
     messages.success(request, _("Imported %(n)s receipts.") % {"n": (b.options or {}).get("imported", n)})
     return redirect("don_import_map", pk=b.pk)
@@ -338,7 +343,7 @@ def _customers_map(request, b):
     recs, issues = imports.customer_plan(b)
     counts = Counter(i[1] for i in issues)
     return render(request, "donacije/import_customers.html", {
-        "nav": "don_import", "b": b, "st": qbc.stats(recs), "counts": sorted(counts.items(), key=lambda kv: -kv[1]),
+        "nav": "don_settings", "b": b, "st": qbc.stats(recs), "counts": sorted(counts.items(), key=lambda kv: -kv[1]),
         "sample": recs[:25], "issues": [i for i in issues if not i[1].startswith(("Nema kontakta", "Isti telefon"))][:60],
         "inactive": (b.options or {}).get("inactive", True), "clean": (b.options or {}).get("format") == "clean",
     })
@@ -365,7 +370,7 @@ def _mekteb_map(request, b):
     fams = mekteb.plan(rows)
     show = request.GET.get("show", "")
     return render(request, "donacije/import_mekteb.html", {
-        "nav": "don_import", "b": b, "st": mekteb.summary(fams), "show": show,
+        "nav": "don_settings", "b": b, "st": mekteb.summary(fams), "show": show,
         "matched": [f for f in fams if f["h"] and f["changes"]],
         "nothing": sum(1 for f in fams if f["h"] and not f["changes"]),
         "unmatched": [f for f in fams if not f["h"]],
@@ -391,7 +396,7 @@ def import_undo(request, pk):
         return redirect("don_import")
     sample = (Donation.objects.filter(import_batch=b).select_related("household").prefetch_related("lines__fund")
               .order_by("date", "series", "number")[:15])
-    return render(request, "donacije/import_undo.html", {"nav": "don_import", "b": b, "info": info, "sample": sample})
+    return render(request, "donacije/import_undo.html", {"nav": "don_settings", "b": b, "info": info, "sample": sample})
 
 
 @need("don_admin")

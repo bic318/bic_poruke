@@ -53,3 +53,16 @@ def tax_years(today=None):
 def default_tax_year(today=None):
     t = today or timezone.localdate()
     return t.year - 1 if t.month <= 6 else t.year
+
+
+def read_only_stop(request, *records, back="/"):
+    """If any record is read-only, say so and go back instead of changing it. Returns a redirect or None."""
+    from django.contrib import messages
+    from django.shortcuts import redirect
+
+    for r in records:
+        if r is not None and getattr(r, "read_only", False):
+            messages.error(request, _("%(name)s is read-only, so nothing was changed. An administrator can unlock it on its page.")
+                           % {"name": getattr(r, "name", None) or getattr(r, "display_name", "")})
+            return redirect(back)
+    return None

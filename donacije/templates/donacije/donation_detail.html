@@ -2,13 +2,13 @@
 {% block title %}{% blocktranslate with n=d.receipt_no %}Receipt #{{ n }}{% endblocktranslate %}{% endblock %}
 {% block content %}
 <div class="head">
-  <div class="grow"><div class="small">{% if ACCESS.don_view %}<a href="{% url 'don_all' %}">← {% translate "All donations" %}</a>{% else %}<a href="{% url 'don_daily' %}">← {% translate "Today's donations" %}</a>{% endif %}</div>
+  <div class="grow"><div class="small">{% if ACCESS.don_view %}<a href="{% url 'don_all' %}">← {% translate "All donations" %}</a>{% else %}<a href="{% url 'don_daily' %}">← {% translate "Daily donations" %}</a>{% endif %}</div>
     <h1>{% blocktranslate with n=d.receipt_no %}Receipt #{{ n }}{% endblocktranslate %} {% if d.is_void %}<span class="pill bad">{% translate "Void" %}</span>{% endif %}</h1>
     <p>{{ d.date|date:"m/d/Y" }} · {{ d.name }} · <b>{{ d.total|money }}</b></p></div>
   <div class="actions">
     <a class="btn pri" href="{% url 'don_receipt' d.key %}" target="_blank">{% translate "Print receipt" %}</a>
     <a class="btn" href="{% url 'don_receipt' d.key %}?format=pdf" target="_blank">PDF</a>
-    {% if email_to %}<a class="btn" id="mailreceipt" href="{{ mailto }}" data-pdf="{% url 'don_receipt' d.key %}?format=pdf&amp;dl=1" title="{% translate 'Downloads the PDF and opens your email program; drag the PDF into the email.' %}">{% translate "Email receipt" %}</a>{% endif %}
+    {% if email_to and not d.is_void %}{% if email_ready %}<form method="post" action="{% url 'don_receipt_send' d.key %}" id="sendreceipt" style="display:inline" data-confirm="{% blocktranslate with n=d.receipt_no to=email_to %}Email receipt #{{ n }} to {{ to }}?{% endblocktranslate %}">{% csrf_token %}<button class="btn" type="submit" title="{% blocktranslate with to=email_to %}Sends the receipt PDF from the site to: {{ to }}{% endblocktranslate %}">{% translate "Email receipt" %}</button></form>{% else %}<a class="btn" id="mailreceipt" href="{{ mailto }}" data-pdf="{% url 'don_receipt' d.key %}?format=pdf&amp;dl=1" title="{% translate 'Downloads the PDF and opens your email program; drag the PDF into the email.' %}">{% translate "Email receipt" %}</a>{% endif %}{% endif %}
     {% if can_admin and not d.is_void %}<a class="btn" href="{% url 'don_edit' d.key %}">{% translate "Edit" %}</a>{% endif %}
     {% if ACCESS.don_enter %}<a class="btn" href="{% url 'don_new' %}{% if d.household_id %}?household={{ d.household_id }}{% endif %}">+ {% translate "Another from this donor" %}</a>{% endif %}
   </div>
@@ -27,7 +27,6 @@
       {% if d.memo %}<dt>{% translate "Memo" %}</dt><dd>{{ d.memo }}</dd>{% endif %}
       {% if d.noncash_desc %}<dt>{% translate "Non-cash donation" %}</dt><dd>{{ d.noncash_desc }}</dd>{% endif %}
       {% if d.goods_value %}<dt>{% translate "Goods/services given" %}</dt><dd>{{ d.goods_value|money }} · {{ d.goods_desc }}</dd>{% endif %}
-      <dt>{% translate "Tax-deductible" %}</dt><dd>{{ d.deductible_amount|money }}</dd>
       <dt>{% translate "Signed by" %}</dt><dd>{{ d.signer|default:"—" }}</dd>
       <dt>{% translate "Entered" %}</dt><dd>{{ d.created_at|date:"m/d/Y H:i" }}{% if d.created_by %} · {{ d.created_by.get_username }}{% endif %}{% if d.source == "import" %} · {% if d.import_batch_id and ACCESS.don_admin %}<a href="{% url 'don_import_undo' d.import_batch_id %}">{% translate "imported" %}: {{ d.import_batch.file_name }} ({{ d.import_batch.created_at|date:"m/d H:i" }})</a>{% else %}{% translate "imported" %}{% endif %}{% endif %}</dd>
     </dl></div>
@@ -48,6 +47,13 @@
 </div>
 {% endblock %}
 {% block scripts %}<script>
+(() => {
+  const f = document.getElementById("sendreceipt");
+  if (f) f.addEventListener("submit", e => {
+    if (!confirm(f.dataset.confirm)) { e.preventDefault(); return; }
+    f.querySelector("button").disabled = true;      // one click, one email
+  });
+})();
 (() => {
   const a = document.getElementById("mailreceipt");
   if (!a) return;

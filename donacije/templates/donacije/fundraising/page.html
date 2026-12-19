@@ -1,0 +1,82 @@
+{% load static i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'bs' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ c.name|default:c.headline }} · {{ org.name }}</title>
+<meta name="description" content="{{ c.subtitle }}">
+<link rel="icon" href="{% static 'poruke/favicon.png' %}">
+<link rel="preload" href="{% static 'donacije/fundraising/fonts/libre-baskerville-latin-700-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'donacije/fundraising/fundraising.css' %}">
+{% if preview or not c.enabled %}<meta name="robots" content="noindex">{% endif %}
+</head>
+<body class="fr">
+{% if demo %}<div class="fr-banner" role="status">{% translate "Design preview with made-up numbers – not real donations." %}</div>{% endif %}
+{% if preview %}<div class="fr-banner" role="status">{% if c.enabled %}{% translate "Preview – this is what the public sees now." %}{% else %}{% translate "Preview – the public page is turned off, visitors see a short notice instead." %}{% endif %}</div>{% endif %}
+<header class="fr-head">
+  <div class="fr-head-in">
+    <a class="fr-brand" href="{{ org.web|default:'/' }}">
+      <img src="{{ org.logo }}" alt="{% translate 'Bosnian Islamic Center logo' %}" width="108" height="108">
+      <span class="bar" aria-hidden="true"></span>
+      <span><b>{{ org.name }}</b></span>
+    </a>
+  </div>
+  <svg class="fr-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+    <!-- high under the name on the left, low under the buildings on the right -->
+    <path d="M1440 18 C 1180 70, 880 70, 620 40 S 200 0, 0 30 L0 70 L1440 70 Z" fill="#FAF9F3"/>
+    <path d="M1440 18 C 1180 70, 880 70, 620 40 S 200 0, 0 30" fill="none" stroke="#006B3F" stroke-width="16"/>
+    <path d="M1440 8 C 1180 60, 880 60, 620 30 S 200 -10, 0 20" fill="none" stroke="#B99A55" stroke-width="3"/>
+  </svg>
+</header>
+
+{% if not c.enabled and not preview %}
+<main class="fr-main">
+  <div class="fr-card fr-off">
+    <h1>{% translate "The fundraising page is not open right now." %}</h1>
+    <p>{% translate "Thank you for your interest. Please check back soon, or contact the Islamic Center." %}</p>
+    {% if org.phone or org.email %}<p>{% if org.phone %}{{ org.phone }}{% endif %}{% if org.phone and org.email %} · {% endif %}{% if org.email %}<a href="mailto:{{ org.email }}">{{ org.email }}</a>{% endif %}</p>{% endif %}
+  </div>
+</main>
+{% else %}
+<main class="fr-main" id="fr-live" data-refresh="{{ refresh_url }}">{% include "donacije/fundraising/_live.html" %}</main>
+{% endif %}
+
+<footer class="fr-foot">
+  <p class="thanks"><span>{% translate "Thank you for your support and trust." %}</span></p>
+  <p class="info">
+    {% if org.address %}<span>{{ org.address }}</span>{% endif %}
+    {% if org.phone %}<span>{{ org.phone }}</span>{% endif %}
+    {% if org.email %}<a href="mailto:{{ org.email }}">{{ org.email }}</a>{% endif %}
+    {% if org.web %}<a href="{{ org.web }}">{{ org.web_label }}</a>{% endif %}
+    <span>© {{ year }} {{ org.name }}</span>
+  </p>
+</footer>
+<script>
+(() => {
+  // the gauge fills from zero once the page is shown
+  const grow = root => root.querySelectorAll(".fr-fill").forEach(f => requestAnimationFrame(() => requestAnimationFrame(() => { f.style.width = f.dataset.w + "%"; })));
+  grow(document);
+  // new donations appear without reloading: the numbers and lists are fetched again every minute
+  const live = document.getElementById("fr-live");
+  if (!live || !live.dataset.refresh) return;
+  const refresh = async () => {
+    if (document.hidden) return;
+    try {
+      const r = await fetch(live.dataset.refresh, {headers: {"X-Requested-With": "fetch"}, cache: "no-store"});
+      if (!r.ok) return;
+      const html = await r.text();
+      const open = [...live.querySelectorAll("details[open]")].map(d => d.id);
+      const old = live.querySelector(".fr-fill");
+      const from = old ? old.style.width : "0%";
+      live.innerHTML = html;
+      open.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; });
+      live.querySelectorAll(".fr-fill").forEach(f => { f.style.transition = "none"; f.style.width = from; });
+      requestAnimationFrame(() => { live.querySelectorAll(".fr-fill").forEach(f => { f.style.transition = ""; }); grow(live); });
+    } catch (e) { /* offline for a moment: try again next time */ }
+  };
+  setInterval(refresh, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+})();
+</script>
+</body>
+</html>

@@ -225,7 +225,7 @@ class ScreenTests(TestCase):
         Inbound.objects.create(phone=self.a.phone, contact=self.a, body="Hi")
 
     def test_pages_load(self):
-        for url in ["/", "/contacts/", f"/contacts/?c={self.a.pk}&q=hodzic", "/contacts/?sort=phone&dir=desc",
+        for url in ["/lists/", "/contacts/", f"/contacts/?c={self.a.pk}&q=hodzic", "/contacts/?sort=phone&dir=desc",
                     "/compose/", "/messages/", "/replies/13145550142/", "/import/", "/settings/",
                     f"/lists/{self.vol.pk}/", "/lists/new/", "/contacts/new/", f"/contacts/{self.a.pk}/edit/",
                     "/join/", "/privacy/", "/terms/", "/healthz"]:
@@ -321,7 +321,7 @@ class LanguageTests(TestCase):
         c = Client()
         c.force_login(user)
         ContactList.objects.create(name="Volunteers")
-        self.assertContains(c.get("/"), "Nova poruka")
+        self.assertContains(c.get("/lists/"), "Nova poruka")
         self.assertContains(c.get("/compose/"), "Pregled primalaca")
         self.assertContains(c.get("/contacts/"), "Traži ime ili broj, npr. Emir Begić")
         self.assertContains(c.get("/join/"), "Prijava za SMS obavještenja")
@@ -632,7 +632,7 @@ class PendingAtLimitTests(TestCase):
         self.addCleanup(self.quiet.stop)
 
     def test_no_tmobile_count_anywhere(self):
-        for url in ("/", "/messages/", "/contacts/"):
+        for url in ("/lists/", "/messages/", "/contacts/"):
             self.assertNotContains(self.cl.get(url), "T-Mobile")
         m = Message.objects.create(body="Selam!", created_by=self.admin)
         m.include_lists.set([self.lst])
@@ -931,7 +931,7 @@ class DeleteListTests(TestCase):
         self.assertContains(page, "1 of them are on no other list")
         self.assertContains(page, "VOLONTER")
         r = self.client.post(f"/lists/{self.vol.pk}/delete/")
-        self.assertRedirects(r, "/", fetch_redirect_response=False)
+        self.assertRedirects(r, "/lists/", fetch_redirect_response=False)
         self.assertFalse(ContactList.objects.filter(name="Volonteri").exists())
         self.assertEqual(Contact.objects.count(), 2)
         self.assertEqual(list(self.only.memberships.values_list("contact_list__name", flat=True)), ["BIC"])

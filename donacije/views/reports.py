@@ -48,9 +48,17 @@ def reports(request):
         start, end = rep.preset_range(preset)
     fund = Fund.objects.filter(pk=request.GET.get("fund") or 0).first()
     group = request.GET.get("group", "month")
-    result = rep.run(kind, start, end, fund, group)
+    by_fund = kind in ("donor", "detail") and request.GET.get("byfund") == "1"
+    who = request.GET.get("who", "members")
+    if who not in dict(rep.CONTACT_GROUPS):
+        who = "members"
+    result = rep.run(kind, start, end, fund, group, by_fund=by_fund, who=who)
     title = str(dict(rep.REPORTS)[kind])
-    sub = (f"{start:%m/%d/%Y} – {end:%m/%d/%Y}" if start and end else _("All dates")) + (f" · {fund.path}" if fund else "")
+    if kind == "contacts":
+        sub = str(dict(rep.CONTACT_GROUPS)[who])
+    else:
+        sub = ((f"{start:%m/%d/%Y} – {end:%m/%d/%Y}" if start and end else _("All dates")) + (f" · {fund.path}" if fund else "")
+               + (" · " + _("Grouped by fund") if by_fund else ""))
     if request.GET.get("format") == "xlsx":
         data = rep.xlsx(title, sub, result)
         resp = HttpResponse(data, content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
@@ -62,8 +70,11 @@ def reports(request):
         "nav": "don_reports", "kinds": rep.REPORTS, "kind": kind, "presets": PRESETS, "preset": preset, "start": start, "end": end,
         "fund": fund, "funds": Fund.tree(include_inactive=True), "group": group, "r": result, "title": title, "sub": sub,
         "xlsx_url": "?" + params.urlencode(), "print": request.GET.get("print") == "1",
+        "by_fund": by_fund, "who": who, "contact_groups": rep.CONTACT_GROUPS,
     }
-    if kind == "method":
+    if kind == "contacts":
+        pass                      # a list of people: no money chart
+    elif kind == "method":
         ctx.update(_deposit(request, start, end))
         if request.method == "POST":
             return redirect(request.get_full_path())
