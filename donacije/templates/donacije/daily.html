@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load i18n l10n poruke_tags %}
+{% block title %}{% translate "Daily donations" %} {{ day|date:"m/d/Y" }}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% if day == today %}{% translate "Today's donations" %}{% else %}{% translate "Donations on" %} {{ day|date:"m/d/Y" }}{% endif %}</h1>
+  <p>{{ day|date:"l, m/d/Y" }} · {% blocktranslate count n=n %}{{ n }} receipt{% plural %}{{ n }} receipts{% endblocktranslate %} · <b>{{ total|money }}</b></p></div>
+  <div class="actions noprint"><a class="btn" href="{% url 'don_daily_day' prev|date:'Y-m-d' %}">← {{ prev|date:"m/d" }}</a>
+    {% if day < today %}<a class="btn" href="{% url 'don_daily_day' next|date:'Y-m-d' %}">{{ next|date:"m/d" }} →</a>{% endif %}
+    <form method="get" action="{% url 'don_daily' %}" style="display:inline-flex;gap:6px" onsubmit="location.href='{% url 'don_daily' %}'+this.d.value+'/';return false"><label class="sr-only" for="d">{% translate "Date" %}</label><input type="date" id="d" name="d" value="{{ day|date:'Y-m-d' }}"><button class="btn">{% translate "Go" %}</button></form>
+    <button class="btn" onclick="window.print()">{% translate "Print" %}</button>
+    {% if ACCESS.don_enter %}<a class="btn pri" href="{% url 'don_new' %}">+ {% translate "New donation" %}</a>{% endif %}</div></div>
+<div class="two">
+  <div class="a card"><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>#</th><th>{% translate "Donor" %}</th><th>{% translate "Fund" %}</th><th>{% translate "Payment" %}</th><th>{% translate "By" %}</th><th class="num">{% translate "Amount" %}</th></tr></thead>
+    <tbody>{% for d in rows %}<tr class="{% if d.is_void %}dn-void{% endif %}"><td class="keep"><a class="namelink" href="{% url 'don_detail' d.key %}">{{ d.receipt_no }}</a></td><td>{{ d.name }}</td>
+      <td class="small">{% for ln in d.lines.all %}{{ ln.fund.name }} {{ ln.amount|money }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="small">{{ d.method }}{% if d.check_no %} #{{ d.check_no }}{% endif %}</td>
+      <td class="small muted">{{ d.created_by.get_username|default:"" }}</td><td class="num">{{ d.total|money }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="dn-empty">{% translate "No donations on this day." %}</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="b dn-section">
+    <div class="card pad"><h2>{% translate "By payment method" %}</h2>{% for m, v in by_method %}<div class="row"><span>{{ m }} <span class="muted small">({{ v.0 }})</span></span><b class="dn-num">{{ v.1|money }}</b></div>{% empty %}<p class="muted">—</p>{% endfor %}
+      <div class="row total"><span>{% translate "Total" %}</span><span class="dn-num">{{ total|money }}</span></div></div>
+    <div class="card pad"><h2>{% translate "By fund" %}</h2>{% for f, t in by_fund %}<div class="row"><span>{{ f }}</span><b class="dn-num">{{ t|money }}</b></div>{% empty %}<p class="muted">—</p>{% endfor %}</div>
+    <form method="post" class="card pad">{% csrf_token %}<h2>{% translate "Cash and check count" %}</h2>
+      <p class="small muted">{% blocktranslate with c=cash|money k=checks|money %}Receipts show {{ c }} cash and {{ k }} in checks. Count the money and write what you counted.{% endblocktranslate %}</p>
+      <div class="dn-grid2"><div class="field"><label for="cash">{% translate "Cash counted" %}</label><input type="text" inputmode="decimal" id="cash" name="cash" value="{% if count.cash is not None %}{{ count.cash|unlocalize }}{% endif %}">{% if cash_diff is not None %}<span class="help {% if cash_diff %}dn-down{% else %}dn-up{% endif %}">{% if cash_diff %}{% translate "Difference" %}: {{ cash_diff|money }}{% else %}✓ {% translate "matches" %}{% endif %}</span>{% endif %}</div>
+        <div class="field"><label for="checks">{% translate "Checks counted" %}</label><input type="text" inputmode="decimal" id="checks" name="checks" value="{% if count.checks is not None %}{{ count.checks|unlocalize }}{% endif %}">{% if check_diff is not None %}<span class="help {% if check_diff %}dn-down{% else %}dn-up{% endif %}">{% if check_diff %}{% translate "Difference" %}: {{ check_diff|money }}{% else %}✓ {% translate "matches" %}{% endif %}</span>{% endif %}</div>
+        <div class="field"><label for="counted_by">{% translate "Counted by" %}</label><input type="text" id="counted_by" name="counted_by" value="{{ count.counted_by }}"></div>
+        <div class="field"><label for="verified_by">{% translate "Checked by" %}</label><input type="text" id="verified_by" name="verified_by" value="{{ count.verified_by }}"></div>
+        <div class="field"><label for="slip">{% translate "Deposit slip #" %}</label><input type="text" id="slip" name="slip" value="{{ count.slip }}"></div></div>
+      <button class="btn noprint">{% translate "Save count" %}</button></form>
+  </div>
+</div>
+{% endblock %}

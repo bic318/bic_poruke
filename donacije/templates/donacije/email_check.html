@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Check email connection" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Check email connection" %}</h1>
+  <p>{% translate "Goes through each step of connecting to the mail server and shows where it stops. The password is never shown." %}</p></div>
+  <a class="btn" href="{% url 'don_tax' %}{% if year %}?year={{ year }}{% endif %}">{% translate "Back" %}</a>
+  {% if ready %}<a class="btn pri" href="?run=1&amp;year={{ year }}">{% translate "Run again" %}</a>{% endif %}</div>
+{% if not ready %}<div class="dn-hint warn">{% translate "Email isn't set up for the site yet (EMAIL_HOST and the other email settings on Render)." %}</div>
+{% elif steps %}<div class="card"><div class="tbl-wrap"><table class="tbl"><tbody>
+  {% for name, ok, detail in steps %}<tr><td class="nowrap"><span class="pill {% if ok %}good{% else %}bad{% endif %}">{% if ok %}OK{% else %}✕{% endif %}</span></td>
+    <td class="nowrap"><b>{{ name }}</b></td><td class="small" style="word-break:break-word">{{ detail }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+<p class="small muted" style="margin-top:12px">{% translate "Copy this table if you need help; it has no password in it." %}</p>{% endif %}
+{% endblock %}

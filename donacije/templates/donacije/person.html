@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load i18n poruke_tags %}
+{% block title %}{{ p.display_name }}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small">{% if h %}<a href="{% url 'ppl_household' h.pk %}">← {{ h.name }}</a>{% else %}<a href="{% url 'ppl' %}">← {% translate "Households" %}</a>{% endif %}</div>
+  <h1>{{ p.display_name }} <span class="muted" style="font-size:16px">{{ p.code }}</span>{% if p.is_deceased %} <span class="pill off">☪︎ {{ p.death_date|date:"m/d/Y" }}</span>{% endif %}{% if p.moved_away %} <span class="pill muted">{% translate "Moved away" %}</span>{% endif %}</h1>
+  <p>{% if private and p.age is not None %}{% blocktranslate with a=p.age %}{{ a }} years{% endblocktranslate %} · {% endif %}{{ p.phone_display }}{% if p.email %} · {{ p.email }}{% endif %}</p></div>
+  <div class="actions"><a class="btn" href="{% url 'ppl_person_edit' p.pk %}">{% translate "Edit" %}</a>{% if private %}<a class="btn" href="{% url 'ppl_person_merge' p.pk %}">{% translate "Duplicate? Merge…" %}</a>{% endif %}{% if private %}<a class="btn pri" href="{% url 'ppl_event' p.pk %}">+ {% translate "Life event" %}</a>{% endif %}</div></div>
+<div class="two">
+  <div class="a dn-section">
+    {% if tree %}<div class="card pad"><h2>{% translate "Family" %}</h2><div class="dn-tree">
+      {% if tree.grandparents %}<div class="lbl">{% translate "Grandparents" %}</div><div class="gen">{% for x in tree.grandparents %}{% include "donacije/_pcard.html" %}{% endfor %}</div>{% endif %}
+      {% if tree.parents %}<div class="lbl">{% translate "Parents" %}</div><div class="gen">{% for x in tree.parents %}{% include "donacije/_pcard.html" %}{% endfor %}</div>{% endif %}
+      <div class="gen">{% for x in tree.siblings %}{% include "donacije/_pcard.html" %}{% endfor %}{% with x=p %}{% include "donacije/_pcard.html" %}{% endwith %}{% if tree.spouse %}{% with x=tree.spouse %}{% include "donacije/_pcard.html" %}{% endwith %}{% endif %}</div>
+      {% if tree.children %}<div class="lbl">{% translate "Children" %}</div><div class="gen">{% for x in tree.children %}{% include "donacije/_pcard.html" %}{% endfor %}</div>{% endif %}
+      {% if tree.grandchildren %}<div class="lbl">{% translate "Grandchildren" %}</div><div class="gen">{% for x in tree.grandchildren %}{% include "donacije/_pcard.html" %}{% endfor %}</div>{% endif %}
+    </div><p class="small muted" style="margin:12px 0 0">{% translate "People in other households stay linked: a child who moved out still shows here, with their own household." %}</p></div>{% endif %}
+    {% if private %}<div class="card pad"><div class="dn-flex"><h2 class="grow" style="margin:0">{% translate "Life events" %}</h2></div>
+      <div class="dn-kinds" style="margin:10px 0 14px">{% for k, l in kinds %}<a class="chip" href="{% url 'ppl_event' p.pk %}?kind={{ k }}">{{ l }}</a>{% endfor %}</div>
+      <ul class="dn-timeline">{% for e in events %}<li><div class="when">{{ e.date|date:"m/d/Y" }} · {{ e.get_kind_display }}{% if e.source %} · {{ e.source }}{% endif %}</div><b>{{ e.label }}</b>{% if e.related %} — <a href="{% url 'ppl_person' e.related.pk %}">{{ e.related.display_name }}</a>{% endif %}{% if e.note %}<div class="small muted">{{ e.note }}</div>{% endif %}
+        <form method="post" action="{% url 'ppl_event_delete' e.pk %}" style="display:inline" onsubmit="return confirm('{% translate "Remove from the timeline?" %}')">{% csrf_token %}<button class="btn sm" style="min-height:26px;padding:0 8px;margin-top:4px">{% translate "Remove" %}</button></form></li>
+      {% empty %}<li class="muted">{% translate "Nothing recorded yet." %}</li>{% endfor %}</ul></div>{% endif %}
+  </div>
+  <div class="b dn-section">
+    {% if ACCESS.kalendar %}{% include "kalendar/_person_events.html" %}{% endif %}
+    <div class="card pad"><h2>{% translate "Contact" %}</h2><dl class="dn-kv">
+      <dt>{% translate "Phone" %}</dt><dd>{{ p.phone_display|default:"—" }}{% if p.phone2 %}<br>{{ p.phone2_display }}{% endif %}</dd>
+      <dt>Email</dt><dd>{{ p.email|default:"—" }}{% if p.email2 %}<br>{{ p.email2 }}{% endif %}</dd>
+      <dt>Poruke</dt><dd>{% if p.contact %}{% if ACCESS.poruke_view %}<a href="{% url 'contacts' %}?q={{ p.contact.phone }}">{{ p.contact.get_status_display }}</a>{% else %}{{ p.contact.get_status_display }}{% endif %}{% if p.contact.status == 'active' and not p.contact.opt_in_source %} · {% translate "no consent" %}{% endif %}
+        {% for m in lists %}<br><span class="small muted">{{ m.contact_list.name }}</span>{% endfor %}{% else %}<span class="muted">{% translate "Not in Poruke" %}</span>{% endif %}</dd>
+      {% if p.portal_last_login %}<dt>{% translate "Portal" %}</dt><dd class="small">{% translate "last signed in" %} {{ p.portal_last_login|date:"m/d/Y" }}</dd>{% endif %}</dl></div>
+    {% if private %}<div class="card pad"><h2>{% translate "Education and work" %}</h2><dl class="dn-kv">
+      <dt>{% translate "Status" %}</dt><dd>{{ p.get_employment_display|default:"—" }}</dd>
+      <dt>{% translate "Occupation" %}</dt><dd>{{ p.occupation|default:"—" }}{% if p.occupation_category %}<br><span class="small muted">{{ p.occupation_category }}</span>{% endif %}</dd>
+      <dt>{% translate "Education" %}</dt><dd>{{ p.education_level|default:"—" }}{% if p.education_detail %}<br><span class="small muted">{{ p.education_detail }}</span>{% endif %}</dd>
+      {% if p.can_help %}<dt>{% translate "Can help with" %}</dt><dd>{{ p.can_help }}</dd>{% endif %}
+      {% if p.previous_name %}<dt>{% translate "Previous last name" %}</dt><dd>{{ p.previous_name }}</dd>{% endif %}
+      {% if p.notes %}<dt>{% translate "Notes" %}</dt><dd>{{ p.notes|linebreaksbr }}</dd>{% endif %}</dl></div>{% endif %}
+    <div class="card pad"><h2>{% translate "Households" %}</h2>{% for m in homes %}<div class="row"><a href="{% url 'ppl_household' m.household.pk %}">{{ m.household.name }}</a><span class="small muted">{{ m.get_role_display }} · {{ m.start_date|date:"Y"|default:"?" }}–{% if m.end_date %}{{ m.end_date|date:"Y" }}{% else %}{% translate "now" %}{% endif %}</span></div>{% empty %}<p class="muted small">—</p>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

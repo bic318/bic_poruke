@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% if h.pk %}{{ h.name }}{% else %}{% translate "New household" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small">{% if h.pk %}<a href="{% url 'ppl_household' h.pk %}">← {{ h.name }}</a>{% else %}<a href="{% url 'ppl' %}">← {% translate "Households" %}</a>{% endif %}</div><h1>{% if h.pk %}{% translate "Edit household" %}{% else %}{% translate "New household" %}{% endif %}</h1></div></div>
+<form method="post" class="two">{% csrf_token %}
+  <div class="a card pad">{{ form.non_field_errors }}<div class="dn-grid2">{% for field in form %}{% include "poruke/_field.html" %}{% endfor %}</div></div>
+  <div class="b dn-section">{% if not h.pk %}<div class="card pad"><h2>{% translate "First person" %}</h2>
+    <div class="field"><label for="fn">{% translate "First name" %}</label><input type="text" id="fn" name="first_name"></div>
+    <div class="field"><label for="ln">{% translate "Last name" %}</label><input type="text" id="ln" name="last_name"></div>
+    <div class="field"><label for="ph">{% translate "Phone" %}</label><input type="tel" id="ph" name="phone"></div>
+    <div class="field"><label for="em">Email</label><input type="email" id="em" name="email"></div>
+    <p class="small muted">{% translate "Add the spouse and children on the next page." %}</p></div>{% endif %}
+    <div class="card pad"><p class="small muted">{% translate "Single parent: one adult with children at home. It gets the family membership rate unless you choose another category." %}</p><button class="btn pri">{% translate "Save" %}</button></div></div>
+</form>
+{% endblock %}

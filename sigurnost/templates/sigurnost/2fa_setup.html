@@ -1,0 +1,18 @@
+{% extends "sigurnost/_bare.html" %}{% load i18n %}
+{% block title %}{% translate "Set up two-step sign-in" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Set up two-step sign-in" %}</h1>
+<p class="muted">{% if required %}{% translate "Your account can change important data, so after the password it also asks for a 6-digit code from your phone. Set it up once; it takes a minute." %}{% else %}{% translate "After the password, the portal will also ask for a 6-digit code from your phone." %}{% endif %}</p>
+<ol class="sig-steps">
+  <li>{% translate "On your phone, open an authenticator app – Google Authenticator, Microsoft Authenticator or 1Password. (Install one from the App Store or Google Play if you don't have it.)" %}</li>
+  <li>{% translate "Tap + or “Add account” and scan this code:" %}</li>
+</ol>
+<div class="sig-qr" aria-label="{% translate 'QR code for the authenticator app' %}">{{ qr|safe }}</div>
+<p class="small muted">{% translate "Can't scan? Choose “Enter a setup key” in the app and type this key (time-based):" %}</p>
+<div class="sig-secret">{{ secret }}</div>
+<ol class="sig-steps" start="3"><li>{% translate "Type the 6-digit code the app shows now:" %}</li></ol>
+<form method="post" class="sig-code">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  {% include "poruke/_field.html" with field=form.code %}
+  <button class="btn pri block" type="submit">{% translate "Turn on two-step sign-in" %}</button>
+</form>
+{% endblock %}

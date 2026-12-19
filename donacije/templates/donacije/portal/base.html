@@ -1,0 +1,14 @@
+{% load static i18n %}{% get_current_language as LANG %}<!doctype html>
+<html lang="{{ LANG }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% translate "Donor portal" %}{% endblock %} · {{ org.name }}</title>
+<link rel="icon" href="{% static 'poruke/favicon.png' %}">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'poruke/app.css' %}"><link rel="stylesheet" href="{% static 'donacije/don.css' %}"></head>
+<body class="portal">
+{% if me %}<header class="pt-top"><div class="in"><img src="{{ org.logo }}" alt=""><div class="grow"><b>{{ org.name }}</b><div class="small" style="color:#C9D8CF">{% translate "Donor portal" %} · {{ h.name }}</div></div>
+  {% include "_lang.html" %}<form method="post" action="{% url 'portal_signout' %}">{% csrf_token %}<button>{% translate "Sign out" %}</button></form></div></header>
+<nav class="pt-nav"><div class="in"><a class="{% if nav == 'home' %}on{% endif %}" href="{% url 'portal' %}">{% translate "Home" %}</a><a class="{% if nav == 'donations' %}on{% endif %}" href="{% url 'portal_donations' %}">{% translate "Donations and statements" %}</a>
+  <a class="{% if nav == 'family' %}on{% endif %}" href="{% url 'portal_family' %}">{% translate "Family" %}{% if pending %} <span class="pill warn">{{ pending }}</span>{% endif %}</a><a class="{% if nav == 'details' %}on{% endif %}" href="{% url 'portal_details' %}">{% translate "My details" %}</a></div></nav>
+<main class="pt-main">{% for m in messages %}<div class="alert {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}{% block content %}{% endblock %}</main>
+{% else %}{% block signin %}{% endblock %}{% endif %}
+</body></html>

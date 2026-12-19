@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Calendar" %}{% endblock %}
+{% block extra_head %}{% include "kalendar/_head.html" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{{ month_name }} {{ first.year }}</h1><p>{% translate "Events of the džemat. Click a day to add an event, click an event to see its details and people." %}</p></div>
+  <div class="actions"><a class="btn" href="?m={{ prev }}{% if kind %}&amp;vrsta={{ kind }}{% endif %}" aria-label="{% translate 'Previous month' %}">‹</a><a class="btn" href="?m={{ this }}{% if kind %}&amp;vrsta={{ kind }}{% endif %}">{% translate "Today" %}</a><a class="btn" href="?m={{ next }}{% if kind %}&amp;vrsta={{ kind }}{% endif %}" aria-label="{% translate 'Next month' %}">›</a>
+    {% if can_edit %}<a class="btn pri" href="{% url 'cal_new' %}">+ {% translate "New event" %}</a>{% endif %}</div></div>
+<div class="cal-kinds"><a class="chip {% if not kind %}on{% endif %}" href="?m={{ first|date:'Y-m' }}">{% translate "All" %}</a>{% for k, l in kinds %}<a class="chip {% if kind == k %}on{% endif %}" href="?m={{ first|date:'Y-m' }}&amp;vrsta={{ k }}"><i style="background:{% for ck, c in colors.items %}{% if ck == k %}{{ c }}{% endif %}{% endfor %}"></i>{{ l }}</a>{% endfor %}</div>
+<div class="cal-wrap">
+  <div class="card cal">
+    <div class="cal-row cal-headrow">{% for d in days %}<div>{{ d }}</div>{% endfor %}</div>
+    {% for w in weeks %}<div class="cal-row">{% for c in w %}
+      <div class="cal-day{% if c.other %} other{% endif %}{% if c.d == today %} today{% endif %}">
+        <div class="cal-num">{% if can_edit %}<a href="{% url 'cal_new' %}?datum={{ c.d|date:'Y-m-d' }}" title="{% translate 'New event on this day' %}">{{ c.d.day }}</a>{% else %}{{ c.d.day }}{% endif %}</div>
+        {% for e in c.events %}<a class="cal-ev{% if e.is_cancelled %} off{% endif %}" style="--c:{{ e.color }}" href="{% url 'cal_event' e.pk %}" title="{{ e.title }}{% if e.location %} · {{ e.location }}{% endif %}">{% if e.start_time and e.date == c.d %}<b>{{ e.start_time|time:"H:i" }}</b> {% endif %}{{ e.title }}</a>{% endfor %}
+      </div>{% endfor %}</div>{% endfor %}
+  </div>
+  <div class="card pad cal-side"><h2>{% translate "Coming up" %}</h2>
+    {% for e in upcoming %}<a class="cal-up" href="{% url 'cal_event' e.pk %}" style="--c:{{ e.color }}"><span class="when">{{ e.date|date:"D m/d" }}{% if e.end_date and e.end_date != e.date %} – {{ e.end_date|date:"m/d" }}{% endif %}{% if e.start_time %} · {{ e.start_time|time:"H:i" }}{% endif %}</span>
+      <b>{{ e.title }}</b>{% with n=e.assignments.all|length %}{% if n %}<span class="small muted"> · {% blocktranslate count n=n %}{{ n }} person{% plural %}{{ n }} people{% endblocktranslate %}</span>{% endif %}{% endwith %}</a>
+    {% empty %}<p class="muted small">{% translate "Nothing planned yet." %}</p>{% endfor %}</div>
+</div>
+{% endblock %}

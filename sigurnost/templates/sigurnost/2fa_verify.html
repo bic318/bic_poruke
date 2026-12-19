@@ -1,0 +1,11 @@
+{% extends "sigurnost/_bare.html" %}{% load i18n %}
+{% block title %}{% translate "Two-step sign-in" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Two-step sign-in" %}</h1>
+<p class="muted">{% translate "Open the authenticator app on your phone and type the 6-digit code for BIC Portal." %}</p>
+<form method="post" class="sig-code">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  {% include "poruke/_field.html" with field=form.code %}
+  <button class="btn pri block" type="submit">{% translate "Continue" %}</button>
+</form>
+<p class="small muted" style="margin-top:16px">{% translate "No phone? Type one of your recovery codes instead (like abcd-efgh). Lost both? The administrator can reset two-step sign-in for you on the Security page." %}</p>
+{% endblock %}

@@ -16,13 +16,20 @@
       <div class="logo-ring"><div class="logo-disc"><img src="{% static 'poruke/logo.png' %}" alt="{{ ORG_FULL_NAME }}"></div></div>
       <p class="home-org">{{ ORG_FULL_NAME }}</p>
       <h1 class="home-title">{{ APP_NAME }}</h1>
-      <p class="home-sub">{% translate "Announcements, events and janaza notices by text message for the whole community." %}</p>
+      <p class="home-sub">{% translate "Announcements and janaza notices, donations and tax statements, members and events of the džemat – all in one place." %}</p>
+      <div class="home-ctas">
       <a class="home-cta" href="{% url 'join' %}">
         <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/><path d="M9 8h6M9 11h4"/></svg>
         <span class="home-cta-text"><b>Prijava za SMS obavještenja</b><span>Sign up for text messages</span></span>
         <svg aria-hidden="true" width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h27M21 1.5 28 8l-7 6.5"/></svg>
       </a>
-      <p class="home-cta-note">Obavještenja, događaji i dženaze džemata<br>Community news, events and janaza notices</p>
+      {% if PORTAL_ON %}<a class="home-cta alt" href="{% url 'portal' %}">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/><path d="M3 21h18"/></svg>
+        <span class="home-cta-text"><b>Donatorski portal</b><span>Uplate i porezne potvrde · Your donations</span></span>
+        <svg aria-hidden="true" width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h27M21 1.5 28 8l-7 6.5"/></svg>
+      </a>{% endif %}
+      </div>
+      <p class="home-cta-note">Obavještenja i dženaze · donacije · članstvo · događaji<br>News and janaza notices · donations · members · events</p>
     </div>
   </section>
 
@@ -30,8 +37,8 @@
     <div class="home-form">
       <div style="display:flex;justify-content:flex-end;margin-bottom:22px">{% include "_lang.html" %}</div>
       <h2>{% translate "Sign in" %}</h2>
-      <p class="muted">{% translate "Enter the username and password you got from the administrator." %}</p>
-      {% if form.errors %}<div class="alert error" role="alert">{% translate "Wrong username or password." %}</div>{% endif %}
+      <p class="muted">{% translate "For the board, staff and volunteers: enter the username and password you got from the administrator." %}{% if PORTAL_ON %} {% translate "Donors sign in on the Donor portal with their last name and phone number." %}{% endif %}</p>
+      {% if form.errors %}<div class="alert error" role="alert">{% if request.login_locked %}{% translate "Too many wrong passwords. Sign-in is locked for 15 minutes – try again later or ask the administrator." %}{% else %}{% translate "Wrong username or password." %}{% endif %}</div>{% endif %}
       <form method="post" action="{% url 'login' %}">
         {% csrf_token %}
         <div class="field"><label for="id_username">{% translate "Username" %}</label><input type="text" name="username" id="id_username" autocomplete="username" autofocus required></div>

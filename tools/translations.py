@@ -22,26 +22,50 @@ PO = ROOT / "locale" / "bs" / "LC_MESSAGES" / "django.po"
 TRANS_RE = re.compile(r"""\{%\s*translate\s+(["'])(.+?)\1(?:\s+as\s+\w+)?\s*%\}""", re.S)
 BLOCK_RE = re.compile(r"\{%\s*blocktranslate\b([^%]*)%\}(.*?)\{%\s*endblocktranslate\s*%\}", re.S)
 VAR_RE = re.compile(r"\{\{\s*(\w+)\s*\}\}")
+FILTER_ARG_RE = re.compile(r"""_\((["'])(.+?)\1\)""")
+PLURAL_RE = re.compile(r"\{%\s*plural\s*%\}")
+APPS = ("poruke", "pristup", "donacije", "kalendar", "sigurnost")  # Python packages and app templates to scan
+
+
+def _block_text(body, trimmed):
+    if trimmed:
+        body = " ".join(line.strip() for line in body.strip().splitlines())
+    return VAR_RE.sub(lambda v: f"%({v.group(1)})s", body)
+
+
+def template_files():
+    files = list(ROOT.glob("templates/**/*.html"))
+    for app in APPS:
+        files += list((ROOT / app).glob("templates/**/*.html"))
+    return sorted(set(files))
+
+
+PLURALS = {}  # singular msgid -> plural msgid
 
 
 def from_templates():
     ids = {}
-    for path in sorted(ROOT.glob("templates/**/*.html")):
+    for path in template_files():
         text = path.read_text(encoding="utf-8")
+        where = str(path.relative_to(ROOT))
         for m in TRANS_RE.finditer(text):
-            ids.setdefault(m.group(2), str(path.relative_to(ROOT)))
+            ids.setdefault(m.group(2), where)
+        for m in FILTER_ARG_RE.finditer(text):
+            ids.setdefault(m.group(2), where)
         for m in BLOCK_RE.finditer(text):
-            body = m.group(2)
-            if "trimmed" in m.group(1):
-                body = " ".join(line.strip() for line in body.strip().splitlines())
-            body = VAR_RE.sub(lambda v: f"%({v.group(1)})s", body)
-            ids.setdefault(body, str(path.relative_to(ROOT)))
+            trimmed = "trimmed" in m.group(1)
+            parts = PLURAL_RE.split(m.group(2))
+            one = _block_text(parts[0], trimmed)
+            ids.setdefault(one, where)
+            if len(parts) > 1:
+                PLURALS[one] = _block_text(parts[1], trimmed)
     return ids
 
 
 def from_python():
     ids = {}
-    for path in sorted((ROOT / "poruke").rglob("*.py")):
+    paths = sorted(p for app in APPS for p in (ROOT / app).rglob("*.py"))
+    for path in paths:
         if "migrations" in path.parts or path.name == "tests.py":
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -60,7 +84,10 @@ def main():
     po.metadata.setdefault("Plural-Forms",
                            "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);")
     known = {e.msgid: e for e in po}
-    missing = [m for m in found if m not in known or not known[m].msgstr]
+    def done(e):
+        return bool(e.msgstr) or (e.msgid_plural and all(e.msgstr_plural.values()))
+
+    missing = [m for m in found if m not in known or not done(known[m])]
     unused = [e.msgid for e in po if e.msgid not in found]
     for m in missing:
         print(f"MISSING  {found[m]}: {m}")
@@ -70,7 +97,11 @@ def main():
     if "--write" in sys.argv:
         for m in found:
             if m not in known:
-                po.append(polib.POEntry(msgid=m, msgstr="", occurrences=[(found[m], "")]))
+                if m in PLURALS:
+                    po.append(polib.POEntry(msgid=m, msgid_plural=PLURALS[m], msgstr_plural={0: "", 1: "", 2: ""},
+                                            occurrences=[(found[m], "")]))
+                else:
+                    po.append(polib.POEntry(msgid=m, msgstr="", occurrences=[(found[m], "")]))
         PO.parent.mkdir(parents=True, exist_ok=True)
         po.save(str(PO))
         po.save_as_mofile(str(PO.with_suffix(".mo")))

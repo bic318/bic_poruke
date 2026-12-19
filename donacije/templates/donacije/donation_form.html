@@ -1,0 +1,239 @@
+{% extends "base.html" %}{% load i18n l10n poruke_tags %}
+{% block title %}{% if d.pk %}{% blocktranslate with n=d.receipt_no %}Edit receipt #{{ n }}{% endblocktranslate %}{% else %}{% translate "New donation" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="head">
+  <div class="grow">{% if d.pk %}<div class="small"><a href="{% url 'don_detail' d.key %}">← {% blocktranslate with n=d.receipt_no %}Receipt #{{ n }}{% endblocktranslate %}</a></div>{% endif %}
+    <h1>{% if d.pk %}{% blocktranslate with n=d.receipt_no %}Edit receipt #{{ n }}{% endblocktranslate %}{% else %}{% translate "New donation" %}{% endif %}</h1>
+    {% if not d.pk %}<p>{% translate "Receipt number when saved" %} <span class="dn-numbadge">#{{ next_number }}</span> · {% translate "saved right away, numbers are never reused" %}</p>{% endif %}</div>
+</div>
+{% for e in errors %}<div class="alert error" role="alert">{{ e }}</div>{% endfor %}
+<form method="post" id="dform" class="two" autocomplete="off">{% csrf_token %}
+  <div class="a dn-section">
+    <div class="card pad">
+      <div class="dn-flex" style="margin-bottom:12px"><h2 class="grow" style="margin:0">{% translate "Donor" %}</h2>
+        <div class="dn-seg" role="radiogroup" aria-label="{% translate 'Donor' %}">
+          <label><input type="radio" name="donor_mode" value="existing" {% if post.donor_mode != 'new' and post.donor_mode != 'anonymous' and not d.donor_name %}checked{% endif %}> {% translate "Find" %}</label>
+          <label><input type="radio" name="donor_mode" value="new" {% if post.donor_mode == 'new' %}checked{% endif %}> {% translate "New donor" %}</label>
+          <label><input type="radio" name="donor_mode" value="anonymous" {% if post.donor_mode == 'anonymous' or d.pk and not d.household_id %}checked{% endif %}> {% translate "No record" %}</label>
+        </div></div>
+      <div id="m-existing">
+        <input type="hidden" name="household" id="household" value="{{ household_id }}">
+        <input type="hidden" name="person" id="person" value="{{ person_id }}">
+        <div class="dn-donor-box" id="findbox">
+          <label for="donor-q" class="sr-only">{% translate "Search donor" %}</label>
+          <input type="search" id="donor-q" style="width:100%" placeholder="{% translate 'Name, phone (last 4 digits work), email or H-0123' %}" {% if not preset %}autofocus{% endif %} aria-controls="donor-results" aria-expanded="false">
+          <div class="dn-results" id="donor-results" role="listbox" hidden></div>
+        </div>
+        <div class="dn-chosen" id="chosen" {% if not preset %}hidden{% endif %}>
+          <div class="grow"><b id="c-name">{{ preset.name }}</b> <span class="muted small" id="c-code">{{ preset.code }}</span>
+            <div class="dn-chosen-addr" id="c-addr">{{ preset.address_lines|join:", " }}</div>
+            <div class="small" id="c-info"></div>
+            <div class="small" id="c-people"></div></div>
+          <div class="dn-chosen-act">{% if ACCESS.ppl_view or ACCESS.ppl_private %}<button type="button" class="btn sm" id="c-contact" aria-expanded="false" aria-controls="contact">{% translate "Update contact" %}</button>{% endif %}
+          <button type="button" class="btn sm" id="c-change">{% translate "Change" %}</button></div>
+        </div>
+        {% if ACCESS.ppl_view or ACCESS.ppl_private %}
+        <div class="dn-contact" id="contact" hidden data-url="{% url 'don_api_contact' 0 %}">
+          <h3>{% translate "Update contact" %}</h3>
+          <p class="small muted">{% translate "Saved to the household right away. The donation stays as you typed it." %}</p>
+          <div class="dn-grid2">
+            <div class="field"><label for="ct-address1">{% translate "Address" %}</label><input type="text" id="ct-address1" data-h="address1" maxlength="160"><span class="err" data-err="h-address1"></span></div>
+            <div class="field"><label for="ct-address2">{% translate "Address line 2" %}</label><input type="text" id="ct-address2" data-h="address2" maxlength="160"><span class="err" data-err="h-address2"></span></div>
+          </div>
+          <div class="dn-grid3">
+            <div class="field"><label for="ct-city">{% translate "City" %}</label><input type="text" id="ct-city" data-h="city" maxlength="80"><span class="err" data-err="h-city"></span></div>
+            <div class="field"><label for="ct-state">{% translate "State" %}</label><input type="text" id="ct-state" data-h="state" maxlength="20"><span class="err" data-err="h-state"></span></div>
+            <div class="field"><label for="ct-zip">{% translate "ZIP" %}</label><input type="text" id="ct-zip" data-h="zip" maxlength="12"><span class="err" data-err="h-zip"></span></div>
+          </div>
+          <div id="ct-people"></div>
+          <div class="dn-contact-msg" id="ct-msg" role="status"></div>
+          <div class="dn-contact-act"><button type="button" class="btn pri sm" id="ct-save">{% translate "Save contact" %}</button>
+            <button type="button" class="btn sm" id="ct-cancel">{% translate "Cancel" %}</button></div>
+        </div>{% endif %}
+      </div>
+      <div id="m-new" hidden>
+        <div class="dn-grid2">
+          <div class="field"><label for="new_name">{% translate "Name on receipts" %}</label><input type="text" id="new_name" name="new_name" value="{{ post.new_name }}" placeholder="Senad i Amra Hodžić"><span class="help">{% translate "Write both names for a couple: “Senad i Amra Hodžić”." %}</span></div>
+          <div class="field"><label for="new_phone">{% translate "Phone" %}</label><input type="tel" id="new_phone" name="new_phone" value="{{ post.new_phone }}"></div>
+          <div class="field"><label for="new_email">Email</label><input type="email" id="new_email" name="new_email" value="{{ post.new_email }}"></div>
+          <div class="field"><label for="new_address">{% translate "Address" %}</label><input type="text" id="new_address" name="new_address" value="{{ post.new_address }}"></div>
+        </div>
+        <div class="dn-grid3"><div class="field"><label for="new_city">{% translate "City" %}</label><input type="text" id="new_city" name="new_city" value="{{ post.new_city|default:'St Louis' }}"></div>
+          <div class="field"><label for="new_state">{% translate "State" %}</label><input type="text" id="new_state" name="new_state" value="{{ post.new_state|default:'MO' }}"></div>
+          <div class="field"><label for="new_zip">{% translate "ZIP" %}</label><input type="text" id="new_zip" name="new_zip" value="{{ post.new_zip }}"></div></div>
+      </div>
+      <div id="m-anonymous" hidden>
+        <div class="field"><label for="anon_name">{% translate "Name to print on the receipt (optional)" %}</label><input type="text" id="anon_name" name="anon_name" value="{{ anon_name }}" placeholder="{% translate 'Anonymous' %}">
+          <span class="help">{% translate "Not linked to a household: it won't appear on any tax statement or member list." %}</span></div>
+      </div>
+    </div>
+
+    <div class="card pad">
+      <h2>{% translate "Funds and amounts" %}</h2>
+      <table class="dn-lines" id="lines"><tbody>
+        {% for ln in lines %}<tr class="ln">
+          <td><label class="sr-only">{% translate "Fund" %}</label><select name="fund" class="f-fund">
+            <option value="">{% translate "Choose fund…" %}</option>
+            {% for f in funds %}<option value="{{ f.pk }}" {% if ln.fund.pk == f.pk %}selected{% endif %} data-member="{% if f.pk in membership_ids %}1{% endif %}">{% if f.parent_id %}   ↳ {% endif %}{{ f.name }}{% if not f.deductible %} ({% translate "not deductible" %}){% endif %}</option>{% endfor %}
+          </select></td>
+          <td class="my"><label class="sr-only">{% translate "Membership year" %}</label><select name="membership_year" class="f-year" title="{% translate 'Membership year' %}">
+            <option value="">{% translate "Year" %}</option>{% for y in years %}<option value="{{ y }}" {% if ln.membership_year == y %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></td>
+          <td class="amt"><label class="sr-only">{% translate "Amount" %}</label><input type="text" inputmode="decimal" name="amount" class="f-amt dn-num" value="{{ ln.amount|unlocalize }}" placeholder="0.00"></td>
+          <td><label class="sr-only">{% translate "Notes" %}</label><input type="text" name="note" value="{{ ln.note }}" placeholder="{% translate 'Note (optional)' %}"></td>
+          <td class="x"><button type="button" class="btn sm f-del" aria-label="{% translate 'Remove line' %}">×</button></td>
+        </tr>{% endfor %}
+      </tbody></table>
+      <div class="dn-flex" style="margin-top:8px"><button type="button" class="btn sm" id="addline">+ {% translate "Another fund" %}</button>
+        <span class="small muted grow" id="rate-hint"></span></div>
+      <div class="dn-total"><span>{% translate "Total" %}</span><b id="total">$0.00</b></div>
+    </div>
+  </div>
+
+  <div class="b dn-section">
+    <div class="card pad">
+      <div class="field"><label for="date">{% translate "Date" %}</label><input type="date" id="date" name="date" value="{% if d.date %}{{ d.date|date:'Y-m-d' }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}"></div>
+      <div class="field"><label for="method">{% translate "Payment method" %}</label><select id="method" name="method">
+        {% for m in methods %}<option {% if d.method == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+        {% if d.method and d.method not in methods %}<option selected>{{ d.method }}</option>{% endif %}</select></div>
+      <div class="field" id="f-check"><label for="check_no">{% translate "Check #" %}</label><input type="text" id="check_no" name="check_no" value="{{ d.check_no }}"></div>
+      <div class="field" id="f-noncash" hidden><label for="noncash_desc">{% translate "Description of non-cash donation" %}</label><input type="text" id="noncash_desc" name="noncash_desc" value="{{ d.noncash_desc }}"><span class="help">{% translate "The receipt describes the donation but doesn't put a value on it (IRS rule)." %}</span></div>
+      <div class="field"><label for="signer">{% translate "Signed by" %}</label><select id="signer" name="signer">
+        {% for s in signers %}<option value="{{ s.pk }}" {% if d.signer_id == s.pk or not d.signer_id and s == default_signer %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+      <details class="dn-more" {% if d.memo or d.reference or d.goods_value %}open{% endif %}><summary>{% translate "More: memo, reference, goods received" %}</summary>
+        <div class="field"><label for="reference">{% translate "Reference / transaction ID" %}</label><input type="text" id="reference" name="reference" value="{{ d.reference }}"></div>
+        <div class="field"><label for="memo">{% translate "Memo" %}</label><input type="text" id="memo" name="memo" value="{{ d.memo }}"></div>
+        <div class="field"><label for="goods_value">{% translate "Value of goods/services given" %}</label><input type="text" inputmode="decimal" id="goods_value" name="goods_value" value="{% if d.goods_value %}{{ d.goods_value|unlocalize }}{% endif %}" placeholder="0.00"><span class="help">{% translate "For example a dinner ticket. Over $75 the receipt must show it (IRS quid pro quo rule)." %}</span></div>
+        <div class="field"><label for="goods_desc">{% translate "Description of goods/services" %}</label><input type="text" id="goods_desc" name="goods_desc" value="{{ d.goods_desc }}"></div>
+      </details>
+    </div>
+    <div class="card pad dn-section">
+      {% if d.pk %}<button class="btn pri" type="submit" name="next" value="detail">{% translate "Save changes" %}</button>
+      {% else %}<button class="btn pri" type="submit" name="next" value="print">{% translate "Save and print receipt" %}</button>
+      <button class="btn" type="submit" name="next" value="another">{% translate "Save and enter another" %}</button>
+      <button class="btn" type="submit" name="next" value="detail">{% translate "Save" %}</button>{% endif %}
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  const T = {member: "{% translate 'Member' %}", notMember: "{% translate 'Not a member yet' %}", lastYear: "{% translate 'paid last year' %}",
+    last: "{% translate 'Last donation' %}", none: "{% translate 'No match. Choose “New donor” to add them.' %}", rate: "{% translate 'Membership rate' %}",
+    sms: "{% translate 'texts OK' %}"};
+  const form = document.getElementById("dform");
+  const modes = form.querySelectorAll("input[name=donor_mode]");
+  function showMode(){ const m = form.querySelector("input[name=donor_mode]:checked").value;
+    ["existing","new","anonymous"].forEach(k => document.getElementById("m-"+k).hidden = (k !== m)); }
+  modes.forEach(r => r.addEventListener("change", showMode)); showMode();
+
+  const q = document.getElementById("donor-q"), box = document.getElementById("donor-results"), chosen = document.getElementById("chosen");
+  const hid = document.getElementById("household"), pid = document.getElementById("person"), findbox = document.getElementById("findbox");
+  let timer, items = [], cur = -1, rate = "";
+  function contacts(p){ return [...p.phones, ...p.emails].map(esc).join(" · "); }
+  function pplLines(h){ const rows = h.people.filter(p => p.phones.length || p.emails.length).slice(0, 4);
+    return rows.length ? '<div class="dn-res-ppl">' + rows.map(p => '<div><span>'+esc(p.name)+'</span> '+contacts(p)+'</div>').join("") + "</div>" : ""; }
+  function esc(s){ return String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+  function render(){ box.innerHTML = ""; if (!items.length){ box.innerHTML = '<div class="dn-res muted">'+T.none+'</div>'; }
+    items.forEach((h,i) => { const b = document.createElement("button"); b.type = "button"; b.className = "dn-res" + (i === cur ? " on" : ""); b.setAttribute("role","option");
+      b.innerHTML = "<b>"+esc(h.name)+' <span class="muted small">'+esc(h.code)+"</span></b>"+'<span class="dn-res-addr">'+esc(h.address)+"</span>"+pplLines(h)+
+        (h.match ? '<div class="small" style="color:var(--green-ink)">'+esc(h.match)+"</div>" : "")+
+        '<div class="small">'+(h.member_now ? '<span class="pill good">'+T.member+'</span> ' : (h.member_last ? '<span class="pill warn">'+T.notMember+' · '+T.lastYear+'</span> ' : ""))+
+        (h.last ? esc(T.last+": "+h.last) : "")+"</div>";
+      b.addEventListener("click", () => pick(h)); box.appendChild(b); });
+    box.hidden = false; q.setAttribute("aria-expanded","true"); }
+  function pick(h){ hid.value = h.id; pid.value = (h.people[0] || {}).id || ""; box.hidden = true; q.setAttribute("aria-expanded","false");
+    document.getElementById("c-name").textContent = h.name; document.getElementById("c-code").textContent = h.code;
+    document.getElementById("c-addr").textContent = h.address;
+    document.getElementById("c-info").innerHTML = (h.member_now ? '<span class="pill good">'+T.member+'</span> ' : '<span class="pill warn">'+T.notMember+'</span> ')+
+      (h.category ? esc(h.category)+" " : "")+(h.last ? '· '+esc(T.last+": "+h.last) : "");
+    const ppl = document.getElementById("c-people"); ppl.innerHTML = "";
+    h.people.forEach(p => { const l = document.createElement("label"); l.className = "dn-check"; l.style.padding = "2px 0";
+      l.innerHTML = '<input type="radio" name="_giver" value="'+p.id+'"'+(String(p.id) === pid.value ? " checked" : "")+'> <span>'+esc(p.name)+' <span class="muted">'+contacts(p)+(p.sms ? " · "+T.sms : "")+"</span></span>";
+      l.querySelector("input").addEventListener("change", e => pid.value = e.target.value); ppl.appendChild(l); });
+    rate = h.rate; chosen.hidden = false; findbox.hidden = true; updateHint(); }
+  document.getElementById("c-change").addEventListener("click", () => { closeContact(); chosen.hidden = true; findbox.hidden = false; hid.value = ""; q.value = ""; q.focus(); });
+
+  // Update contact: address, phones and emails saved to the household without leaving this donation
+  const ct = document.getElementById("contact"), ctBtn = document.getElementById("c-contact");
+  const CT = {phone: "{% translate 'Phone' %}", phone2: "{% translate 'Second phone' %}", email: "Email", email2: "{% translate 'Second email' %}",
+    saving: "{% translate 'Saving…' %}", saved: "{% translate 'Contact saved.' %}", nothing: "{% translate 'Nothing changed.' %}",
+    fail: "{% translate 'Could not save. Check the marked fields.' %}", load: "{% translate 'Could not load the contact details. Try again.' %}"};
+  function closeContact(){ if (!ct) return; ct.hidden = true; if (ctBtn) ctBtn.setAttribute("aria-expanded", "false"); }
+  function ctMsg(t, bad){ const m = document.getElementById("ct-msg"); m.textContent = t || ""; m.className = "dn-contact-msg" + (bad ? " bad" : t ? " good" : ""); }
+  function ctUrl(){ return ct.dataset.url.replace(/0\/$/, hid.value + "/"); }
+  function ctClearErr(){ ct.querySelectorAll("[data-err]").forEach(e => e.textContent = ""); ct.querySelectorAll(".bad-field").forEach(e => e.classList.remove("bad-field")); }
+  if (ct && ctBtn) {
+    ctBtn.addEventListener("click", () => {
+      if (!ct.hidden) { closeContact(); return; }
+      ctClearErr(); ctMsg("");
+      fetch(ctUrl(), {credentials: "same-origin"}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
+        ct.querySelectorAll("[data-h]").forEach(i => i.value = j.household[i.dataset.h] || "");
+        const box = document.getElementById("ct-people"); box.innerHTML = "";
+        j.people.forEach(p => { const d = document.createElement("fieldset"); d.className = "dn-ct-person"; d.dataset.id = p.id;
+          d.innerHTML = "<legend>"+esc(p.name)+'</legend><div class="dn-grid2">' + ["phone","phone2","email","email2"].map(f =>
+            '<div class="field"><label for="ct-'+p.id+'-'+f+'">'+CT[f]+'</label><input type="'+(f.startsWith("email") ? "email" : "tel")+'" id="ct-'+p.id+'-'+f+'" data-p="'+f+'" value="'+esc(p[f])+'"><span class="err" data-err="p'+p.id+'-'+f+'"></span></div>').join("") + "</div>";
+          box.appendChild(d); });
+        ct.hidden = false; ctBtn.setAttribute("aria-expanded", "true"); document.getElementById("ct-address1").focus();
+      }).catch(() => { ct.hidden = false; ctMsg(CT.load, true); });
+    });
+    document.getElementById("ct-cancel").addEventListener("click", closeContact);
+    // Enter inside the panel saves the contact, it must not submit the donation
+    ct.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("ct-save").click(); } else if (e.key === "Escape") closeContact(); });
+    document.getElementById("ct-save").addEventListener("click", () => {
+      const body = {household: {}, people: []};
+      ct.querySelectorAll("[data-h]").forEach(i => body.household[i.dataset.h] = i.value.trim());
+      ct.querySelectorAll(".dn-ct-person").forEach(fs => { const p = {id: fs.dataset.id}; fs.querySelectorAll("[data-p]").forEach(i => p[i.dataset.p] = i.value.trim()); body.people.push(p); });
+      const btn = document.getElementById("ct-save"); btn.disabled = true; ctClearErr(); ctMsg(CT.saving);
+      fetch(ctUrl(), {method: "POST", credentials: "same-origin", body: JSON.stringify(body),
+        headers: {"Content-Type": "application/json", "X-CSRFToken": form.querySelector("[name=csrfmiddlewaretoken]").value}})
+        .then(r => r.json().then(j => ({ok: r.ok, j}))).then(({ok, j}) => {
+          btn.disabled = false;
+          if (!ok) { Object.entries(j.errors || {}).forEach(([k, v]) => { const e = ct.querySelector('[data-err="'+k+'"]');
+              if (e) { e.textContent = v.join(" "); const inp = e.previousElementSibling; if (inp) inp.classList.add("bad-field"); } });
+            ctMsg(CT.fail, true); return; }
+          const keep = pid.value; pick(j.donor); pid.value = keep;
+          const r = document.querySelector('#c-people input[value="'+keep+'"]'); if (r) r.checked = true;
+          closeContact(); ctMsg(""); flash(j.changed ? CT.saved : CT.nothing);
+        }).catch(() => { btn.disabled = false; ctMsg(CT.fail, true); });
+    });
+  }
+  function flash(t){ let f = document.getElementById("c-flash"); if (!f) { f = document.createElement("div"); f.id = "c-flash"; f.className = "small dn-flash"; f.setAttribute("role", "status");
+      document.querySelector("#chosen .grow").appendChild(f); } f.textContent = t; clearTimeout(f._t); f._t = setTimeout(() => f.textContent = "", 5000); }
+  if (hid.value) { findbox.hidden = true; fetch("{% url 'don_api_donors' %}?q=H-"+hid.value).then(r => r.json()).then(j => { if (j.results[0]) pick(j.results[0]); }); }
+  q.addEventListener("input", () => { clearTimeout(timer); const v = q.value.trim(); if (v.length < 2){ box.hidden = true; return; }
+    timer = setTimeout(() => fetch("{% url 'don_api_donors' %}?q="+encodeURIComponent(v)).then(r => r.json()).then(j => { items = j.results; cur = items.length ? 0 : -1; render(); }), 180); });
+  q.addEventListener("keydown", e => { if (box.hidden) return;
+    if (e.key === "ArrowDown"){ cur = Math.min(items.length-1, cur+1); render(); e.preventDefault(); }
+    else if (e.key === "ArrowUp"){ cur = Math.max(0, cur-1); render(); e.preventDefault(); }
+    else if (e.key === "Enter"){ if (items[cur]) { pick(items[cur]); e.preventDefault(); } }
+    else if (e.key === "Escape"){ box.hidden = true; } });
+  document.addEventListener("click", e => { if (!findbox.contains(e.target)) box.hidden = true; });
+
+  const tbody = document.querySelector("#lines tbody"), tpl = tbody.querySelector("tr.ln").cloneNode(true);
+  function wire(tr){ tr.querySelector(".f-amt").addEventListener("input", total); tr.querySelector(".f-fund").addEventListener("change", () => { yearVis(tr); updateHint(); });
+    tr.querySelector(".f-del").addEventListener("click", () => { if (tbody.children.length > 1) tr.remove(); else { tr.querySelector(".f-amt").value = ""; tr.querySelector(".f-fund").value = ""; } total(); updateHint(); });
+    yearVis(tr); }
+  function yearVis(tr){ const o = tr.querySelector(".f-fund").selectedOptions[0]; const y = tr.querySelector(".f-year");
+    const isM = o && o.dataset.member === "1"; y.style.visibility = isM ? "visible" : "hidden";
+    if (isM && !y.value) y.value = String(new Date(document.getElementById("date").value || Date.now()).getFullYear()); if (!isM) y.value = ""; }
+  function amount(raw){ let s = String(raw || "").replace(/[\s$]/g, ""); if (!s) return NaN;
+    if (s.includes(",") && s.includes(".")) { const dec = s.lastIndexOf(",") > s.lastIndexOf(".") ? "," : "."; s = s.split(dec === "," ? "." : ",").join("").replace(",", "."); }
+    else if (s.includes(",")) s = /^\d{1,3}(,\d{3})+$/.test(s) ? s.split(",").join("") : s.replace(",", ".");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.split(".").join("");
+    return parseFloat(s); }
+  function total(){ let t = 0; tbody.querySelectorAll(".f-amt").forEach(i => { const v = amount(i.value); if (!isNaN(v)) t += v; });
+    document.getElementById("total").textContent = "$" + t.toLocaleString("en-US",{minimumFractionDigits:2, maximumFractionDigits:2}); }
+  function updateHint(){ const has = [...tbody.querySelectorAll(".f-fund")].some(s => s.selectedOptions[0] && s.selectedOptions[0].dataset.member === "1");
+    document.getElementById("rate-hint").textContent = (has && rate) ? T.rate+": $"+rate : ""; }
+  tbody.querySelectorAll("tr.ln").forEach(wire);
+  document.getElementById("addline").addEventListener("click", () => { const tr = tpl.cloneNode(true); tr.querySelectorAll("input").forEach(i => i.value = ""); tr.querySelectorAll("select").forEach(s => s.value = "");
+    tbody.appendChild(tr); wire(tr); tr.querySelector("select").focus(); });
+  total();
+  const method = document.getElementById("method");
+  function methodVis(){ const m = method.value.toLowerCase(); document.getElementById("f-check").hidden = !(m.includes("check") || m.includes("ček"));
+    document.getElementById("f-noncash").hidden = !(m.includes("in-kind") || m.includes("non-cash")); }
+  method.addEventListener("change", methodVis); methodVis();
+})();
+</script>
+{% endblock %}

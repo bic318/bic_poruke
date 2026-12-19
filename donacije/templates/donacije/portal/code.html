@@ -1,0 +1,11 @@
+{% extends "donacije/portal/base.html" %}{% load i18n %}
+{% block signin %}<div class="pt-sign"><div class="card">
+  <div class="logo"><img src="{{ org.logo }}" alt=""></div>
+  <h1>{% translate "Enter the code" %}</h1>
+  <p style="text-align:center">{% blocktranslate %}If the last name and {{ phone }} match our records, a text with a 6-digit code is on its way.{% endblocktranslate %}</p>
+  {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post">{% csrf_token %}<div class="field"><label for="code" class="sr-only">{% translate "Code" %}</label><input type="text" id="code" name="code" class="pt-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus></div>
+    <label class="dn-check"><input type="checkbox" name="remember" value="1" checked> {% translate "Keep me signed in on this device for 30 days" %}</label>
+    <button class="btn pri block">{% translate "Sign in" %}</button></form>
+  <p class="small" style="text-align:center;margin-top:14px"><a href="{% url 'portal' %}">{% translate "Use another number or get a new code" %}</a></p>
+</div></div>{% endblock %}

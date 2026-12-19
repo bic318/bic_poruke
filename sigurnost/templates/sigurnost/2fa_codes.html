@@ -1,0 +1,15 @@
+{% extends "sigurnost/_bare.html" %}{% load i18n %}
+{% block title %}{% translate "Recovery codes" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Recovery codes" %}</h1>
+{% if codes %}
+<p>{% translate "If your phone is lost, each of these codes lets you sign in once instead of the app code. Print them or write them down and keep them somewhere safe – they are shown only now." %}</p>
+<div class="sig-codes">{% for c in codes %}<span>{{ c }}</span>{% endfor %}</div>
+<div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="window.print()">{% translate "Print" %}</button>
+  <a class="btn pri" href="{{ next }}">{% translate "I saved them – continue" %}</a></div>
+{% else %}
+<p>{% blocktranslate count n=left %}You have {{ n }} unused recovery code.{% plural %}You have {{ n }} unused recovery codes.{% endblocktranslate %} {% translate "For safety they can't be shown again. Make new ones if you lost them – the old ones stop working." %}</p>
+<form method="post" style="display:flex;gap:8px;flex-wrap:wrap">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  <button class="btn" type="submit">{% translate "Make new recovery codes" %}</button><a class="btn pri" href="{{ next }}">{% translate "Continue" %}</a></form>
+{% endif %}
+{% endblock %}

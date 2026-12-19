@@ -15,8 +15,10 @@ def is_admin(user):
 
 
 def sendable_lists(user):
+    from .hooks import visible_lists
+
     qs = ContactList.objects.filter(is_active=True)
-    return qs if is_admin(user) else qs.filter(managers=user)
+    return visible_lists(user, qs if is_admin(user) else qs.filter(managers=user))
 
 
 def sendable_contacts(user):

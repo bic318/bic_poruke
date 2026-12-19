@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% load i18n poruke_tags %}
+{% block title %}{% translate "Donation settings" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Donation settings" %}</h1></div></div>
+<nav class="dn-tabs">{% for k, l in tabs %}<a class="{% if k == tab %}on{% endif %}" href="{% url 'don_settings_tab' k %}">{{ l }}</a>{% endfor %}</nav>
+{% if tab == 'org' %}
+<form method="post" enctype="multipart/form-data" class="two">{% csrf_token %}
+  <div class="a card pad">{{ form.non_field_errors }}<div class="dn-grid2">{% for field in form %}{% if field.name != 'logo_file' and field.name != 'seal_file' %}{% include "poruke/_field.html" %}{% endif %}{% endfor %}</div>
+    <button class="btn pri">{% translate "Save" %}</button></div>
+  <div class="b dn-section">
+    <div class="card pad"><h2>{% translate "Logo" %}</h2><img src="{% if s.logo %}{{ s.logo }}{% else %}/static/donacije/logo.png{% endif %}" alt="" style="height:80px"><div class="field"><input type="file" name="logo_file" accept="image/png,image/jpeg"></div>{% if s.logo %}<label class="dn-check"><input type="checkbox" name="logo_clear" value="1"> {% translate "Go back to the original" %}</label>{% endif %}</div>
+    <div class="card pad"><h2>{% translate "Seal / stamp" %}</h2>{% if s.seal %}<img src="{{ s.seal }}" alt="" style="height:90px">{% else %}<p class="muted">{% translate "No seal yet. Receipts and statements are printed without one until you upload it." %}</p>{% endif %}<div class="field"><input type="file" name="seal_file" accept="image/png,image/jpeg"></div>{% if s.seal %}<label class="dn-check"><input type="checkbox" name="seal_clear" value="1"> {% translate "Remove the seal" %}</label>{% endif %}</div>
+  </div>
+</form>
+{% elif tab == 'receipts' %}
+<form method="post" class="two">{% csrf_token %}
+  <div class="a card pad">{{ form.non_field_errors }}
+    {% for field in form %}{% if field.name in "receipt_thanks no_goods tax_intro tax_no_goods tax_closing sms_receipt" %}{% include "poruke/_field.html" %}{% endif %}{% endfor %}
+    <p class="small muted">{% translate "You can use {org_name}, {ein} and {year} in the texts above." %}</p></div>
+  <div class="b dn-section"><div class="card pad">
+    <h2>{% translate "Numbering" %}</h2>{% for field in form %}{% if field.name == "next_number" or field.name == "receipt_prefix" %}{% include "poruke/_field.html" %}{% endif %}{% endfor %}
+    <h2>{% translate "Membership rates" %}</h2>{% for field in form %}{% if field.name|slice:":5" == "rate_" %}{% include "poruke/_field.html" %}{% endif %}{% endfor %}
+    <h2>{% translate "Payment methods" %}</h2>{% for field in form %}{% if field.name == "methods" %}{% include "poruke/_field.html" %}{% endif %}{% endfor %}
+    <h2>{% translate "Donor portal" %}</h2>{% for field in form %}{% if field.name == "portal_enabled" or field.name == "death_notify_phone" %}{% include "poruke/_field.html" %}{% endif %}{% endfor %}
+    <button class="btn pri">{% translate "Save" %}</button></div></div>
+</form>
+{% elif tab == 'signers' %}
+<div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>{% translate "Name" %}</th><th>{% translate "Title" %}</th><th>{% translate "Signature" %}</th><th></th></tr></thead>
+  <tbody>{% for g in signers %}<tr><td><b>{{ g.name }}</b> {% if g.is_default %}<span class="pill good">{% translate "Default" %}</span>{% endif %}{% if not g.is_active %}<span class="pill off">{% translate "inactive" %}</span>{% endif %}</td><td>{{ g.title }}</td>
+    <td>{% if g.signature %}<img src="{{ g.signature }}" alt="" style="height:36px">{% else %}<span class="muted small">{% translate "none — receipts show a line to sign by hand" %}</span>{% endif %}</td>
+    <td><a class="btn sm" href="{% url 'don_signer_edit' g.pk %}">{% translate "Edit" %}</a></td></tr>{% endfor %}</tbody></table></div>
+  <div class="pad"><a class="btn pri" href="{% url 'don_signer_new' %}">+ {% translate "Add signer" %}</a></div></div>
+{% elif tab == 'funds' %}
+<div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>{% translate "Fund" %}</th><th>{% translate "Tax-deductible" %}</th><th>{% translate "Type" %}</th><th class="num">{% translate "Used" %}</th><th></th></tr></thead>
+  <tbody>{% for f, n in funds %}<tr><td>{% if f.parent_id %}<span class="muted" style="padding-left:18px">↳</span> {{ f.name }}{% else %}<b>{{ f.name }}</b>{% endif %}{% if not f.is_active %} <span class="pill off">{% translate "inactive" %}</span>{% endif %}</td>
+    <td>{% if f.deductible %}{% translate "Yes" %}{% else %}<span class="pill muted">{% translate "No" %}</span>{% endif %}</td>
+    <td class="small">{% if f.is_membership %}<span class="pill good">{% translate "Membership" %}</span> {% endif %}{% if f.restricted %}<span class="pill warn">{% translate "Restricted" %}</span>{% endif %}</td>
+    <td class="num">{{ n }}</td><td class="nowrap"><a class="btn sm" href="{% url 'don_fund_edit' f.pk %}">{% translate "Edit" %}</a>{% if not f.parent_id %} <a class="btn sm" href="{% url 'don_fund_new' %}?parent={{ f.pk }}">+ {% translate "Sub-fund" %}</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="pad"><a class="btn pri" href="{% url 'don_fund_new' %}">+ {% translate "Add fund" %}</a>
+    <p class="small muted">{% translate "Restricted funds (zekat, vitre, kurban) can only be spent for their purpose; reports keep them apart. A fund with donations can't be deleted, only made inactive." %}</p></div></div>
+{% elif tab == 'lists' %}
+<div class="dn-hint">{% translate "These Poruke lists fill themselves from donations and people records, and update after every change. Only people who agreed to texts get messages. Lists about family details are visible only to users who may see family details." %}</div>
+<div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>{% translate "List in Poruke" %}</th><th>{% translate "Rule" %}</th><th class="num">{% translate "Households" %}</th><th class="num">{% translate "Phones" %}</th><th>{% translate "Updated" %}</th><th></th></tr></thead>
+  <tbody>{% for al in lists %}<tr><td>{% if ACCESS.poruke_view %}<a class="namelink" href="{% url 'list_detail' al.contact_list.pk %}">{{ al.contact_list.name }}</a>{% else %}<b>{{ al.contact_list.name }}</b>{% endif %}{% if al.private %} <span class="pill muted">{% translate "private" %}</span>{% endif %}</td>
+    <td class="small">{{ al.get_rule_display }}{% if al.fund %}: {{ al.fund.name }}{% endif %}{% if al.year_offset %} ({% translate "last year" %}){% endif %}</td><td class="num">{{ al.households|default:"—" }}</td><td class="num">{{ al.people_count }}</td>
+    <td class="small muted">{{ al.last_synced|date:"m/d H:i" }}</td>
+    <td><form method="post" action="{% url 'don_autolist_action' %}" onsubmit="return confirm('{% translate "Delete this list? Messages already sent stay in history." %}')">{% csrf_token %}<input type="hidden" name="pk" value="{{ al.pk }}"><button class="btn sm danger" name="action" value="delete">{% translate "Delete" %}</button></form></td></tr>
+  {% empty %}<tr><td colspan="6" class="dn-empty"><form method="post" action="{% url 'don_autolist_action' %}">{% csrf_token %}<button class="btn pri" name="action" value="defaults">{% translate "Create the standard lists" %}</button></form><p class="small">{% translate "Members paid this year · members not renewed · donors this year · donors last year" %}</p></td></tr>{% endfor %}</tbody></table></div>
+  <div class="pad"><form method="post" action="{% url 'don_autolist_action' %}" class="dn-filters">{% csrf_token %}
+    <div class="field"><label for="rule">{% translate "New automatic list" %}</label><select id="rule" name="rule">{% for k, l in rules %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="lfund">{% translate "Fund (for “gave to one fund”)" %}</label><select id="lfund" name="fund"><option value="">—</option>{% for f in funds %}<option value="{{ f.pk }}">{% if f.parent_id %}↳ {% endif %}{{ f.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="yo">{% translate "Year" %}</label><select id="yo" name="year_offset"><option value="0">{% translate "This year" %}</option><option value="-1">{% translate "Last year" %}</option></select></div>
+    <button class="btn" name="action" value="create">{% translate "Create list" %}</button>
+    <button class="btn" name="action" value="sync">{% translate "Update all now" %}</button></form></div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% if p %}{{ p.display_name }}{% else %}{% translate "Add person" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small">{% if p %}<a href="{% url 'ppl_person' p.pk %}">← {{ p.display_name }}</a>{% elif h %}<a href="{% url 'ppl_household' h.pk %}">← {{ h.name }}</a>{% endif %}</div>
+  <h1>{% if p %}{% translate "Edit person" %}{% else %}{% blocktranslate with n=h.name %}Add a person to {{ n }}{% endblocktranslate %}{% endif %}</h1></div></div>
+<form method="post" class="two">{% csrf_token %}
+  <div class="a card pad">{{ form.non_field_errors }}<div class="dn-grid2">{% for field in form %}{% include "poruke/_field.html" %}{% endfor %}</div></div>
+  <div class="b dn-section"><div class="card pad">
+    {% if h %}<div class="field"><label for="role">{% translate "Role in the household" %}</label><select id="role" name="role">{% for k, l in roles %}<option value="{{ k }}" {% if k == role or not role and adding and k == 'child' %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>{% endif %}
+    {% if adding %}<div class="field"><label for="ex-q">{% translate "…or move someone who is already in the records" %}</label><input type="search" id="ex-q" placeholder="{% translate 'Search name or phone' %}"><input type="hidden" name="existing" id="existing"><div id="ex-res" class="small"></div></div>{% endif %}
+    <p class="small muted">{% translate "A spouse or child added here is linked to the head of the household automatically. For births, marriages and moves, use “Life event” so the history is kept." %}</p>
+    <button class="btn pri">{% translate "Save" %}</button></div></div>
+</form>
+{% endblock %}
+{% block scripts %}{% if adding %}<script>
+const q = document.getElementById("ex-q"), res = document.getElementById("ex-res"); let t;
+q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => fetch("{% url 'ppl_api_people' %}?q=" + encodeURIComponent(q.value)).then(r => r.json()).then(j => {
+  res.innerHTML = ""; j.results.forEach(p => { const b = document.createElement("button"); b.type = "button"; b.className = "btn sm"; b.style.margin = "4px 4px 0 0";
+    b.textContent = p.name + (p.household ? " · " + p.household : ""); b.onclick = () => { document.getElementById("existing").value = p.id; res.innerHTML = "<b>✓ " + b.textContent + "</b>"; }; res.appendChild(b); }); }), 200); });
+</script>{% endif %}{% endblock %}

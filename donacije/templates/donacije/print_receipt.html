@@ -1,0 +1,27 @@
+{% load static i18n poruke_tags %}<!doctype html><html lang="bs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% blocktranslate with n=receipt_no %}Receipt #{{ n }}{% endblocktranslate %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'poruke/app.css' %}"><link rel="stylesheet" href="{% static 'donacije/don.css' %}"></head>
+<body class="print-page">
+<div class="printbar"><button class="btn pri" onclick="window.print()">{% translate "Print" %}</button>
+  {% if not portal %}<a href="?copies={% if copies == 2 %}1{% else %}2{% endif %}">{% if copies == 2 %}{% translate "One copy per page" %}{% else %}{% translate "Two copies on one page (donor + office)" %}{% endif %}</a>
+  <a href="{% url 'don_detail' d.key %}">{% translate "Back to the receipt" %}</a>{% else %}<a href="{% url 'portal_donations' %}">{% translate "Back" %}</a>{% endif %}</div>
+{% for c in "12"|make_list %}{% if forloop.counter <= copies %}
+<div class="doc{% if copies == 2 %} half{% endif %}">
+  {% if d.is_void %}<div class="void">VOID</div>{% endif %}
+  {% include "donacije/_doc_head.html" with doc_title="UPLATNICA / RECEIPT" doc_sub="Potvrda o donaciji / Donation receipt" %}
+  <div class="to">
+    <div class="box"><div class="h">Donator / Donor</div><b>{{ donor_name }}</b><br>{% for l in donor_address %}{{ l }}<br>{% endfor %}</div>
+    <table class="meta"><tr><td>Broj / No.</td><td><b>{{ receipt_no }}</b></td></tr><tr><td>Datum / Date</td><td>{{ d.date|date:"m/d/Y" }}</td></tr>
+      <tr><td>Način uplate / Payment</td><td>{{ d.method }}{% if d.check_no %} #{{ d.check_no }}{% endif %}</td></tr>{% if copies == 2 %}<tr><td>Primjerak / Copy</td><td>{% if forloop.counter == 1 %}Donator / Donor{% else %}Džemat / Office{% endif %}</td></tr>{% endif %}</table>
+  </div>
+  <table class="items"><thead><tr><th>Fond / Fund</th><th>Opis / Description</th><th class="num">Iznos / Amount</th></tr></thead>
+    <tbody>{% for ln in lines %}<tr><td>{{ ln.fund.path }}{% if ln.membership_year %} {{ ln.membership_year }}{% endif %}</td><td>{{ ln.note }}{% if d.is_in_kind and forloop.first %}{{ d.noncash_desc }}{% endif %}</td><td class="num">{% if d.is_in_kind %}—{% else %}{{ ln.amount|money }}{% endif %}</td></tr>{% endfor %}
+    <tr class="tot"><td colspan="2">Ukupno / Total</td><td class="num">{% if d.is_in_kind %}—{% else %}{{ d.total|money }}{% endif %}</td></tr></tbody></table>
+  {% if d.memo %}<p class="small" style="margin-top:8px">{{ d.memo }}</p>{% endif %}
+  <div class="thanks">{{ thanks|safe }}<div class="goods">{{ goods|safe }}</div></div>
+  <div class="sign"><div>{% if signer.signature %}<img class="sig" src="{{ signer.signature }}" alt="">{% endif %}<div class="line">{{ signer.name }}{% if signer.title %}, {{ signer.title }}{% endif %}<br>{{ org.name }}</div></div>
+    {% if org.seal %}<img class="seal" src="{{ org.seal }}" alt="">{% endif %}</div>
+  <div class="foot">{{ org.name }} · {% for l in org.address %}{{ l }}{% if not forloop.last %}, {% endif %}{% endfor %} · EIN {{ org.ein }} · {{ org.web }}</div>
+</div>{% endif %}{% endfor %}
+</body></html>

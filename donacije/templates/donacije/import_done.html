@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load i18n poruke_tags %}
+{% block title %}{% translate "Import" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small"><a href="{% url 'don_import' %}">← {% translate "Import" %}</a></div><h1>{{ b.file_name }}</h1><p>{% translate "Imported" %} {{ b.created_at|date:"m/d/Y H:i" }}</p></div></div>
+<div class="grid-stats">{% if b.result.imported is not None %}<div class="stat"><div class="k">{% translate "Receipts" %}</div><div class="v">{{ b.result.imported }}</div></div><div class="stat"><div class="k">{% translate "Total" %}</div><div class="v">${{ b.result.total }}</div></div><div class="stat"><div class="k">{% translate "New households" %}</div><div class="v">{{ b.result.new_households }}</div></div>
+  {% else %}<div class="stat"><div class="k">{% translate "New households" %}</div><div class="v">{{ b.result.created }}</div></div><div class="stat"><div class="k">{% translate "Updated" %}</div><div class="v">{{ b.result.updated }}</div></div>{% endif %}
+  <div class="stat"><div class="k">{% translate "Rows skipped" %}</div><div class="v">{{ b.result.n_errors }}</div></div></div>
+{% if b.result.errors %}<div class="card pad"><h2>{% translate "Skipped rows" %}</h2><ul class="small" style="margin:0;padding-left:18px">{% for e in b.result.errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="actions">{% if b.result.imported is not None %}<a class="btn pri" href="{% url 'don_reports' %}?kind=fund&preset=custom">{% translate "Check totals by fund" %}</a>{% endif %}<a class="btn" href="{% url 'ppl' %}">{% translate "Households" %}</a></div>
+{% endblock %}

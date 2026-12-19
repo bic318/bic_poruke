@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load i18n poruke_tags humanize %}
+{% block title %}{% translate "Import" %} · {{ b.file_name }}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small"><a href="{% url 'don_import' %}">← {% translate "Import" %}</a></div><h1>{{ b.file_name }}</h1>
+  <p>{% if clean %}{% translate "Cleaned donor list (review file)" %}{% else %}QuickBooks Customer Contact List{% endif %}</p></div>
+  <a class="btn" href="{% url 'don_import_review' b.pk %}">{% translate "Download review file (Excel)" %}</a></div>
+<div class="dn-hint">{% if clean %}{% translate "Rows are imported exactly as they are in this file." %}{% else %}{% translate "Each QuickBooks customer becomes one household, named as in QuickBooks, so donations imported later find it. Names are split into people, addresses, phones and emails are cleaned, and the Fax column is read as the member number. Card numbers are never imported." %}{% endif %}
+  {% translate "To correct something first: download the review file, fix it in Excel, and upload that file instead." %}</div>
+<div class="grid-stats">
+  <div class="stat"><div class="k">{% translate "Households" %}</div><div class="v">{{ st.households|intcomma }}</div><div class="dn-sub">{% blocktranslate with a=st.active|intcomma b=st.inactive|intcomma %}{{ a }} active · {{ b }} inactive{% endblocktranslate %}</div></div>
+  <div class="stat"><div class="k">{% translate "People" %}</div><div class="v">{{ st.people|intcomma }}</div></div>
+  <div class="stat"><div class="k">{% translate "Phone · email · address" %}</div><div class="v" style="font-size:22px">{{ st.with_phone|intcomma }} · {{ st.with_email|intcomma }} · {{ st.with_address|intcomma }}</div></div>
+  <div class="stat"><div class="k">{% translate "Member no." %}</div><div class="v">{{ st.with_member_no|intcomma }}</div></div>
+</div>
+{% if counts %}<div class="two"><div class="a card pad"><h2>{% translate "Things to check" %}</h2>
+  {% for what, n in counts %}<div class="row"><span>{{ what }}</span><b>{{ n }}</b></div>{% endfor %}
+  <p class="small muted" style="margin:10px 0 0">{% translate "None of these stop the import. The full list with names is in the review file, sheet “Provjeriti”." %}</p></div>
+  <div class="b card pad"><h2>{% translate "Examples" %}</h2><ul class="small" style="margin:0;padding-left:18px">{% for qb, what, det in issues|slice:":25" %}<li><b>{{ qb }}</b> – {{ what }}{% if det %}: {{ det|truncatechars:90 }}{% endif %}</li>{% endfor %}</ul></div></div>{% endif %}
+<div class="card"><div class="pad"><h2 style="margin:0">{% translate "First households" %}</h2></div><div class="tbl-wrap"><table class="tbl small">
+  <thead><tr><th>QuickBooks</th><th>{% translate "Member no." %}</th><th>{% translate "Person 1" %}</th><th>{% translate "Person 2" %}</th><th>{% translate "Phone" %}</th><th>Email</th><th>{% translate "Address" %}</th></tr></thead>
+  <tbody>{% for r in sample %}<tr {% if r.active|slice:":2" == "Ne" %}style="color:var(--muted)"{% endif %}><td><b>{{ r.qb_name }}</b>{% if r.active|slice:":2" == "Ne" %} <span class="pill off">{% translate "inactive" %}</span>{% endif %}</td><td>{{ r.member_no }}</td>
+    <td>{{ r.p1_first }} {{ r.p1_last }}</td><td>{{ r.p2_first }} {{ r.p2_last }}</td><td class="nowrap">{{ r.p1_phone|phone }}{% if r.p2_phone %}<br>{{ r.p2_phone|phone }}{% endif %}</td><td>{{ r.p1_email }}</td>
+    <td>{{ r.address1 }}{% if r.address2 %}, {{ r.address2 }}{% endif %}{% if r.city %}, {{ r.city }}{% endif %} {{ r.state }} {{ r.zip }}</td></tr>{% endfor %}</tbody></table></div></div>
+<form method="post" class="card pad dn-flex">{% csrf_token %}
+  <label class="dn-check grow"><input type="checkbox" name="inactive" value="1" {% if inactive %}checked{% endif %}> <span>{% translate "Also import inactive customers (Active = No) as closed households, so their old donations have a home" %}</span></label>
+  <button class="btn" name="go" value="preview">{% translate "Save choice" %}</button>
+  <button class="btn pri" name="go" value="commit" onclick="return confirm('{% translate "Import now?" %}')">{% translate "Import now" %}</button></form>
+{% endblock %}

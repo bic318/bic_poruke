@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load i18n poruke_tags humanize %}
+{% block title %}{% translate "Import" %} · {{ b.file_name }}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small"><a href="{% url 'don_import' %}">← {% translate "Import" %}</a></div><h1>{{ b.file_name }}</h1><p>{{ b.get_kind_display }}</p></div></div>
+<form method="post" class="dn-section">{% csrf_token %}
+{% if b.kind == 'qb_sales' %}
+  <div class="dn-hint">{% translate "This is a QuickBooks “Sales by Item Detail” report. Items become funds (sub-items become sub-funds), invoice numbers become receipt numbers, and lines with the same invoice number become one receipt." %}</div>
+{% else %}
+  <div class="card pad"><h2>{% translate "Which column is which?" %}</h2>
+    <div class="dn-grid3">{% for key, label in fields %}<div class="field"><label for="map_{{ key }}">{{ label }}</label><select id="map_{{ key }}" name="map_{{ key }}"><option value="">—</option>{% for h in b.headers %}<option value="{{ forloop.counter0 }}" {% if b.mapping|get:key == forloop.counter0 %}selected{% endif %}>{{ h|default:"(empty)" }}</option>{% endfor %}</select></div>{% endfor %}</div>
+    {% if sample %}<div class="tbl-wrap"><table class="tbl small"><thead><tr>{% for h in b.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for r in sample %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}</div>
+{% endif %}
+{% if b.kind != 'people' %}<div class="card pad dn-grid2">
+  <div class="field"><span class="lbl">{% translate "Receipt numbers" %}</span>
+    <label class="dn-check"><input type="radio" name="numbers" value="keep" {% if numbers == 'keep' %}checked{% endif %}> {% translate "Keep the numbers from the file (QuickBooks invoice #)" %}</label>
+    <label class="dn-check"><input type="radio" name="numbers" value="new" {% if numbers == 'new' %}checked{% endif %}> {% translate "Give new numbers in date order" %}</label></div>
+  <div class="field"><label for="dm">{% translate "Payment method when the file doesn't say" %}</label><select id="dm" name="default_method">{% for m in methods %}<option {% if m == default_method %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></div></div>{% endif %}
+{% if missing %}<div class="alert warning">{% translate "Choose the column for:" %} {{ missing|join:", " }}</div>{% endif %}
+{% if preview %}
+  {% if b.kind == 'people' %}
+  <div class="grid-stats"><div class="stat"><div class="k">{% translate "New households" %}</div><div class="v">{{ preview.n_create }}</div></div><div class="stat"><div class="k">{% translate "Already here (fill in missing details)" %}</div><div class="v">{{ preview.n_update }}</div></div><div class="stat"><div class="k">{% translate "Rows skipped" %}</div><div class="v">{{ preview.n_errors }}</div></div></div>
+  <div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>{% translate "Name" %}</th><th>{% translate "Address" %}</th><th>{% translate "Phone" %}</th><th>Email</th></tr></thead><tbody>{% for r in preview.create %}<tr><td>{{ r.name }}</td><td class="small">{{ r.address }} {{ r.city }} {{ r.state }} {{ r.zip }}</td><td>{{ r.phone|phone }}</td><td class="small">{{ r.email }}</td></tr>{% endfor %}</tbody></table></div></div>
+  {% else %}
+  <div class="grid-stats"><div class="stat"><div class="k">{% translate "Receipts" %}</div><div class="v">{{ preview.receipts|intcomma }}</div></div><div class="stat"><div class="k">{% translate "Total" %}</div><div class="v dn-num">{{ preview.total|money }}</div></div>
+    <div class="stat"><div class="k">{% translate "New households" %}</div><div class="v">{{ preview.new_households }}</div></div><div class="stat"><div class="k">{% translate "Rows with problems" %}</div><div class="v">{{ preview.n_errors }}</div></div></div>
+  {% if preview.new_funds %}<div class="dn-hint">{% translate "New funds will be created:" %} {{ preview.new_funds|join:" · " }}</div>{% endif %}
+  <div class="card pad"><h2>{% translate "Payment methods found" %}</h2><div class="chips">{% for m, n in preview.methods %}<span class="chip">{{ m }} · {{ n }}</span>{% endfor %}</div></div>
+  <div class="card"><div class="pad"><h2 style="margin:0">{% translate "First receipts" %}</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>{% translate "Date" %}</th><th>{% translate "Donor" %}</th><th>{% translate "Fund" %}</th><th>{% translate "Payment" %}</th><th class="num">{% translate "Amount" %}</th></tr></thead>
+    <tbody>{% for r in preview.sample %}<tr><td>{{ r.num|default:"new" }}</td><td>{{ r.date }}</td><td>{{ r.name }}</td><td class="small">{{ r.funds }}</td><td class="small">{{ r.method }}</td><td class="num">${{ r.amount }}</td></tr>{% endfor %}</tbody></table></div></div>
+  {% endif %}
+  {% if preview.errors %}<div class="card pad"><h2>{% translate "Skipped rows" %}</h2><ul class="small" style="margin:0;padding-left:18px">{% for e in preview.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% if preview.n_errors > preview.errors|length %}<p class="small muted">… {% blocktranslate with n=preview.n_errors %}{{ n }} in all{% endblocktranslate %}</p>{% endif %}</div>{% endif %}
+{% endif %}
+<div class="actions"><button class="btn" name="go" value="preview">{% translate "Update preview" %}</button>{% if preview and not missing %}<button class="btn pri" name="go" value="commit" onclick="return confirm('{% translate "Import now?" %}')">{% translate "Import now" %}</button>{% endif %}</div>
+</form>
+{% endblock %}

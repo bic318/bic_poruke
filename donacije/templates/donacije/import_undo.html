@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load i18n poruke_tags humanize %}
+{% block title %}{% translate "Undo import" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small"><a href="{% url 'don_import' %}">← {% translate "Import" %}</a></div><h1>{% translate "Undo import" %}: {{ b.file_name }}</h1>
+  <p>{% translate "Imported" %} {{ b.created_at|date:"m/d/Y H:i" }}{% if b.created_by %} · {{ b.created_by.get_username }}{% endif %} · {{ b.get_kind_display }}</p></div></div>
+<div class="grid-stats">
+  <div class="stat"><div class="k">{% translate "Receipts from this import on the site" %}</div><div class="v">{{ info.n|intcomma }}</div></div>
+  <div class="stat"><div class="k">{% translate "Total" %}</div><div class="v dn-num">{{ info.t|default:0|money }}</div></div>
+  <div class="stat"><div class="k">{% translate "Dates" %}</div><div class="v" style="font-size:20px">{{ info.first|date:"m/d/Y"|default:"—" }} – {{ info.last|date:"m/d/Y"|default:"—" }}</div></div>
+</div>
+{% if info.n %}
+<div class="card"><div class="pad"><h2 style="margin:0">{% translate "First receipts of this import" %}</h2></div><div class="tbl-wrap"><table class="tbl"><tbody>
+  {% for d in sample %}<tr><td><a href="{% url 'don_detail' d.key %}">{{ d.receipt_no }}</a></td><td class="nowrap">{{ d.date|date:"m/d/Y" }}</td><td>{{ d.name }}</td><td class="small">{% for ln in d.lines.all %}{{ ln.fund.name }} {{ ln.amount|money }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="num">{{ d.total|money }}</td></tr>{% endfor %}</tbody></table></div></div>
+<form method="post" class="card pad" style="margin-top:16px">{% csrf_token %}
+  <h2>{% translate "Delete these receipts" %}</h2>
+  <p class="small">{% blocktranslate with n=info.n|intcomma %}All {{ n }} receipts this import created are deleted, with their lines, including any you changed since. Households are kept. Every deletion is written to the activity log. Afterwards import the correct file again: receipts that are already on the site are skipped, only the missing ones are added.{% endblocktranslate %}</p>
+  <label class="dn-check"><input type="checkbox" name="sure" value="1" required> <span>{% blocktranslate with n=info.n|intcomma %}Yes, delete the {{ n }} receipts from this import{% endblocktranslate %}</span></label>
+  <div class="actions" style="margin-top:12px"><button class="btn danger" onclick="return confirm('{% translate "Delete the receipts from this import?" %}')">{% translate "Undo import" %}</button></div>
+</form>
+{% else %}<div class="dn-hint">{% translate "No receipts from this import are on the site." %}</div>{% endif %}
+{% endblock %}

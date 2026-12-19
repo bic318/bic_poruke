@@ -4,7 +4,7 @@
 <div class="head">
   <div class="grow"><h1>{% translate "Lists" %}</h1><p>{% translate "One person can be on many lists but gets each message once. STOP removes them from every list." %}</p></div>
   {% if is_admin %}<a class="btn" href="{% url 'import' %}">{% translate "Import contacts" %}</a><a class="btn" href="{% url 'list_new' %}">{% translate "New list" %}</a>{% endif %}
-  <a class="btn pri" href="{% url 'compose' %}">{% translate "New message" %}</a>
+  {% if CAN_SEND %}<a class="btn pri" href="{% url 'compose' %}">{% translate "New message" %}</a>{% endif %}
 </div>
 
 <div class="grid-stats">
@@ -25,7 +25,7 @@
         <td class="num">{{ lst.active|intcomma }}</td>
         <td class="num">{{ lst.opted_out|intcomma }}</td>
         <td>{% if lst.last_message %}<a href="{% url 'message_detail' lst.last_message.pk %}">{{ lst.last_message.created_at|date:"j.n." }} · {{ lst.last_message.title|truncatechars:32 }}</a>{% else %}<span class="muted">{% translate "None yet" %}</span>{% endif %}</td>
-        <td class="num"><a href="{% url 'compose' %}?list={{ lst.pk }}">{% translate "Message" %}</a></td>
+        <td class="num">{% if CAN_SEND %}<a href="{% url 'compose' %}?list={{ lst.pk }}">{% translate "Message" %}</a>{% endif %}</td>
       </tr>
     {% empty %}
       <tr><td colspan="6" class="muted" style="padding:28px">{% translate "No lists yet." %} {% if is_admin %}<a href="{% url 'list_new' %}">{% translate "Create one" %}</a> · <a href="{% url 'import' %}">{% translate "Import the Textedly export" %}</a>{% endif %}</td></tr>

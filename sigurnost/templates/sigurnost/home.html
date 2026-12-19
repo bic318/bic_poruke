@@ -1,0 +1,120 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Security and backups" %}{% endblock %}
+{% block extra_head %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Security and backups" %}</h1>
+  <p>{% translate "Nightly encrypted backups to Google Drive, text alerts for risky actions, and safer sign-in." %}</p></div></div>
+
+<div class="card pad sig-sec">
+  <h2>{% translate "Backups" %}</h2>
+  {% if last_ok %}<p class="sig-last"><span class="pill good">{% translate "Last good backup" %}</span> {{ last_ok.finished_at|date:"m/d/Y H:i" }} · {{ last_ok.size_bytes|filesizeformat }} · {{ last_ok.summary }}</p>
+  {% else %}<p><span class="pill warn">{% translate "No backup yet" %}</span></p>{% endif %}
+
+  <ol class="sig-check">
+    <li class="{% if passphrase_ok %}done{% endif %}"><b>{% translate "Backup password on Render" %}</b> –
+      {% if passphrase_ok %}{% translate "set." %}{% else %}{% translate "add BACKUP_PASSPHRASE (at least 12 characters, keep a copy somewhere safe – without it a backup can't be opened)." %}{% endif %}</li>
+    <li class="{% if google_ready %}done{% endif %}"><b>{% translate "Google app keys on Render" %}</b> –
+      {% if google_ready %}{% translate "set." %}{% else %}{% translate "add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET from Google Cloud." %}{% endif %}
+      <details class="small"><summary>{% translate "Address to paste in Google Cloud (Authorized redirect URI)" %}</summary><code class="sig-uri">{{ redirect_uri }}</code></details></li>
+    <li class="{% if s.drive_connected %}done{% endif %}"><b>Google Drive</b> –
+      {% if s.drive_connected %}{% blocktranslate with e=s.drive_email|default:"?" d=s.drive_connected_at|date:"m/d/Y" %}connected ({{ e }}, since {{ d }}). Backups go to the folder “BIC Portal – backups”.{% endblocktranslate %}
+      {% elif google_ready %}<a class="btn sm pri" href="{% url 'sig_drive_connect' %}">{% translate "Connect Google Drive" %}</a>
+      {% else %}{% translate "connect after the keys are added." %}{% endif %}</li>
+  </ol>
+  <p class="small muted">{% blocktranslate with d=keep.0 w=keep.1 m=keep.2 h=s.backup_hour %}Runs every night after {{ h }}:00 (Chicago time). Keeps the last {{ d }} daily, {{ w }} weekly and {{ m }} monthly backups; older ones go to the Drive trash. Each file is a ZIP locked with the backup password (open it with Keka or The Unarchiver on a Mac).{% endblocktranslate %}</p>
+  <div class="sig-act">
+    <form method="post" action="{% url 'sig_backup_now' %}">{% csrf_token %}<button class="btn pri" type="submit" {% if busy or not s.drive_connected or not passphrase_ok %}disabled{% endif %}>{% if busy %}{% translate "Backup running…" %}{% else %}{% translate "Back up now" %}{% endif %}</button></form>
+    <form method="post" action="{% url 'sig_backup_download' %}" id="dl-form">{% csrf_token %}<button class="btn" type="submit" id="dl-btn" {% if not passphrase_ok %}disabled{% endif %}>{% translate "Download a backup to this computer" %}</button></form>
+    {% if s.drive_connected %}<form method="post" action="{% url 'sig_drive_disconnect' %}" onsubmit="return confirm('{% translate 'Stop nightly backups to Google Drive?' %}')">{% csrf_token %}<button class="btn" type="submit">{% translate "Disconnect Google Drive" %}</button></form>{% endif %}
+  </div>
+  <div id="dl-status" class="sig-dl" role="status" aria-live="polite" hidden></div>
+  {% if runs %}<div class="tbl-wrap" style="margin-top:14px"><table class="tbl">
+    <thead><tr><th>{% translate "Started" %}</th><th>{% translate "How" %}</th><th>{% translate "Status" %}</th><th>{% translate "File" %}</th><th class="num">{% translate "Size" %}</th><th>{% translate "Details" %}</th></tr></thead>
+    <tbody>{% for r in runs %}<tr><td class="nowrap small">{{ r.created_at|date:"m/d/Y H:i" }}</td>
+      <td class="small">{% if r.trigger == "manual" %}{% translate "by hand" %}{% else %}{% translate "nightly" %}{% endif %}</td>
+      <td><span class="pill {% if r.status == 'ok' %}good{% elif r.status == 'failed' %}bad{% else %}warn{% endif %}">{{ r.get_status_display }}</span></td>
+      <td class="small">{{ r.file_name|default:"—" }}</td><td class="num small">{% if r.size_bytes %}{{ r.size_bytes|filesizeformat }}{% endif %}</td>
+      <td class="small">{% if r.error %}<span style="color:var(--bad-ink)">{{ r.error }}</span>{% else %}{{ r.summary }}{% if r.removed_old %} · {% blocktranslate count n=r.removed_old %}{{ n }} old backup to trash{% plural %}{{ n }} old backups to trash{% endblocktranslate %}{% endif %}{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>{% endif %}
+</div>
+
+<div class="card pad sig-sec">
+  <h2>{% translate "Alerts and limits" %}</h2>
+  <form method="post">{% csrf_token %}
+    {% include "poruke/_field.html" with field=form.alert_phones %}
+    {% include "poruke/_field.html" with field=form.alert_on_lockout %}
+    <div class="sig-row">
+      {% include "poruke/_field.html" with field=form.delete_limit %}
+      {% include "poruke/_field.html" with field=form.backup_hour %}
+      <div class="sig-row-check">{% include "poruke/_field.html" with field=form.backup_enabled %}</div>
+    </div>
+    <div class="sig-act"><button class="btn pri" type="submit">{% translate "Save" %}</button>
+      <button class="btn" type="submit" formaction="{% url 'sig_alert_test' %}" {% if not phones %}disabled title="{% translate 'Add a phone and save first.' %}"{% endif %}>{% translate "Send a test alert" %}</button></div>
+  </form>
+  <p class="small muted">{% translate "Deleted receipts go to the trash on “Deleted receipts” and can be restored for 30 days. A user who reaches the hourly delete limit is stopped and you get a text." %}</p>
+</div>
+
+<div class="card pad sig-sec">
+  <h2>{% translate "Sign-in" %}</h2>
+  <p class="small muted">{% if twofa_on %}{% translate "Five wrong passwords lock that username for 15 minutes. Administrators, Poruke administrators and users who can delete receipts or undo imports must also type a 6-digit code from an authenticator app." %}{% else %}{% translate "Five wrong passwords lock that username for 15 minutes (20 from one address lock that address)." %}{% endif %}</p>
+  {% if locked %}<div class="alert warning" style="margin:10px 0">{% for name, n in locked %}<form method="post" action="{% url 'sig_unlock' %}" style="display:flex;gap:10px;align-items:center;margin:4px 0">{% csrf_token %}
+    <input type="hidden" name="username" value="{{ name }}"><span>{% blocktranslate %}“{{ name }}” is locked after {{ n }} wrong passwords.{% endblocktranslate %}</span><button class="btn sm" type="submit">{% translate "Unlock" %}</button></form>{% endfor %}</div>{% endif %}
+  {% if twofa_on %}
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>{% translate "User" %}</th><th>{% translate "Two-step sign-in" %}</th><th>{% translate "Recovery codes left" %}</th><th></th></tr></thead>
+    <tbody>{% for r in users %}<tr><td>{{ r.u.username }}{% if r.u.is_superuser %} <span class="pill neutral">{% translate "Administrator" %}</span>{% endif %}</td>
+      <td>{% if r.on %}<span class="pill good">{% translate "On" %}</span> <span class="small muted">{{ r.since|date:"m/d/Y" }}</span>{% elif r.required %}<span class="pill warn">{% translate "Set up at next sign-in" %}</span>{% else %}<span class="small muted">{% translate "Not needed" %}</span>{% endif %}</td>
+      <td class="small">{% if r.on %}{{ r.codes_left }}{% endif %}</td>
+      <td class="num">{% if r.on %}<form method="post" action="{% url 'sig_2fa_reset' r.u.pk %}" onsubmit="return confirm('{% translate 'Reset two-step sign-in for this user? They set it up again at the next sign-in.' %}')">{% csrf_token %}<button class="btn sm" type="submit">{% translate "Reset" %}</button></form>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="small"><a href="{% url 'sig_2fa_codes' %}?next={{ request.path|urlencode }}">{% translate "My recovery codes" %}</a></p>
+  {% endif %}
+</div>
+
+<div class="card pad sig-sec">
+  <h2>{% translate "Security log" %}</h2>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>{% translate "When" %}</th><th>{% translate "User" %}</th><th>{% translate "What" %}</th><th>{% translate "Address" %}</th></tr></thead>
+    <tbody>{% for e in events %}<tr><td class="nowrap small">{{ e.at|date:"m/d/Y H:i" }}</td><td class="small">{{ e.user.get_username|default:"—" }}</td>
+      <td class="small">{{ e.detail }}{% if e.texted %} <span class="pill neutral">{% translate "texted" %}</span>{% endif %}</td><td class="small muted">{{ e.ip }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="dn-empty">{% translate "Nothing yet." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  // The backup takes up to a minute to build. Fetch it here, show progress, then save it as a normal download,
+  // so leaving or reloading the page can't silently lose it, and any problem is shown on the page.
+  const form = document.getElementById("dl-form"), btn = document.getElementById("dl-btn"), box = document.getElementById("dl-status");
+  let downloading = false;
+  {% if busy %}// a backup to Drive is running: refresh to show when it is done, but never in the middle of a download
+  setInterval(function () { if (!downloading) location.reload(); }, 15000);{% endif %}
+  if (!form || !window.fetch) return;
+  const T = {prep: "{% filter escapejs %}{% translate 'Preparing the backup… This takes up to a minute. Please keep this page open.' %}{% endfilter %}",
+    done: "{% filter escapejs %}{% translate 'Saved to your Downloads folder:' %}{% endfilter %}",
+    fail: "{% filter escapejs %}{% translate 'The backup could not be downloaded. Try again; if it keeps failing, use “Back up now” instead.' %}{% endfilter %}"};
+  function show(text, kind) { box.hidden = false; box.className = "sig-dl " + (kind || ""); box.textContent = text; }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    downloading = true;
+    const label = btn.textContent; btn.disabled = true; btn.textContent = "…"; show(T.prep, "busy");
+    fetch(form.action, {method: "POST", body: new FormData(form), credentials: "same-origin"})
+      .then(function (r) {
+        const type = r.headers.get("Content-Type") || "";
+        if (!r.ok || type.indexOf("zip") < 0) { throw new Error("not-a-backup"); }
+        const m = /filename="?([^";]+)"?/.exec(r.headers.get("Content-Disposition") || "");
+        return r.blob().then(function (b) { return {blob: b, name: m ? m[1] : "bic-backup.zip"}; });
+      })
+      .then(function (f) {
+        const url = URL.createObjectURL(f.blob), a = document.createElement("a");
+        a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        show(T.done + " " + f.name + " (" + (f.blob.size / 1048576).toFixed(1) + " MB)", "good");
+      })
+      .catch(function () { show(T.fail, "bad"); })
+      .finally(function () { downloading = false; btn.disabled = false; btn.textContent = label; });
+  });
+})();
+</script>
+{% endblock %}

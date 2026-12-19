@@ -1,0 +1,17 @@
+{% load i18n poruke_tags %}
+<div class="dn-trends">
+  <div class="card pad"><h2 class="dn-cap">{% translate "Last 12 months" %}{% if fund %} · {{ fund.name }}{% endif %}</h2>
+    <div class="dn-months" role="img" aria-label="{% translate 'Donations per month, last 12 months' %}">
+      {% for m in months %}<a class="m" href="{% url 'don_reports' %}?kind=date&group=day&preset=custom&start={{ m.month|date:'Y-m-d' }}&end={{ m.month|date:'Y-m-t' }}{% if fund %}&fund={{ fund.pk }}{% endif %}" title="{{ m.month|date:'F Y' }}: {{ m.total|money }} · {{ m.n }}">
+        <span class="v">{{ m.short }}</span><span class="col"><span style="height:{{ m.pct }}%"></span></span><span class="l">{{ m.month|date:"M" }}</span></a>{% endfor %}
+    </div></div>
+  <div class="card pad"><h2 class="dn-cap">{% translate "Membership renewals" %}</h2>
+    <table class="tbl dn-renew"><thead><tr><th>{% translate "Group" %}</th><th class="num">{% translate "Households" %}</th><th class="num">{% translate "Phones w/ consent" %}</th></tr></thead>
+      <tbody>{% for r in renew.rows %}<tr>
+        <td>{% if r.key == "not_renewed" %}{% blocktranslate with a=renew.year|add:"-1" b=renew.year %}Paid {{ a }}, <b>not yet {{ b }}</b>{% endblocktranslate %}{% elif r.key == "new" %}{% blocktranslate with y=renew.year %}New members in {{ y }}{% endblocktranslate %}{% else %}{% blocktranslate with y=renew.year %}Paid {{ y }}{% endblocktranslate %}{% endif %}
+          <div class="dn-renew-act">{% if r.key == "paid" %}<a class="btn sm" href="{% url 'don_members' %}?year={{ renew.year }}&show=paid">{% translate "View" %}</a>
+          {% elif ACCESS.poruke_view %}<a class="btn sm" href="{% url 'don_list_message' r.rule %}">{% if r.key == "not_renewed" %}{% translate "Text reminder" %}{% else %}{% translate "Text welcome" %}{% endif %}</a>{% endif %}</div></td>
+        <td class="num"><a href="{% url 'don_members' %}?year={{ renew.year }}&show={% if r.key == 'not_renewed' %}not_renewed{% elif r.key == 'new' %}new{% else %}paid{% endif %}">{{ r.households }}</a></td>
+        <td class="num">{{ r.phones }}</td></tr>{% endfor %}</tbody></table>
+    <p class="small muted" style="margin:10px 0 0">{% translate "The buttons open a new message to the matching automatic list; only phones that agreed to texts receive it." %}</p></div>
+</div>

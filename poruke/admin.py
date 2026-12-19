@@ -63,4 +63,4 @@ admin.site.register(AppSettings)
 admin.site.register(ImportJob, list_display=["file_name", "status", "created_by", "created_at"], exclude=["data"])
 admin.site.register(MediaFile, list_display=["original_name", "content_type", "size", "created_at"], exclude=["data"])
 admin.site.register(AuditLog, list_display=["created_at", "user", "action", "detail"])
-admin.site.site_header = "BIC Poruke admin"
+admin.site.site_header = "BIC Portal admin"

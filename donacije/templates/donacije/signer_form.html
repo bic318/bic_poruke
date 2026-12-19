@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Signer" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small"><a href="{% url 'don_settings_tab' 'signers' %}">← {% translate "Signers" %}</a></div><h1>{% if obj.pk %}{{ obj.name }}{% else %}{% translate "Add signer" %}{% endif %}</h1></div></div>
+<form method="post" enctype="multipart/form-data" class="card pad" style="max-width:640px">{% csrf_token %}
+  {{ form.non_field_errors }}{% for field in form %}{% include "poruke/_field.html" %}{% endfor %}
+  {% if obj.signature %}<p><img src="{{ obj.signature }}" alt="" style="height:60px;border:1px solid var(--line);border-radius:6px;padding:4px"></p><label class="dn-check"><input type="checkbox" name="signature_clear" value="1"> {% translate "Remove the signature picture" %}</label>{% endif %}
+  <p class="small muted">{% translate "Sign on white paper, take a photo, crop it close and upload it. It is printed above the name on receipts and tax statements." %}</p>
+  <button class="btn pri">{% translate "Save" %}</button></form>
+{% endblock %}

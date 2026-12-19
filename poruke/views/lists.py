@@ -27,6 +27,9 @@ def lists_home(request):
         opted_out=Count("memberships", filter=Q(memberships__contact__status=Contact.Status.OPTED_OUT)),
         total=Count("memberships"),
     ).order_by("-is_active", "name")
+    from ..hooks import visible_lists
+
+    lists = visible_lists(request.user, lists)
     last_msgs = {}
     for msg in Message.objects.filter(kind=Message.Kind.BROADCAST).exclude(status=Message.Status.DRAFT).prefetch_related("include_lists")[:200]:
         for lst in msg.include_lists.all():
@@ -92,7 +95,9 @@ def list_delete(request, pk):
 
 @login_required
 def list_detail(request, pk):
-    lst = get_object_or_404(ContactList, pk=pk)
+    from ..hooks import visible_lists
+
+    lst = get_object_or_404(visible_lists(request.user, ContactList.objects.all()), pk=pk)
     q = request.GET.get("q", "").strip()
     members = Membership.objects.filter(contact_list=lst).select_related("contact").order_by(
         "contact__last_name_key", "contact__first_name"

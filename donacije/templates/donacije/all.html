@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load i18n poruke_tags humanize %}
+{% block title %}{% translate "All donations" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "All donations" %}</h1>
+  <p>{% blocktranslate trimmed with n=page.paginator.count|intcomma t=total|money %}{{ n }} receipts · {{ t }} (void ones not counted){% endblocktranslate %}</p></div>
+  {% if user.is_superuser %}<a class="btn" href="{% url 'don_deleted' %}">{% translate "Deleted receipts" %}</a>{% endif %}
+  {% if ACCESS.don_enter %}<a class="btn pri" href="{% url 'don_new' %}">+ {% translate "New donation" %}</a>{% endif %}</div>
+<form method="get" class="card pad dn-filters">
+  <div class="field" style="flex:1 1 260px"><label for="q">{% translate "Search" %}</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="{% translate 'Name, phone, receipt or check #' %}"></div>
+  <div class="field"><label for="start">{% translate "From" %}</label><input type="date" id="start" name="start" value="{{ start|date:'Y-m-d' }}"></div>
+  <div class="field"><label for="end">{% translate "Until" %}</label><input type="date" id="end" name="end" value="{{ end|date:'Y-m-d' }}"></div>
+  <div class="field"><label for="fund">{% translate "Fund" %}</label><select id="fund" name="fund"><option value="">{% translate "All funds" %}</option>{% for f in funds %}<option value="{{ f.pk }}" {% if fund.pk == f.pk %}selected{% endif %}>{% if f.parent_id %}↳ {% endif %}{{ f.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="method">{% translate "Payment" %}</label><select id="method" name="method"><option value="">{% translate "All" %}</option>{% for m in methods %}<option {% if method == m %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="status">{% translate "Status" %}</label><select id="status" name="status"><option value="">{% translate "All" %}</option><option value="active" {% if status == 'active' %}selected{% endif %}>{% translate "Active" %}</option><option value="void" {% if status == 'void' %}selected{% endif %}>{% translate "Void" %}</option></select></div>
+  <button class="btn" type="submit">{% translate "Filter" %}</button>{% if filtered %}<a class="btn" href="{% url 'don_all' %}">{% translate "Clear" %}</a>{% endif %}
+</form>
+<div class="card"><div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>#</th><th>{% translate "Date" %}</th><th>{% translate "Donor" %}</th><th>{% translate "Fund" %}</th><th>{% translate "Payment" %}</th><th class="num">{% translate "Amount" %}</th></tr></thead>
+  <tbody>{% for d in page %}<tr class="{% if d.is_void %}dn-void{% endif %}">
+    <td class="keep"><a class="namelink" href="{% url 'don_detail' d.key %}">{{ d.receipt_no }}</a></td><td class="nowrap">{{ d.date|date:"m/d/Y" }}</td><td>{{ d.name }}</td>
+    <td class="small">{% for ln in d.lines.all %}{{ ln.fund.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="small">{{ d.method }}{% if d.check_no %} #{{ d.check_no }}{% endif %}</td><td class="num">{{ d.total|money }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="dn-empty">{% translate "No donations match." %}</td></tr>{% endfor %}</tbody></table></div>
+  {% if page.has_other_pages %}<div class="pad dn-flex"><span class="grow small muted">{% blocktranslate with a=page.number b=page.paginator.num_pages %}Page {{ a }} of {{ b }}{% endblocktranslate %}</span>
+    {% if page.has_previous %}<a class="btn sm" href="?{{ params }}&page={{ page.previous_page_number }}">← {% translate "Previous" %}</a>{% endif %}
+    {% if page.has_next %}<a class="btn sm" href="?{{ params }}&page={{ page.next_page_number }}">{% translate "Next" %} →</a>{% endif %}</div>{% endif %}
+</div>
+{% endblock %}

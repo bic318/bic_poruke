@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Children from Mekteb" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small"><a href="{% url 'don_import' %}">← {% translate "Import" %}</a></div><h1>{% translate "Children from Mekteb" %}</h1>
+  <p>{% translate "Families from the Mekteb export, matched to households by a parent's phone, email or name. Tick what should change; nothing is saved until you press the button. Health notes and other Mekteb notes are not brought over." %}</p></div></div>
+<div class="grid-stats">
+  <div class="stat"><div class="k">{% translate "Families" %}</div><div class="v">{{ st.families }}</div><div class="dn-sub">{{ st.kids }} {% translate "children" %}</div></div>
+  <div class="stat"><div class="k">{% translate "Matched" %}</div><div class="v">{{ st.matched }}</div><div class="dn-sub">{% blocktranslate with n=nothing %}{{ n }} already up to date{% endblocktranslate %}</div></div>
+  <div class="stat"><div class="k">{% translate "Check the match" %}</div><div class="v">{{ st.check }}</div><div class="dn-sub">{% translate "found by name only" %}</div></div>
+  <div class="stat"><div class="k">{% translate "No household found" %}</div><div class="v">{{ st.unmatched }}</div></div>
+</div>
+<form method="post" id="mform">{% csrf_token %}
+<div class="card"><div class="pad dn-flex"><h2 class="grow" style="margin:0">{% translate "Matched families" %}</h2>
+  <span class="small muted">{{ st.add_child|default:0 }} {% translate "children to add" %} · {{ st.add_parent|default:0 }} {% translate "parents to add" %} · {{ st.phone|default:0|add:st.email|default:0 }} {% translate "phones/emails" %} · {{ st.address|default:0 }} {% translate "addresses" %}</span></div>
+  <div class="tbl-wrap"><table class="tbl">
+  {% for f in matched %}<tbody class="dn-fam">
+    <tr class="dn-famhead"><td colspan="4"><b><a href="{% url 'ppl_household' f.h.pk %}" target="_blank">{{ f.h.name }}</a></b> <span class="muted small">{{ f.h.code }}</span>
+      {% if f.unsure %}<span class="pill warn">{% translate "check: found by name" %}</span>{% elif f.how == "phone" %}<span class="pill good">{% translate "same phone" %}</span>{% else %}<span class="pill good">{% translate "same email" %}</span>{% endif %}
+      <span class="small muted">· Mekteb: {% for k in f.kids %}{{ k.first }}{% if not forloop.last %}, {% endif %}{% endfor %} · {% for g in f.guardians %}{{ g.first }} {{ g.last }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></td></tr>
+    {% for c in f.changes %}<tr><td style="width:36px"><input type="checkbox" name="c" value="{{ c.id }}" {% if c.on %}checked{% endif %} aria-label="{{ c.who|default:c.kind }}"></td>
+      <td class="small nowrap">{% if c.kind == "add_child" %}{% translate "Add child" %}{% elif c.kind == "add_parent" %}{% translate "Add parent" %}{% elif c.kind == "phone" %}{% translate "Phone" %}{% elif c.kind == "email" %}Email{% elif c.kind == "dob" %}{% translate "Date of birth" %}{% else %}{% translate "Address" %}{% endif %}</td>
+      <td>{% if c.who %}<b>{{ c.who }}</b>{% endif %}{% if c.kind == "add_parent" %} <span class="muted small">({% if c.role == "head" %}{% translate "Head" %}{% elif c.role == "spouse" %}{% translate "Spouse" %}{% elif c.role == "grandparent" %}{% translate "Grandparent" %}{% else %}{% translate "Relative" %}{% endif %})</span>{% endif %}</td>
+      <td class="small">{% if c.old %}<span class="muted" style="text-decoration:line-through">{{ c.old }}</span> → {% endif %}{{ c.new }}{% if c.kind == "phone" and c.old %} <span class="muted">({% translate "old one kept as second phone" %})</span>{% endif %}</td></tr>{% endfor %}
+  </tbody>{% empty %}<tbody><tr><td class="dn-empty">{% translate "Nothing to change for matched families." %}</td></tr></tbody>{% endfor %}
+  </table></div></div>
+{% if unmatched %}<div class="card" style="margin-top:16px"><div class="pad"><h2 style="margin:0">{% translate "No household found" %}</h2>
+  <p class="small muted" style="margin:4px 0 0">{% translate "No parent's phone, email or name is in the portal. Tick a family to create a new household for it, or find it yourself and add the children there." %}</p></div>
+  <div class="tbl-wrap"><table class="tbl"><tbody>{% for f in unmatched %}{% with c=f.changes.0 %}<tr><td style="width:36px"><input type="checkbox" name="c" value="{{ c.id }}" aria-label="{{ c.new }}"></td>
+    <td><b>{{ c.new }}</b><div class="small muted">{% for g in f.guardians %}{{ g.first }} {{ g.last }}{% if g.phone %} · {{ g.phone }}{% endif %}{% if g.email %} · {{ g.email }}{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div></td>
+    <td class="small">{% for k in f.kids %}{{ k.first }} {{ k.last }}{% if k.dob %} ({{ k.dob|date:"m/d/Y" }}){% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+    <td class="small muted">{{ f.address }}</td></tr>{% endwith %}{% endfor %}</tbody></table></div></div>{% endif %}
+<div class="actions" style="margin-top:16px"><button class="btn pri" name="go" value="commit" onclick="return confirm('{% translate "Save the ticked changes?" %}')">{% translate "Save ticked changes" %}</button>
+  <button type="button" class="btn" onclick="document.querySelectorAll('#mform input[name=c]').forEach(c=>c.checked=false)">{% translate "Untick all" %}</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n poruke_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Reports" %}</h1><p>{{ title }} · {{ sub }}</p></div>
+  <div class="actions noprint"><a class="btn" href="{{ xlsx_url }}">{% translate "Download Excel" %}</a><button class="btn" onclick="window.print()">{% translate "Print" %}</button></div></div>
+<div class="chips noprint">{% for k, label in kinds %}<a class="chip {% if k == kind %}on{% endif %}" href="?kind={{ k }}&preset={{ preset }}{% if start %}&start={{ start|date:'Y-m-d' }}{% endif %}{% if end %}&end={{ end|date:'Y-m-d' }}{% endif %}{% if fund %}&fund={{ fund.pk }}{% endif %}">{{ label }}</a>{% endfor %}</div>
+<form method="get" class="card pad dn-filters noprint"><input type="hidden" name="kind" value="{{ kind }}">
+  <div class="field"><label for="preset">{% translate "Period" %}</label><select id="preset" name="preset" onchange="document.getElementById('custom').hidden = this.value !== 'custom'">{% for k, l in presets %}<option value="{{ k }}" {% if k == preset %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <span id="custom" style="display:contents" {% if preset != 'custom' %}hidden{% endif %}>
+    <div class="field"><label for="start">{% translate "From" %}</label><input type="date" id="start" name="start" value="{{ start|date:'Y-m-d' }}"></div>
+    <div class="field"><label for="end">{% translate "Until" %}</label><input type="date" id="end" name="end" value="{{ end|date:'Y-m-d' }}"></div></span>
+  <div class="field"><label for="fund">{% translate "Fund" %}</label><select id="fund" name="fund"><option value="">{% translate "All funds" %}</option>{% for f in funds %}<option value="{{ f.pk }}" {% if fund.pk == f.pk %}selected{% endif %}>{% if f.parent_id %}↳ {% endif %}{{ f.name }}</option>{% endfor %}</select></div>
+  {% if kind == 'date' %}<div class="field"><label for="group">{% translate "Group by" %}</label><select id="group" name="group"><option value="day" {% if group == 'day' %}selected{% endif %}>{% translate "Day" %}</option><option value="month" {% if group == 'month' %}selected{% endif %}>{% translate "Month" %}</option><option value="year" {% if group == 'year' %}selected{% endif %}>{% translate "Year" %}</option></select></div>{% endif %}
+  <button class="btn pri">{% translate "Show" %}</button></form>
+<div class="noprint">{% if kind == "method" %}{% include "donacije/_deposit.html" %}{% else %}{% include "donacije/_trends.html" %}{% endif %}</div>
+<div class="card dn-repcard"><div class="tbl-wrap"><table class="tbl dn-rep dn-rep-{{ kind }}">
+  <thead><tr>{% for h in r.head %}<th class="{% if forloop.counter0 in r.num %}num{% endif %}">{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in r.rows %}<tr {% if forloop.counter0 in r.bold %}style="font-weight:700;background:#F7FAF8"{% endif %}>{% for v in row %}<td class="{% if forloop.counter0 in r.num %}num{% endif %}">{% if forloop.counter0 in r.money %}{{ v|money }}{% elif v.url %}<a href="{{ v.url }}">{{ v }}</a>{% else %}{{ v }}{% endif %}</td>{% endfor %}</tr>
+  {% empty %}<tr><td colspan="{{ r.head|length }}" class="dn-empty">{% translate "No donations in this period." %}</td></tr>{% endfor %}</tbody>
+  {% if r.rows %}<tfoot><tr>{% for v in r.foot %}<td class="{% if forloop.counter0 in r.num %}num{% endif %}" style="font-weight:700;border-top:2px solid var(--line)">{% if forloop.counter0 in r.money %}{{ v|money }}{% else %}{{ v }}{% endif %}</td>{% endfor %}</tr></tfoot>{% endif %}
+</table></div></div>
+{% endblock %}

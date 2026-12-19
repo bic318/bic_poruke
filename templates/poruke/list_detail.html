@@ -6,7 +6,7 @@
   <div class="grow"><h1>{{ lst.name }}</h1>
     <p>{{ lst.description }}{% if lst.keyword %} · {% translate "Join keyword" %} <span class="kw">{{ lst.keyword }}</span>{% endif %}{% if lst.urgent %} · {% translate "may send during quiet hours" %}{% endif %}</p></div>
   {% if is_admin %}<a class="btn" href="{% url 'list_export' lst.pk %}">{% translate "Export CSV" %}</a><a class="btn" href="{% url 'list_edit' lst.pk %}">{% translate "Edit list" %}</a>{% endif %}
-  <a class="btn pri" href="{% url 'compose' %}?list={{ lst.pk }}">{% translate "Message this list" %}</a>
+  {% if CAN_SEND %}<a class="btn pri" href="{% url 'compose' %}?list={{ lst.pk }}">{% translate "Message this list" %}</a>{% endif %}
 </div>
 
 <div class="two">

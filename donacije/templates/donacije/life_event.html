@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Life event" %} · {{ p.display_name }}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small"><a href="{% url 'ppl_person' p.pk %}">← {{ p.display_name }}</a></div><h1>{% translate "Life event" %}</h1><p>{{ p.display_name }}{% if h %} · {{ h.name }}{% endif %}</p></div></div>
+<div class="dn-kinds">{% for k, l in kinds %}<a class="chip {% if k == kind %}on{% endif %}" href="?kind={{ k }}">{{ l }}</a>{% endfor %}</div>
+<form method="post" class="two">{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}">
+  <div class="a card pad">
+    <div class="dn-grid2"><div class="field"><label for="date">{% translate "Date" %}</label><input type="date" id="date" name="date" value="{% if post.date %}{{ post.date }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}"></div>
+      <div class="field"><label for="source">{% translate "How we heard" %}</label><input type="text" id="source" name="source" value="{{ post.source }}" placeholder="{% translate 'e.g. imam, family, portal' %}"></div></div>
+    {% if kind == 'birth' %}<div class="dn-grid3">
+      <div class="field"><label for="cf">{% translate "Baby's first name" %}</label><input type="text" id="cf" name="child_first_name" required></div>
+      <div class="field"><label for="cl">{% translate "Last name" %}</label><input type="text" id="cl" name="child_last_name" value="{{ p.last_name }}"></div>
+      <div class="field"><label for="cg">{% translate "Gender" %}</label><select id="cg" name="child_gender"><option value="">—</option><option value="m">{% translate "Boy" %}</option><option value="f">{% translate "Girl" %}</option></select></div></div>
+    {% elif kind == 'marriage' %}<div class="dn-grid3">
+      <div class="field"><label for="sf">{% translate "Spouse's first name" %}</label><input type="text" id="sf" name="spouse_first_name"></div>
+      <div class="field"><label for="sl">{% translate "Last name" %}</label><input type="text" id="sl" name="spouse_last_name"></div>
+      <div class="field"><label for="sp">{% translate "Maiden / previous name" %}</label><input type="text" id="sp" name="spouse_previous_name"></div></div>
+      <div class="field"><span class="lbl">{% translate "Where will they live?" %}</span>
+        <label class="dn-check"><input type="radio" name="household" value="new" checked> {% translate "Their own new household" %}</label>
+        <label class="dn-check"><input type="radio" name="household" value="join"> {% blocktranslate with n=h.name|default:"" %}The spouse joins {{ n }}{% endblocktranslate %}</label>
+        <label class="dn-check"><input type="radio" name="household" value="none"> {% translate "Don't change households now" %}</label></div>
+      <div class="field"><label for="hn">{% translate "Name of the new household (on receipts)" %}</label><input type="text" id="hn" name="household_name" placeholder="{{ p.first_name }} i … {{ p.last_name }}"></div>
+    {% elif kind == 'college' or kind == 'graduation' %}<div class="dn-grid2">
+      <div class="field"><label for="sc">{% translate "School" %}</label><input type="text" id="sc" name="school" placeholder="Saint Louis University"></div>
+      <div class="field"><label for="pr">{% translate "Program / degree" %}</label><input type="text" id="pr" name="program" placeholder="Nursing, BSN"></div>
+      <div class="field"><label for="lv">{% translate "Education level" %}</label><select id="lv" name="level_id"><option value="">—</option>{% for c in levels %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}</select></div>
+      {% if kind == 'graduation' %}<div class="field"><label for="em">{% translate "Now" %}</label><select id="em" name="employment"><option value="">—</option>{% for k, l in employment %}{% if k %}<option value="{{ k }}">{{ l }}</option>{% endif %}{% endfor %}</select></div>{% endif %}</div>
+    {% elif kind == 'new_job' %}<div class="dn-grid2">
+      <div class="field"><label for="em">{% translate "Employment status" %}</label><select id="em" name="employment">{% for k, l in employment %}{% if k %}<option value="{{ k }}">{{ l }}</option>{% endif %}{% endfor %}</select></div>
+      <div class="field"><label for="oc">{% translate "Occupation category" %}</label><select id="oc" name="category_id"><option value="">—</option>{% for c in occupations %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="oo">{% translate "Occupation" %}</label><input type="text" id="oo" name="occupation" placeholder="{% translate 'e.g. registered nurse' %}"></div>
+      <div class="field"><label for="ch">{% translate "Can help the džemat with" %}</label><input type="text" id="ch" name="can_help"></div></div>
+    {% elif kind == 'moves_out' or kind == 'divorce' %}
+      {% if kind == 'divorce' %}<div class="field"><span class="lbl">{% translate "Who leaves the household?" %}</span>
+        <label class="dn-check"><input type="radio" name="leaver" value="spouse" checked> {% translate "The spouse" %}</label><label class="dn-check"><input type="radio" name="leaver" value="person"> {{ p.display_name }}</label><label class="dn-check"><input type="radio" name="leaver" value=""> {% translate "Nobody yet" %}</label></div>
+      <div class="field"><label for="rn">{% translate "New name of the remaining household (optional)" %}</label><input type="text" id="rn" name="remaining_name"></div>{% endif %}
+      <div class="field"><label for="hn">{% translate "New household name (on receipts)" %}</label><input type="text" id="hn" name="household_name" value="{{ p.display_name }}"></div>
+      <div class="dn-grid2"><div class="field"><label for="a1">{% translate "New address" %}</label><input type="text" id="a1" name="address1"></div><div class="field"><label for="a2">{% translate "Address line 2" %}</label><input type="text" id="a2" name="address2"></div></div>
+      <div class="dn-grid3"><div class="field"><label for="ci">{% translate "City" %}</label><input type="text" id="ci" name="city" value="St Louis"></div><div class="field"><label for="st">{% translate "State" %}</label><input type="text" id="st" name="state" value="MO"></div><div class="field"><label for="zi">{% translate "ZIP" %}</label><input type="text" id="zi" name="zip"></div></div>
+      {% if kind == 'moves_out' %}{% if others %}<div class="field"><span class="lbl">{% translate "Moving together with" %}</span>{% for o in others %}<label class="dn-check"><input type="checkbox" name="with" value="{{ o.pk }}"> {{ o.display_name }}</label>{% endfor %}</div>{% endif %}
+      <div class="field"><label for="cat">{% translate "Membership category of the new household" %}</label><select id="cat" name="category">{% for k, l in categories %}<option value="{{ k }}" {% if k == 'single' %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>{% endif %}
+    {% elif kind == 'death' %}<div class="field"><label for="hn">{% translate "Name on receipts from now on (optional)" %}</label><input type="text" id="hn" name="household_name" value="{{ h.name }}"></div>
+    {% elif kind == 'moved_away' %}<div class="field"><label for="wh">{% translate "Where to?" %}</label><input type="text" id="wh" name="where" placeholder="Chicago, IL"></div>
+      <label class="dn-check"><input type="checkbox" name="whole_household" value="1"> {% translate "The whole household moved (close it)" %}</label>
+    {% elif kind == 'milestone' %}<div class="field"><label for="ti">{% translate "What happened?" %}</label><input type="text" id="ti" name="title" placeholder="{% translate 'e.g. Hafiz, finished Quran' %}"></div>{% endif %}
+    <div class="field"><label for="note">{% translate "Notes (private)" %}</label><textarea id="note" name="note" rows="2"></textarea></div>
+    <button class="btn pri">{% translate "Save" %}</button>
+  </div>
+  <div class="b card pad"><h2>{% translate "What will happen" %}</h2><ul class="dn-effects">{% for lvl, txt in effects %}<li class="{{ lvl }}">{{ txt }}</li>{% endfor %}</ul></div>
+</form>
+{% endblock %}

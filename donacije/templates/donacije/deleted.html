@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Deleted receipts" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small"><a href="{% url 'don_all' %}">← {% translate "All donations" %}</a></div><h1>{% translate "Deleted receipts" %}</h1>
+  <p>{% translate "Deleted receipts stay in the trash for 30 days and can be put back exactly as they were. The history below keeps what each one held." %}</p></div></div>
+<div class="card" style="margin-bottom:16px"><div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>{% translate "Receipt" %}</th><th>{% translate "Deleted" %}</th><th>{% translate "By" %}</th><th>{% translate "Details" %}</th><th></th></tr></thead>
+  <tbody>{% for t in trash %}<tr><td class="nowrap"><b>#{{ t.key }}</b></td><td class="nowrap small">{{ t.deleted_at|date:"m/d/Y H:i" }}</td><td class="small">{{ t.deleted_by.get_username|default:"—" }}</td>
+    <td class="small">{{ t.label }}{% if t.reason %}<div class="muted">{{ t.reason }}</div>{% endif %}</td>
+    <td class="num nowrap">{% if t.restored_at %}<span class="pill good">{% translate "Restored" %}</span> <span class="small muted">{{ t.restored_at|date:"m/d/Y" }}</span>
+      {% elif t.can_restore %}<form method="post" action="{% url 'don_restore' t.pk %}">{% csrf_token %}<button class="btn sm pri" type="submit">{% translate "Restore" %}</button></form><div class="small muted">{% blocktranslate with d=t.until|date:"m/d/Y" %}until {{ d }}{% endblocktranslate %}</div>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="dn-empty">{% translate "The trash is empty." %}</td></tr>{% endfor %}</tbody></table></div></div>
+<h2>{% translate "History" %}</h2>
+<div class="card"><div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>{% translate "Receipt" %}</th><th>{% translate "When" %}</th><th>{% translate "By" %}</th><th>{% translate "Details" %}</th></tr></thead>
+  <tbody>{% for a in rows %}<tr><td class="nowrap"><b>{{ a.ref }}</b>{% if a.action == "donation_restore" %} <span class="pill good">{% translate "Restored" %}</span>{% endif %}</td><td class="nowrap small">{{ a.at|date:"m/d/Y H:i" }}</td><td class="small">{{ a.user.get_username|default:"—" }}</td><td class="small">{{ a.detail }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="dn-empty">{% translate "No receipts have been deleted." %}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

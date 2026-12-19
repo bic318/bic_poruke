@@ -1,0 +1,21 @@
+{% extends "donacije/portal/base.html" %}{% load i18n %}
+{% block content %}
+<h1>{% translate "Family news" %}</h1>
+<p>{% translate "Let the džemat know about a birth, a wedding, a new school or job, a move, or a death. The office checks it and updates your family's record." %}</p>
+<div class="dn-kinds">{% for k, l in kinds %}<a class="chip {% if k == kind %}on{% endif %}" href="?kind={{ k }}">{{ l }}</a>{% endfor %}</div>
+{% if kind %}<form method="post" class="card pad" style="max-width:720px">{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}">
+  {% if kind == 'death' %}<div class="dn-hint bad">{% translate "Inna lillahi wa inna ilayhi raji'un. The imam is told right away. For the dženaza, please also call the office." %}</div>{% endif %}
+  <div class="dn-grid2">{% if kind != 'birth' %}<div class="field"><label for="person">{% translate "Who?" %}</label><select id="person" name="person">{% for m in people %}<option value="{{ m.person.pk }}" {% if m.person == me %}selected{% endif %}>{{ m.person.display_name }}</option>{% endfor %}</select></div>{% endif %}
+    <div class="field"><label for="date">{% translate "Date" %}</label><input type="date" id="date" name="date" value="{{ today|date:'Y-m-d' }}"></div></div>
+  {% if kind == 'birth' %}<div class="dn-grid2"><div class="field"><label for="cf">{% translate "Baby's name" %}</label><input type="text" id="cf" name="child_first_name" required></div><div class="field"><label for="cg">{% translate "Boy or girl" %}</label><select id="cg" name="child_gender"><option value="">—</option><option value="m">{% translate "Boy" %}</option><option value="f">{% translate "Girl" %}</option></select></div></div>
+  {% elif kind == 'marriage' %}<div class="dn-grid2"><div class="field"><label for="sf">{% translate "Spouse's first name" %}</label><input type="text" id="sf" name="spouse_first_name"></div><div class="field"><label for="sl">{% translate "Spouse's last name" %}</label><input type="text" id="sl" name="spouse_last_name"></div></div>
+  {% elif kind == 'college' or kind == 'graduation' %}<div class="dn-grid2"><div class="field"><label for="sc">{% translate "School" %}</label><input type="text" id="sc" name="school"></div><div class="field"><label for="pr">{% translate "Program / degree" %}</label><input type="text" id="pr" name="program"></div></div>
+  {% elif kind == 'new_job' %}<div class="field"><label for="oc">{% translate "What kind of work?" %}</label><input type="text" id="oc" name="occupation"></div>
+  {% elif kind == 'moves_out' %}<div class="dn-grid2"><div class="field"><label for="a1">{% translate "New address" %}</label><input type="text" id="a1" name="address1"></div><div class="field"><label for="ci">{% translate "City" %}</label><input type="text" id="ci" name="city" value="St Louis"></div><div class="field"><label for="st">{% translate "State" %}</label><input type="text" id="st" name="state" value="MO"></div><div class="field"><label for="zi">{% translate "ZIP" %}</label><input type="text" id="zi" name="zip"></div></div>
+  {% elif kind == 'moved_away' %}<div class="field"><label for="wh">{% translate "Where to?" %}</label><input type="text" id="wh" name="where"></div>
+  {% elif kind == 'milestone' %}<div class="field"><label for="ti">{% translate "What happened?" %}</label><input type="text" id="ti" name="title"></div>{% endif %}
+  <div class="field"><label for="msg">{% translate "Anything else we should know?" %}</label><textarea id="msg" name="message" rows="3"></textarea></div>
+  <button class="btn pri">{% translate "Send to the office" %}</button></form>{% endif %}
+<div class="card"><div class="pad"><h2 style="margin:0">{% translate "Your household" %}</h2></div><div class="tbl-wrap"><table class="tbl"><tbody>{% for m in people %}<tr><td>{{ m.person.display_name }}</td><td class="small muted">{{ m.get_role_display }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% if mine %}<div class="card pad"><h2>{% translate "What you sent" %}</h2>{% for r in mine %}<div class="row"><span>{{ r.created_at|date:"m/d/Y" }} · {{ r.get_kind_display }}{% if r.data.person_name %} · {{ r.data.person_name }}{% endif %}</span><span class="pill {% if r.status == 'approved' %}good{% elif r.status == 'pending' %}warn{% else %}muted{% endif %}">{{ r.get_status_display }}</span></div>{% endfor %}</div>{% endif %}
+{% endblock %}

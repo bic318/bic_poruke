@@ -7,3 +7,6 @@ db.sqlite3
 staticfiles/
 .DS_Store
 *.log
+
+# local database copies
+db.sqlite3*

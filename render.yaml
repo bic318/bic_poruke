@@ -27,12 +27,19 @@ services:
       - key: PUBLIC_BASE_URL
         value: https://poruke.bicstl.com
       - key: ALLOWED_HOSTS
-        value: poruke.bicstl.com
+        value: poruke.bicstl.com,portal.bicstl.com
       - key: SENDER_IN_WEB
         value: "1"
       # Set these in the dashboard (Environment). sync:false keeps Blueprint
       # syncs from overwriting them – especially SMS_BACKEND.
       - key: SMS_BACKEND
+        sync: false
+      # Security and backups (README): backup password and the Google app keys for Drive
+      - key: BACKUP_PASSPHRASE
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: TWILIO_ACCOUNT_SID
         sync: false
@@ -43,6 +50,17 @@ services:
       - key: ORG_CONTACT_EMAIL
         sync: false
       - key: ORG_CONTACT_PHONE
+        sync: false
+      # Email for tax statements (PDF). See README → "Email".
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_PORT
+        sync: false
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
         sync: false
 
   # - type: worker

@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load i18n poruke_tags humanize %}
+{% block title %}{% translate "Households" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Households" %}</h1>
+  <p>{% blocktranslate trimmed with a=counts.active|intcomma b=counts.people|intcomma c=counts.linked|intcomma %}{{ a }} active households · {{ b }} people · {{ c }} linked to a Poruke phone contact{% endblocktranslate %}</p></div>
+  <form method="post" action="{% url 'ppl_link' %}">{% csrf_token %}<button class="btn" title="{% translate 'Connect people to Poruke contacts with the same phone number' %}">{% translate "Link phones to Poruke" %}</button></form>
+  <a class="btn pri" href="{% url 'ppl_household_new' %}">+ {% translate "New household" %}</a></div>
+{% if pending %}<div class="dn-hint warn"><a href="{% url 'ppl_review' %}">{% blocktranslate count n=pending %}{{ n }} update from the donor portal is waiting for review{% plural %}{{ n }} updates from the donor portal are waiting for review{% endblocktranslate %} →</a></div>{% endif %}
+<form method="get" class="dn-filters">
+  <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Name, phone, email, H-0123 or #member no.' %}" style="flex:1 1 300px" autofocus>
+  <select name="show" aria-label="{% translate 'Show' %}"><option value="active" {% if show == 'active' %}selected{% endif %}>{% translate "Active" %}</option><option value="closed" {% if show == 'closed' %}selected{% endif %}>{% translate "Closed" %}</option><option value="all" {% if show == 'all' %}selected{% endif %}>{% translate "All" %}</option><option value="cards" {% if show == 'cards' %}selected{% endif %}>{% translate "Cards and numbers (not families)" %}</option></select>
+  {% if private %}<select name="kind" aria-label="{% translate 'Household type' %}"><option value="">{% translate "Any type" %}</option>{% for k, l in kinds %}{% if k %}<option value="{{ k }}" {% if kind == k %}selected{% endif %}>{{ l }}</option>{% endif %}{% endfor %}</select>{% endif %}
+  <button class="btn">{% translate "Search" %}</button></form>
+{% if can_merge %}<form method="get" action="{% url 'ppl_merge' %}" id="mform">{% endif %}
+<div class="card">{% if can_merge %}<div class="pad dn-flex" style="padding-bottom:0"><span class="small muted grow">{% translate "Tick households to move their donations into another household." %}</span><button class="btn sm" type="submit">{% translate "Merge selected…" %}</button></div>{% endif %}<div class="tbl-wrap"><table class="tbl">
+  <thead><tr>{% if can_merge %}<th><input type="checkbox" id="pick-all" aria-label="{% translate 'Select all' %}"></th>{% endif %}<th>{% translate "Household" %}</th><th>{% translate "Address" %}</th>{% if private %}<th>{% translate "Type" %}</th>{% endif %}<th class="num">{% translate "People" %}</th><th>{% translate "Member" %} {{ year }}</th><th>{% translate "Last donation" %}</th></tr></thead>
+  <tbody>{% for h in page %}<tr>{% if can_merge %}<td><input type="checkbox" name="h" value="{{ h.pk }}" class="pick" aria-label="{{ h.name }}"></td>{% endif %}<td><a class="namelink" href="{% url 'ppl_household' h.pk %}">{{ h.name }}</a> <span class="muted small">{{ h.code }}{% if h.member_no %} · #{{ h.member_no }}{% endif %}</span>{% if h.merged_into_id %} <span class="pill off">{% translate "merged" %}</span>{% elif not h.is_active %} <span class="pill off">{% translate "closed" %}</span>{% endif %}</td>
+    <td class="small">{{ h.address_lines|join:", " }}</td>{% if private %}<td class="small">{{ h.get_kind_display }}</td>{% endif %}<td class="num">{{ h.n_people }}</td>
+    <td>{% if h.pk in paid %}<span class="pill good">{% translate "Paid" %}</span>{% else %}<span class="muted">—</span>{% endif %}</td><td class="small">{{ h.last_donation|date:"m/d/Y"|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="dn-empty">{% translate "No households found." %}</td></tr>{% endfor %}</tbody></table></div>
+  {% if page.has_other_pages %}<div class="pad dn-flex"><span class="grow small muted">{% blocktranslate with a=page.number b=page.paginator.num_pages %}Page {{ a }} of {{ b }}{% endblocktranslate %}</span>
+    {% if page.has_previous %}<a class="btn sm" href="?{{ params }}&page={{ page.previous_page_number }}">← {% translate "Previous" %}</a>{% endif %}{% if page.has_next %}<a class="btn sm" href="?{{ params }}&page={{ page.next_page_number }}">{% translate "Next" %} →</a>{% endif %}</div>{% endif %}</div>
+{% if can_merge %}</form>{% endif %}
+{% endblock %}
+{% block scripts %}<script>const pa = document.getElementById("pick-all"); if (pa) pa.addEventListener("change", e => document.querySelectorAll(".pick").forEach(c => c.checked = e.target.checked));</script>{% endblock %}

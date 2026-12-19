@@ -1,0 +1,60 @@
+{% extends "base.html" %}{% load i18n poruke_tags %}
+{% block title %}{% blocktranslate with n=d.receipt_no %}Receipt #{{ n }}{% endblocktranslate %}{% endblock %}
+{% block content %}
+<div class="head">
+  <div class="grow"><div class="small">{% if ACCESS.don_view %}<a href="{% url 'don_all' %}">← {% translate "All donations" %}</a>{% else %}<a href="{% url 'don_daily' %}">← {% translate "Today's donations" %}</a>{% endif %}</div>
+    <h1>{% blocktranslate with n=d.receipt_no %}Receipt #{{ n }}{% endblocktranslate %} {% if d.is_void %}<span class="pill bad">{% translate "Void" %}</span>{% endif %}</h1>
+    <p>{{ d.date|date:"m/d/Y" }} · {{ d.name }} · <b>{{ d.total|money }}</b></p></div>
+  <div class="actions">
+    <a class="btn pri" href="{% url 'don_receipt' d.key %}" target="_blank">{% translate "Print receipt" %}</a>
+    <a class="btn" href="{% url 'don_receipt' d.key %}?format=pdf" target="_blank">PDF</a>
+    {% if email_to %}<a class="btn" id="mailreceipt" href="{{ mailto }}" data-pdf="{% url 'don_receipt' d.key %}?format=pdf&amp;dl=1" title="{% translate 'Downloads the PDF and opens your email program; drag the PDF into the email.' %}">{% translate "Email receipt" %}</a>{% endif %}
+    {% if can_admin and not d.is_void %}<a class="btn" href="{% url 'don_edit' d.key %}">{% translate "Edit" %}</a>{% endif %}
+    {% if ACCESS.don_enter %}<a class="btn" href="{% url 'don_new' %}{% if d.household_id %}?household={{ d.household_id }}{% endif %}">+ {% translate "Another from this donor" %}</a>{% endif %}
+  </div>
+</div>
+{% if d.is_void %}<div class="alert error">{% blocktranslate with r=d.void_reason w=d.voided_at|date:"m/d/Y H:i" %}Void since {{ w }}: {{ r }}. It isn't counted anywhere, and the number stays used.{% endblocktranslate %}</div>{% endif %}
+<div class="two">
+  <div class="a card">
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>{% translate "Fund" %}</th><th>{% translate "Notes" %}</th><th class="num">{% translate "Amount" %}</th></tr></thead>
+      <tbody>{% for ln in lines %}<tr><td>{{ ln.fund.path }}{% if ln.membership_year %} <span class="pill neutral">{{ ln.membership_year }}</span>{% endif %}{% if not ln.fund.deductible %} <span class="pill muted">{% translate "not deductible" %}</span>{% endif %}</td><td class="small">{{ ln.note }}</td><td class="num">{{ ln.amount|money }}</td></tr>{% endfor %}
+      <tr><td colspan="2"><b>{% translate "Total" %}</b></td><td class="num"><b>{{ d.total|money }}</b></td></tr></tbody></table></div>
+    <div class="pad"><dl class="dn-kv">
+      <dt>{% translate "Donor" %}</dt><dd>{% if d.household_id %}{% if ACCESS.ljudi %}<a href="{% url 'ppl_household' d.household_id %}">{{ d.household.name }}</a>{% else %}{{ d.household.name }}{% endif %} <span class="muted small">{{ d.household.code }}</span>{% else %}{{ d.name }} <span class="muted small">({% translate "no record" %})</span>{% endif %}</dd>
+      {% if d.person %}<dt>{% translate "Given by" %}</dt><dd>{{ d.person.display_name }}</dd>{% endif %}
+      <dt>{% translate "Payment method" %}</dt><dd>{{ d.method }}{% if d.check_no %} #{{ d.check_no }}{% endif %}</dd>
+      {% if d.reference %}<dt>{% translate "Reference" %}</dt><dd>{{ d.reference }}</dd>{% endif %}
+      {% if d.memo %}<dt>{% translate "Memo" %}</dt><dd>{{ d.memo }}</dd>{% endif %}
+      {% if d.noncash_desc %}<dt>{% translate "Non-cash donation" %}</dt><dd>{{ d.noncash_desc }}</dd>{% endif %}
+      {% if d.goods_value %}<dt>{% translate "Goods/services given" %}</dt><dd>{{ d.goods_value|money }} · {{ d.goods_desc }}</dd>{% endif %}
+      <dt>{% translate "Tax-deductible" %}</dt><dd>{{ d.deductible_amount|money }}</dd>
+      <dt>{% translate "Signed by" %}</dt><dd>{{ d.signer|default:"—" }}</dd>
+      <dt>{% translate "Entered" %}</dt><dd>{{ d.created_at|date:"m/d/Y H:i" }}{% if d.created_by %} · {{ d.created_by.get_username }}{% endif %}{% if d.source == "import" %} · {% if d.import_batch_id and ACCESS.don_admin %}<a href="{% url 'don_import_undo' d.import_batch_id %}">{% translate "imported" %}: {{ d.import_batch.file_name }} ({{ d.import_batch.created_at|date:"m/d H:i" }})</a>{% else %}{% translate "imported" %}{% endif %}{% endif %}</dd>
+    </dl></div>
+  </div>
+  <div class="b dn-section">
+    {% if not d.is_void %}<div class="card pad"><h2>{% translate "Text the receipt" %}</h2>
+      {% for p in sms_people %}<form method="post" action="{% url 'don_sms' d.key %}" class="dn-flex" style="margin-bottom:8px">{% csrf_token %}<input type="hidden" name="person" value="{{ p.pk }}"><span class="grow">{{ p.display_name }} <span class="muted small">{{ p.phone_display }}</span></span><button class="btn sm">{% translate "Send" %}</button></form>
+      {% empty %}<p class="small muted">{% translate "Nobody in this household has agreed to texts yet." %}</p>{% endfor %}
+      {% if sms_people %}<div class="bubble small" style="margin-top:6px">{{ sms_text }}</div>{% endif %}</div>{% endif %}
+    {% if can_admin and not d.is_void %}<div class="card pad"><h2>{% translate "Void this receipt" %}</h2>
+      <p class="small muted">{% translate "For mistakes and bounced checks. The receipt stays in the list, crossed out, and its number is never used again." %}</p>
+      <form method="post" action="{% url 'don_void' d.key %}">{% csrf_token %}<div class="field"><label for="reason">{% translate "Why?" %}</label><input type="text" id="reason" name="reason" required></div><button class="btn danger" type="submit">{% translate "Void receipt" %}</button></form></div>{% endif %}
+    {% if user.is_superuser %}<div class="card pad" style="border-color:#E6B5B0"><h2>{% translate "Delete this receipt" %}</h2>
+      <p class="small muted">{% translate "Only for mistakes such as a test entry or a duplicate. The receipt disappears from every list, report and tax statement. It stays in the trash on “Deleted receipts” for 30 days and can be restored. Use “Void” for bounced checks, so the receipt stays visible." %}</p>
+      <form method="post" action="{% url 'don_delete' d.key %}" onsubmit="return confirm('{% filter escapejs %}{% translate "Delete this receipt? It goes to the trash and can be restored for 30 days." %}{% endfilter %}')">{% csrf_token %}<div class="field"><label for="del-reason">{% translate "Why?" %}</label><input type="text" id="del-reason" name="reason" required></div><button class="btn danger" type="submit">{% translate "Delete receipt" %}</button></form></div>{% endif %}
+    {% if history %}<div class="card pad"><h2>{% translate "History" %}</h2>{% for a in history %}<div class="small" style="padding:3px 0">{{ a.at|date:"m/d/Y H:i" }} · {{ a.user.get_username|default:"—" }} · {{ a.action }} {{ a.detail }}</div>{% endfor %}</div>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+(() => {
+  const a = document.getElementById("mailreceipt");
+  if (!a) return;
+  a.addEventListener("click", e => {
+    e.preventDefault();
+    const dl = document.createElement("a"); dl.href = a.dataset.pdf; dl.download = ""; document.body.appendChild(dl); dl.click(); dl.remove();
+    setTimeout(() => { window.location.href = a.href; }, 800);
+  });
+})();
+</script>{% endblock %}

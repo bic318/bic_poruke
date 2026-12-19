@@ -1,0 +1,13 @@
+{% extends "donacije/portal/base.html" %}{% load i18n %}
+{% block signin %}<div class="pt-sign"><div class="card">
+  <div class="logo"><img src="{{ org.logo }}" alt=""></div>
+  <h1>{% translate "Donor portal" %}</h1><p class="muted" style="text-align:center">{{ org.name }}</p>
+  <p>{% translate "See your donations, print receipts and tax statements, and let us know about family news." %}</p>
+  {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post">{% csrf_token %}<div class="field"><label for="last_name">{% translate "Your last name" %}</label><input type="text" id="last_name" name="last_name" autocomplete="family-name" value="{{ request.POST.last_name }}" required autofocus></div>
+    <div class="field"><label for="phone">{% translate "Your mobile phone number" %}</label><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="(314) 555-0123" value="{{ request.POST.phone }}" required>
+    <span class="help">{% translate "Use the number the džemat has for you. We text you a 6-digit code." %}</span></div>
+    <button class="btn pri block">{% translate "Text me a code" %}</button></form>
+  <div style="margin-top:16px;display:flex;justify-content:center">{% include "_lang.html" %}</div>
+  <p class="small muted" style="text-align:center;margin-top:14px">{% translate "No code? Check that the last name and number are the ones the džemat has, or call the office" %} {{ org.phone }}.</p>
+</div></div>{% endblock %}

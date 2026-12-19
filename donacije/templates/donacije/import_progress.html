@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n humanize %}
+{% block title %}{% translate "Importing…" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Importing…" %}</h1><p>{{ b.file_name }}</p></div></div>
+<div class="card pad" style="max-width:640px">
+  <p><b>{% blocktranslate with a=done|intcomma b=remaining|intcomma %}{{ a }} receipts saved, {{ b }} to go.{% endblocktranslate %}</b></p>
+  <div class="dn-bar" style="height:14px"><div style="height:14px;width:{{ pct }}%"></div></div>
+  <p class="small muted" style="margin-top:12px">{% translate "Keep this page open; it continues by itself. If it stops, press the button: saved receipts are never doubled." %}</p>
+  <form method="post" action="{% url 'don_import_map' b.pk %}" id="cont">{% csrf_token %}<button class="btn pri" name="go" value="continue">{% translate "Continue" %}</button></form>
+</div>
+{% endblock %}
+{% block scripts %}<script>setTimeout(() => { const f = document.getElementById("cont"); const i = document.createElement("input"); i.type = "hidden"; i.name = "go"; i.value = "continue"; f.appendChild(i); f.submit(); }, 400);</script>{% endblock %}

@@ -39,6 +39,11 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.humanize",
     "poruke",
+    # Add-ons (see SEPARATION.md): users & access, and donations / people / donor portal
+    "pristup",
+    "donacije",
+    "kalendar",     # community calendar: events and the people assigned to them
+    "sigurnost",    # security: nightly backups to Google Drive, sign-in lockout, two-step sign-in, alerts
 ]
 
 MIDDLEWARE = [
@@ -51,6 +56,8 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "sigurnost.middleware.TwoFactorMiddleware",
+    "pristup.middleware.ModuleAccessMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -67,6 +74,9 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "poruke.context_processors.app",
+                "pristup.context_processors.access",
+                "donacije.context_processors.badges",
+                "sigurnost.context_processors.warnings",
             ],
         },
     },
@@ -108,6 +118,11 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "login"
+# Username/password check that refuses while a username is locked after wrong passwords (sigurnost)
+AUTHENTICATION_BACKENDS = ["sigurnost.backends.LockoutBackend"]
+# Two-step sign-in (6-digit code from a phone app) for administrators. Off for now; set
+# SIGURNOST_REQUIRE_2FA=1 on Render to turn it on (README → Security and backups).
+SIGURNOST_REQUIRE_2FA = env_bool("SIGURNOST_REQUIRE_2FA", False)
 LOGIN_REDIRECT_URL = "lists"
 LOGOUT_REDIRECT_URL = "login"
 
@@ -134,7 +149,31 @@ ORG_NAME = os.environ.get("ORG_NAME", "BIC")
 ORG_FULL_NAME = os.environ.get("ORG_FULL_NAME", "Bosnian Islamic Center")
 ORG_CONTACT_EMAIL = os.environ.get("ORG_CONTACT_EMAIL", "admin@bicstl.com")
 ORG_CONTACT_PHONE = os.environ.get("ORG_CONTACT_PHONE", "")
-APP_NAME = os.environ.get("APP_NAME", "BIC Poruke")
+APP_NAME = os.environ.get("APP_NAME", "BIC Portal")
+
+# --- Email (tax statements as PDF) -----------------------------------------------
+# Any SMTP account works: Google Workspace (smtp.gmail.com, port 587, an app password),
+# Microsoft 365 (smtp.office365.com), or a sending service such as SendGrid, Postmark or Resend.
+# Without EMAIL_HOST nothing is sent; the Email button then opens the email program instead.
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "").strip()
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "").strip()
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "").strip()
+if "gmail" in EMAIL_HOST or "google" in EMAIL_HOST:
+    EMAIL_HOST_PASSWORD = EMAIL_HOST_PASSWORD.replace(" ", "")      # Google shows app passwords as "abcd efgh ijkl mnop"
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", EMAIL_PORT == 465)
+EMAIL_USE_TLS = False if EMAIL_USE_SSL else env_bool("EMAIL_USE_TLS", True)
+EMAIL_TIMEOUT = 30
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "") or EMAIL_HOST_USER or "webmaster@localhost"
+EMAIL_READY = bool(EMAIL_HOST)
+# The name the site gives the mail server when it connects (EHLO). Some servers (Gmail) hang up on
+# odd machine names, so use the site's own name.
+EMAIL_LOCAL_HOSTNAME = os.environ.get("EMAIL_LOCAL_HOSTNAME", "") or (
+    PUBLIC_BASE_URL.split("//")[-1].split("/")[0].split(":")[0]) or "localhost"
+# "Email all" tax statements: how many a minute (Google Workspace allows about 2,000 a day).
+EMAIL_RATE_PER_MINUTE = float(os.environ.get("EMAIL_RATE_PER_MINUTE", "30"))
+if not EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 # Messages per second the sender may hand to Twilio.
 SEND_RATE_PER_SECOND = float(os.environ.get("SEND_RATE_PER_SECOND", "3"))

@@ -1,0 +1,25 @@
+{% load i18n l10n poruke_tags %}
+<div class="dn-trends dn-deposit">
+  <form method="post" class="card pad noprint">{% csrf_token %}<h2 class="dn-cap">{% translate "Cash and check count" %}</h2>
+    <p class="small muted">{% if start and end %}{% blocktranslate with a=start|date:"m/d/Y" b=end|date:"m/d/Y" %}Receipts from {{ a }} to {{ b }} (all funds):{% endblocktranslate %}{% else %}{% translate "Choose a period with a start and end date to save a count." %}{% endif %}</p>
+    <div class="dn-depsys"><div><span class="k">{% translate "Cash" %}</span><b class="dn-num">{{ dep_cash.0|money }}</b><span class="small muted">{% blocktranslate count n=dep_cash.1 %}{{ n }} receipt{% plural %}{{ n }} receipts{% endblocktranslate %}</span></div>
+      <div><span class="k">{% translate "Checks" %}</span><b class="dn-num">{{ dep_checks.0|money }}</b><span class="small muted">{% blocktranslate count n=dep_checks.1 %}{{ n }} receipt{% plural %}{{ n }} receipts{% endblocktranslate %}</span></div>
+      <div><span class="k">{% translate "Together" %}</span><b class="dn-num">{{ dep_cash.0|add:dep_checks.0|money }}</b></div></div>
+    {% if dep_can_save %}<div class="dn-grid2" style="margin-top:12px">
+      <div class="field"><label for="cash">{% translate "Cash counted" %}</label><input type="text" inputmode="decimal" id="cash" name="cash" placeholder="{{ dep_cash.0|unlocalize }}"></div>
+      <div class="field"><label for="checks">{% translate "Checks counted" %}</label><input type="text" inputmode="decimal" id="checks" name="checks" placeholder="{{ dep_checks.0|unlocalize }}"></div>
+      <div class="field"><label for="counted_by">{% translate "Counted by" %}</label><input type="text" id="counted_by" name="counted_by"></div>
+      <div class="field"><label for="verified_by">{% translate "Checked by" %}</label><input type="text" id="verified_by" name="verified_by"></div>
+      <div class="field"><label for="slip">{% translate "Deposit slip #" %}</label><input type="text" id="slip" name="slip"></div>
+      <div class="field"><label for="note">{% translate "Note" %}</label><input type="text" id="note" name="note"></div></div>
+    <button class="btn pri">{% translate "Save count" %}</button>{% endif %}</form>
+  <div class="card pad"><h2 class="dn-cap">{% translate "Saved counts" %}</h2>
+    {% if dep_history %}<div class="tbl-wrap"><table class="tbl dn-deplog"><thead><tr><th>{% translate "Saved" %}</th><th>{% translate "Period" %}</th><th class="num">{% translate "Cash" %}</th><th class="num">{% translate "Checks" %}</th><th>{% translate "Who" %}</th></tr></thead><tbody>
+      {% for c in dep_history %}<tr><td class="nowrap small">{{ c.created_at|date:"m/d/Y H:i" }}<div class="muted">{{ c.created_by.get_username|default:"—" }}</div></td>
+        <td class="small nowrap">{{ c.start|date:"m/d/y" }}{% if c.end != c.start %} – {{ c.end|date:"m/d/y" }}{% endif %}{% if c.slip %}<div class="muted">{% translate "Slip" %} {{ c.slip }}</div>{% endif %}</td>
+        <td class="num small">{% if c.cash is not None %}{{ c.cash|money }}{% else %}—{% endif %}<div class="muted">/ {{ c.cash_system|money }}</div>{% if c.cash_diff %}<div class="dn-down">{{ c.cash_diff|money }}</div>{% elif c.cash is not None %}<div class="dn-up">✓</div>{% endif %}</td>
+        <td class="num small">{% if c.checks is not None %}{{ c.checks|money }}{% else %}—{% endif %}<div class="muted">/ {{ c.checks_system|money }}</div>{% if c.checks_diff %}<div class="dn-down">{{ c.checks_diff|money }}</div>{% elif c.checks is not None %}<div class="dn-up">✓</div>{% endif %}</td>
+        <td class="small">{{ c.counted_by }}{% if c.verified_by %}<div class="muted">{{ c.verified_by }}</div>{% endif %}{% if c.note %}<div class="muted">{{ c.note }}</div>{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div><p class="small muted" style="margin:8px 0 0">{% translate "The last 20 counts. Each line: counted / what the receipts showed, and the difference." %}</p>
+    {% else %}<p class="muted small">{% translate "No counts saved yet." %}</p>{% endif %}</div>
+</div>

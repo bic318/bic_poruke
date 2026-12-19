@@ -2390,3 +2390,5086 @@ msgstr ""
 #: templates/poruke/list_delete.html
 msgid "%(n)s sent message(s) keep the list's name, marked “deleted”."
 msgstr "%(n)s poslanih poruka zadržava ime liste, s oznakom „obrisana“."
+
+#: donacije/models.py
+msgid "Organization name"
+msgstr "Naziv organizacije"
+
+#: donacije/models.py
+msgid "Street address"
+msgstr "Ulica i broj"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Address line 2"
+msgstr "Adresa, drugi red"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "City"
+msgstr "Grad"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "State"
+msgstr "Država (savezna)"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "ZIP"
+msgstr "Poštanski broj"
+
+#: donacije/templates/donacije/portal/details.html
+msgid "Second phone"
+msgstr "Drugi telefon"
+
+#: donacije/models.py
+msgid "EIN (federal tax ID)"
+msgstr "EIN (porezni identifikacijski broj)"
+
+#: donacije/models.py
+msgid "Receipt number prefix"
+msgstr "Prefiks broja uplatnice"
+
+#: donacije/templates/donacije/settings.html
+msgid "Payment methods"
+msgstr "Načini uplate"
+
+#: donacije/models.py
+msgid "Thank-you / tax paragraph on receipts"
+msgstr "Zahvala i porezni tekst na uplatnici"
+
+#: donacije/models.py
+msgid "“No goods or services” statement on receipts"
+msgstr "Izjava „bez robe i usluga“ na uplatnici"
+
+#: donacije/models.py
+msgid "Tax statement opening paragraph"
+msgstr "Uvodni pasus porezne potvrde"
+
+#: donacije/models.py
+msgid "Tax statement “no goods or services” statement"
+msgstr "Izjava „bez robe ili usluga“ na poreznoj potvrdi"
+
+#: donacije/models.py
+msgid "Tax statement closing"
+msgstr "Završetak porezne potvrde"
+
+#: donacije/models.py
+msgid "Text-message receipt"
+msgstr "Potvrda SMS-om"
+
+#: donacije/models.py
+msgid "Membership: family"
+msgstr "Članarina: porodica"
+
+#: donacije/models.py
+msgid "Membership: single"
+msgstr "Članarina: samac"
+
+#: donacije/models.py
+msgid "Membership: retirees and students"
+msgstr "Članarina: penzioneri i studenti"
+
+#: donacije/models.py
+msgid "Phone to text when a death is reported on the portal"
+msgstr "Broj kojem se šalje SMS kad se na portalu prijavi smrt"
+
+#: donacije/models.py
+msgid "Donor portal is open"
+msgstr "Portal za donatore je otvoren"
+
+#: donacije/templates/donacije/settings.html
+msgid "Title"
+msgstr "Funkcija"
+
+#: donacije/templates/donacije/settings.html
+msgid "Default"
+msgstr "Zadani"
+
+#: donacije/models.py
+msgid "Fund name"
+msgstr "Naziv fonda"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Tax-deductible"
+msgstr "Porezno odbitno"
+
+#: donacije/templates/donacije/settings.html
+msgid "Restricted"
+msgstr "Namjenski"
+
+#: donacije/models.py
+msgid "Membership fund"
+msgstr "Fond članarine"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Name on receipts"
+msgstr "Ime na uplatnicama"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Address"
+msgstr "Adresa"
+
+#: donacije/templates/donacije/people.html
+msgid "Household type"
+msgstr "Vrsta domaćinstva"
+
+#: donacije/models.py
+msgid "Membership category"
+msgstr "Kategorija članarine"
+
+#: donacije/models.py
+msgid "Receipt delivery"
+msgstr "Dostava uplatnica"
+
+#: donacije/models.py
+msgid "QuickBooks name / old ID"
+msgstr "QuickBooks ime / stari ID"
+
+#: donacije/models.py
+msgid "Maiden or previous last name"
+msgstr "Djevojačko ili ranije prezime"
+
+#: donacije/models.py
+msgid "Date of birth"
+msgstr "Datum rođenja"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Gender"
+msgstr "Spol"
+
+#: donacije/models.py
+msgid "Second email"
+msgstr "Drugi email"
+
+#: donacije/models.py
+msgid "Deceased"
+msgstr "Preminuo/la"
+
+#: donacije/models.py
+msgid "Date of death"
+msgstr "Datum smrti"
+
+#: donacije/templates/donacije/person.html
+msgid "Moved away"
+msgstr "Odselio/la"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Employment status"
+msgstr "Radni status"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Occupation"
+msgstr "Zanimanje"
+
+#: donacije/models.py
+msgid "School / program"
+msgstr "Škola / smjer"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Can help the džemat with"
+msgstr "Može pomoći džematu u"
+
+#: donacije/templates/donacije/household.html
+msgid "Role"
+msgstr "Uloga"
+
+#: donacije/templates/donacije/all.html
+msgid "Date"
+msgstr "Datum"
+
+#: donacije/models.py
+msgid "Source"
+msgstr "Izvor"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Notes (private)"
+msgstr "Bilješke (interne)"
+
+#: donacije/models.py
+msgid "Receipt number"
+msgstr "Broj uplatnice"
+
+#: donacije/models.py
+msgid "Name on receipt (anonymous)"
+msgstr "Ime na uplatnici (bez evidencije)"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Payment method"
+msgstr "Način uplate"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Check #"
+msgstr "Broj čeka"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Reference / transaction ID"
+msgstr "Referenca / broj transakcije"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Memo"
+msgstr "Napomena"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Value of goods/services given"
+msgstr "Vrijednost date robe/usluga"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Description of goods/services"
+msgstr "Opis robe/usluga"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Description of non-cash donation"
+msgstr "Opis nenovčane donacije"
+
+#: donacije/models.py
+msgid ""
+"One per line. A method containing “in-kind” or “non-cash” is a non-cash "
+"donation."
+msgstr ""
+"Jedan po redu. Način koji sadrži „in-kind“ ili „non-cash“ je nenovčana "
+"donacija."
+
+#: donacije/models.py
+msgid "Placeholders: {org}, {amount}, {number}, {funds}"
+msgstr "Zamjene: {org}, {amount}, {number}, {funds}"
+
+#: donacije/models.py
+msgid "Usually the imam. Leave empty to only show it in the review list."
+msgstr "Obično imam. Ostavite prazno da se prikaže samo na listi za pregled."
+
+#: donacije/models.py
+msgid "Belongs to"
+msgstr "Pripada fondu"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Occupation category"
+msgstr "Oblast rada"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Education level"
+msgstr "Stepen obrazovanja"
+
+#: donacije/models.py
+msgid "Two-parent family"
+msgstr "Porodica s oba roditelja"
+
+#: donacije/models.py
+msgid "Single parent"
+msgstr "Samohrani roditelj"
+
+#: donacije/models.py
+msgid "Couple, no children at home"
+msgstr "Bračni par, bez djece u kući"
+
+#: donacije/models.py
+msgid "Single adult"
+msgstr "Samac"
+
+#: donacije/models.py
+msgid "Multigenerational"
+msgstr "Više generacija"
+
+#: donacije/models.py
+msgid "Senior living alone"
+msgstr "Starija osoba, živi sama"
+
+#: donacije/templates/donacije/person.html
+msgid "Family"
+msgstr "Porodica"
+
+#: donacije/models.py
+msgid "Single"
+msgstr "Samac"
+
+#: donacije/models.py
+msgid "Retiree or student"
+msgstr "Penzioner ili student"
+
+#: donacije/models.py
+msgid "Email"
+msgstr "Email"
+
+#: donacije/models.py
+msgid "Print / mail"
+msgstr "Štampa / pošta"
+
+#: donacije/models.py
+msgid "Hand deliver"
+msgstr "Lično uručenje"
+
+#: donacije/models.py
+msgid "No receipt"
+msgstr "Bez uplatnice"
+
+#: donacije/models.py
+msgid "Male"
+msgstr "Muški"
+
+#: donacije/models.py
+msgid "Female"
+msgstr "Ženski"
+
+#: donacije/models.py
+msgid "Employed full-time"
+msgstr "Zaposlen/a puno radno vrijeme"
+
+#: donacije/models.py
+msgid "Employed part-time"
+msgstr "Zaposlen/a pola radnog vremena"
+
+#: donacije/models.py
+msgid "Self-employed / business owner"
+msgstr "Samozaposlen/a / vlasnik firme"
+
+#: donacije/models.py
+msgid "Student"
+msgstr "Student/ica"
+
+#: donacije/models.py
+msgid "Homemaker"
+msgstr "Domaćica / domaćin"
+
+#: donacije/models.py
+msgid "Looking for work"
+msgstr "Traži posao"
+
+#: donacije/models.py
+msgid "Retired"
+msgstr "Penzioner/ka"
+
+#: donacije/models.py
+msgid "Unable to work"
+msgstr "Nesposoban/na za rad"
+
+#: donacije/models.py
+msgid "Not recorded"
+msgstr "Nije upisano"
+
+#: donacije/models.py
+msgid "Poruke contact"
+msgstr "Kontakt u Porukama"
+
+#: donacije/models.py
+msgid "Head"
+msgstr "Nosilac"
+
+#: donacije/models.py
+msgid "Spouse"
+msgstr "Supružnik"
+
+#: donacije/models.py
+msgid "Child"
+msgstr "Dijete"
+
+#: donacije/models.py
+msgid "Parent"
+msgstr "Roditelj"
+
+#: donacije/models.py
+msgid "Relative"
+msgstr "Rođak"
+
+#: donacije/models.py
+msgid "Other"
+msgstr "Ostalo"
+
+#: donacije/models.py
+msgid "Parent of"
+msgstr "Roditelj od"
+
+#: donacije/models.py
+msgid "Guardian of"
+msgstr "Staratelj od"
+
+#: donacije/models.py
+msgid "Birth"
+msgstr "Rođenje"
+
+#: donacije/models.py
+msgid "Marriage (nikah)"
+msgstr "Vjenčanje (nikah)"
+
+#: donacije/models.py
+msgid "College"
+msgstr "Fakultet"
+
+#: donacije/models.py
+msgid "Graduation"
+msgstr "Diploma"
+
+#: donacije/models.py
+msgid "New job"
+msgstr "Novi posao"
+
+#: donacije/models.py
+msgid "Retirement"
+msgstr "Penzija"
+
+#: donacije/models.py
+msgid "Moves out"
+msgstr "Odvaja se"
+
+#: donacije/models.py
+msgid "Divorce"
+msgstr "Razvod"
+
+#: donacije/models.py
+msgid "Death (dženaza)"
+msgstr "Smrt (dženaza)"
+
+#: donacije/models.py
+msgid "Milestone"
+msgstr "Važan događaj"
+
+#: donacije/templates/donacije/all.html
+msgid "Void"
+msgstr "Poništi"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Given by"
+msgstr "Uplatio/la"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Signed by"
+msgstr "Potpisuje"
+
+#: donacije/models.py
+msgid "Members who paid this year"
+msgstr "Članovi koji su platili ove godine"
+
+#: donacije/models.py
+msgid "Members last year who haven't paid this year"
+msgstr "Prošlogodišnji članovi koji nisu platili ove godine"
+
+#: donacije/models.py
+msgid "Gave anything this year"
+msgstr "Dali bilo šta ove godine"
+
+#: donacije/models.py
+msgid "Gave to one fund this year"
+msgstr "Dali za jedan fond ove godine"
+
+#: donacije/models.py
+msgid "Single-parent families"
+msgstr "Samohrani roditelji"
+
+#: donacije/models.py
+msgid "College students"
+msgstr "Studenti"
+
+#: donacije/templates/donacije/household.html
+msgid "Family news"
+msgstr "Porodične vijesti"
+
+#: donacije/templates/donacije/life_event.html
+msgid "New address"
+msgstr "Nova adresa"
+
+#: donacije/models.py
+msgid "Question about a donation"
+msgstr "Pitanje o uplati"
+
+#: donacije/models.py
+msgid "Waiting for review"
+msgstr "Čeka pregled"
+
+#: donacije/templates/donacije/review.html
+msgid "Approved"
+msgstr "Odobreno"
+
+#: donacije/templates/donacije/review.html
+msgid "Declined"
+msgstr "Odbijeno"
+
+#: donacije/models.py
+msgid "QuickBooks Sales by Item Detail"
+msgstr "QuickBooks Sales by Item Detail"
+
+#: donacije/models.py
+msgid "Donations (Excel)"
+msgstr "Uplate (Excel)"
+
+#: donacije/models.py
+msgid "People / households (Excel or QuickBooks customer list)"
+msgstr "Osobe / domaćinstva (Excel ili QuickBooks lista kupaca)"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Anonymous"
+msgstr "Anonimno"
+
+#: donacije/services/autolists.py
+msgid "Seniors (retired)"
+msgstr "Penzioneri"
+
+#: donacije/services/autolists.py
+msgid "Members %(y)s — paid"
+msgstr "Članovi %(y)s — platili"
+
+#: donacije/services/autolists.py
+msgid "Members %(y1)s — not renewed for %(y2)s"
+msgstr "Članovi %(y1)s — nisu obnovili za %(y2)s"
+
+#: donacije/services/autolists.py
+msgid "Donors %(y)s"
+msgstr "Donatori %(y)s"
+
+#: donacije/services/events.py
+msgid "no household"
+msgstr "bez domaćinstva"
+
+#: donacije/services/events.py
+msgid "Birth — %(name)s"
+msgstr "Rođenje — %(name)s"
+
+#: donacije/services/events.py
+msgid ""
+"If the household was a couple, its type becomes a family with children."
+msgstr "Ako je domaćinstvo bio bračni par, postaje porodica s djecom."
+
+#: donacije/services/events.py
+msgid "Born"
+msgstr "Rođen/a"
+
+#: donacije/services/events.py
+msgid "Nikah — %(name)s"
+msgstr "Nikah — %(name)s"
+
+#: donacije/services/events.py
+msgid "A new person is added to %(h)s as a child, linked to %(p)s%(other)s."
+msgstr "Nova osoba se dodaje u %(h)s kao dijete, povezana s %(p)s%(other)s."
+
+#: donacije/services/events.py
+msgid ""
+"Choose whether they start a new household, or one joins the other's "
+"household."
+msgstr ""
+"Izaberite da li osnivaju novo domaćinstvo ili jedno prelazi u domaćinstvo "
+"drugog."
+
+#: donacije/services/events.py
+msgid "College — %(school)s"
+msgstr "Fakultet — %(school)s"
+
+#: donacije/services/events.py
+msgid "%(p)s is linked to the spouse; both keep their own history."
+msgstr "%(p)s se povezuje sa supružnikom; oboje zadržavaju svoju historiju."
+
+#: donacije/services/events.py
+msgid "Employment status becomes Student; school and program are saved."
+msgstr "Radni status postaje Student; škola i smjer se upisuju."
+
+#: donacije/services/events.py
+msgid "Added to the automatic College students list, if you use one."
+msgstr "Dodaje se na automatsku listu studenata, ako je koristite."
+
+#: donacije/services/events.py
+msgid "Graduation — %(what)s"
+msgstr "Diploma — %(what)s"
+
+#: donacije/services/events.py
+msgid "%(p)s stays in %(h)s: going away to college is not moving out."
+msgstr "%(p)s ostaje u %(h)s: odlazak na fakultet nije odvajanje."
+
+#: donacije/services/events.py
+msgid ""
+"No SMS consent of their own yet — they won't be texted until they agree."
+msgstr "Još nema svoju SMS saglasnost — neće dobijati poruke dok ne pristane."
+
+#: donacije/services/events.py
+msgid ""
+"Education level is updated; status changes from Student if you choose a new "
+"one."
+msgstr ""
+"Stepen obrazovanja se ažurira; status se mijenja iz Student ako izaberete "
+"novi."
+
+#: donacije/services/events.py
+msgid "New job — %(what)s"
+msgstr "Novi posao — %(what)s"
+
+#: donacije/services/events.py
+msgid "Employment status, occupation category and occupation are updated."
+msgstr "Ažuriraju se radni status, oblast rada i zanimanje."
+
+#: donacije/services/events.py
+msgid ""
+"Employment status becomes Retired; the old occupation is kept as “former”."
+msgstr "Radni status postaje Penzioner; staro zanimanje ostaje kao „bivši“."
+
+#: donacije/services/events.py
+msgid "The household may now qualify for the retiree membership rate."
+msgstr "Domaćinstvo sada možda ima pravo na penzionersku članarinu."
+
+#: donacije/services/events.py
+msgid "Moved out — %(h)s"
+msgstr "Odvojio/la se — %(h)s"
+
+#: donacije/services/events.py
+msgid "and"
+msgstr "i"
+
+#: donacije/services/events.py
+msgid "Links to parents stay as they are."
+msgstr "Veze s roditeljima ostaju kakve jesu."
+
+#: donacije/services/events.py
+msgid ""
+"Poruke: phones keep their lists and consent. Nothing is sent automatically."
+msgstr ""
+"Poruke: brojevi zadržavaju liste i saglasnost. Ništa se ne šalje automatski."
+
+#: donacije/services/events.py
+msgid "Death"
+msgstr "Smrt"
+
+#: donacije/services/events.py
+msgid "%(p)s leaves %(h)s. The time there stays in the history."
+msgstr "%(p)s napušta %(h)s. Vrijeme provedeno tamo ostaje u historiji."
+
+#: donacije/services/events.py
+msgid "Past donations stay with %(h)s, so its tax statements don't change."
+msgstr "Ranije uplate ostaju na %(h)s, pa se porezne potvrde ne mijenjaju."
+
+#: donacije/services/events.py
+msgid "%(h)s's membership no longer covers %(p)s."
+msgstr "Članarina domaćinstva %(h)s više ne pokriva %(p)s."
+
+#: donacije/services/events.py
+msgid "The marriage link gets an end date; both people keep their history."
+msgstr "Bračna veza dobija datum kraja; oboje zadržavaju svoju historiju."
+
+#: donacije/services/events.py
+msgid ""
+"The person who leaves gets their own household; the type of the old "
+"household is updated (e.g. single parent)."
+msgstr ""
+"Osoba koja odlazi dobija svoje domaćinstvo; vrsta starog domaćinstva se "
+"ažurira (npr. samohrani roditelj)."
+
+#: donacije/services/events.py
+msgid "former"
+msgstr "bivši"
+
+#: donacije/services/events.py
+msgid ""
+"Their phone is opted out of every SMS list, so they are never texted again."
+msgstr ""
+"Broj se odjavljuje sa svih SMS lista, tako da više nikad ne dobije poruku."
+
+#: donacije/services/events.py
+msgid ""
+"The household's name on receipts changes to what you enter; this year's tax "
+"statement goes to the household."
+msgstr ""
+"Ime domaćinstva na uplatnicama postaje ono što upišete; porezna potvrda za "
+"ovu godinu ide domaćinstvu."
+
+#: donacije/services/events.py
+msgid "Nothing is texted to the family automatically."
+msgstr "Porodici se ništa ne šalje automatski."
+
+#: donacije/services/events.py
+msgid "%(p)s is marked deceased. The record and all giving history are kept."
+msgstr ""
+"%(p)s se označava kao preminuo/la. Evidencija i sve uplate ostaju sačuvane."
+
+#: donacije/services/events.py
+msgid "If the whole household moved, it is closed (history kept)."
+msgstr "Ako se cijelo domaćinstvo odselilo, zatvara se (historija ostaje)."
+
+#: donacije/services/events.py
+msgid "The event is added to the timeline."
+msgstr "Događaj se dodaje u historiju."
+
+#: donacije/services/events.py
+msgid "%(p)s is marked as moved away."
+msgstr "%(p)s se označava kao odseljen/a."
+
+#: donacije/services/imports.py
+msgid "Date (required)"
+msgstr "Datum (obavezno)"
+
+#: donacije/services/imports.py
+msgid "Amount (required)"
+msgstr "Iznos (obavezno)"
+
+#: donacije/templates/donacije/all.html
+msgid "Fund"
+msgstr "Fond"
+
+#: donacije/services/imports.py
+msgid "Receipt / invoice #"
+msgstr "Broj uplatnice / računa"
+
+#: donacije/services/imports.py
+msgid "Donor name"
+msgstr "Ime donatora"
+
+#: donacije/services/imports.py
+msgid "Notes / memo"
+msgstr "Bilješke / napomena"
+
+#: donacije/services/imports.py
+msgid "Name (household or person)"
+msgstr "Ime (domaćinstvo ili osoba)"
+
+#: donacije/services/imports.py
+msgid "Spouse first name"
+msgstr "Ime supružnika"
+
+#: donacije/services/imports.py
+msgid "Full address in one cell (QuickBooks “Bill to”)"
+msgstr "Cijela adresa u jednoj ćeliji (QuickBooks „Bill to“)"
+
+#: donacije/services/imports.py
+msgid "Save the file as .xlsx (Excel → Save As) and upload it again."
+msgstr "Sačuvajte datoteku kao .xlsx (Excel → Save As) i pošaljite je ponovo."
+
+#: donacije/services/imports.py
+msgid "Row %(r)s: date “%(v)s” not understood"
+msgstr "Red %(r)s: datum „%(v)s“ nije jasan"
+
+#: donacije/services/imports.py
+msgid "Row %(r)s: amount “%(v)s” is not a number"
+msgstr "Red %(r)s: iznos „%(v)s“ nije broj"
+
+#: donacije/services/imports.py
+msgid "Row %(r)s: amount must be more than zero"
+msgstr "Red %(r)s: iznos mora biti veći od nule"
+
+#: donacije/services/imports.py
+msgid "Row %(r)s: no receipt number"
+msgstr "Red %(r)s: nema broja uplatnice"
+
+#: donacije/services/imports.py
+msgid "Row %(r)s: no name"
+msgstr "Red %(r)s: nema imena"
+
+#: donacije/services/imports.py
+msgid "Receipt #%(n)s already exists — skipped"
+msgstr "Uplatnica br. %(n)s već postoji — preskočeno"
+
+#: donacije/templates/donacije/daily.html
+msgid "By fund"
+msgstr "Po fondu"
+
+#: donacije/services/reports.py
+msgid "By date"
+msgstr "Po datumu"
+
+#: donacije/services/reports.py
+msgid "By donor"
+msgstr "Po donatoru"
+
+#: donacije/templates/donacije/daily.html
+msgid "By payment method"
+msgstr "Po načinu uplate"
+
+#: donacije/services/reports.py
+msgid "Detailed list"
+msgstr "Detaljan spisak"
+
+#: donacije/services/reports.py
+msgid "Lapsed donors"
+msgstr "Donatori koji su prestali"
+
+#: donacije/services/reports.py
+msgid "Deductible"
+msgstr "Porezno odbitno"
+
+#: donacije/services/reports.py
+msgid "Donors"
+msgstr "Donatori"
+
+#: donacije/templates/donacije/daily.html
+msgid "Total"
+msgstr "Ukupno"
+
+#: donacije/services/reports.py
+msgid "% of total"
+msgstr "% od ukupno"
+
+#: donacije/templates/donacije/household.html
+msgid "Yes"
+msgstr "Da"
+
+#: donacije/templates/donacije/settings.html
+msgid "No"
+msgstr "Ne"
+
+#: donacije/templates/donacije/household.html
+msgid "Receipts"
+msgstr "Uplatnice"
+
+#: donacije/templates/donacije/all.html
+msgid "Donor"
+msgstr "Donator"
+
+#: donacije/services/reports.py
+msgid "First donation"
+msgstr "Prva donacija"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Last donation"
+msgstr "Posljednja donacija"
+
+#: donacije/services/reports.py
+msgid "total"
+msgstr "ukupno"
+
+#: donacije/templates/donacije/portal/donations.html
+msgid "Receipt"
+msgstr "Uplatnica"
+
+#: donacije/templates/donacije/all.html
+msgid "Amount"
+msgstr "Iznos"
+
+#: donacije/services/reports.py
+msgid "direct"
+msgstr "direktno"
+
+#: donacije/templates/donacije/reports.html
+msgid "Month"
+msgstr "Mjesec"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Year"
+msgstr "Godina"
+
+#: donacije/views/admin.py
+msgid "Organization"
+msgstr "Organizacija"
+
+#: donacije/templates/donacije/signer_form.html
+msgid "Signers"
+msgstr "Potpisnici"
+
+#: donacije/templates/donacije/fund_form.html
+msgid "Funds"
+msgstr "Fondovi"
+
+#: donacije/views/admin.py
+msgid "Receipts and rates"
+msgstr "Uplatnice i članarine"
+
+#: donacije/views/admin.py
+msgid "Automatic lists"
+msgstr "Automatske liste"
+
+#: donacije/views/admin.py
+msgid "The picture is too large (max 600 KB)."
+msgstr "Slika je prevelika (najviše 600 KB)."
+
+#: donacije/views/admin.py
+msgid "Use a PNG or JPG picture."
+msgstr "Koristite PNG ili JPG sliku."
+
+#: donacije/templates/donacije/settings.html
+msgid "Logo"
+msgstr "Logo"
+
+#: donacije/templates/donacije/settings.html
+msgid "Seal / stamp"
+msgstr "Pečat"
+
+#: donacije/views/admin.py
+msgid "Next receipt number"
+msgstr "Broj sljedeće uplatnice"
+
+#: donacije/views/admin.py
+msgid "Signature picture (PNG with a clear background works best)"
+msgstr "Slika potpisa (najbolje PNG s providnom pozadinom)"
+
+#: donacije/views/admin.py
+msgid "The standard lists are ready in Poruke."
+msgstr "Standardne liste su spremne u Porukama."
+
+#: donacije/views/admin.py
+msgid "Saved."
+msgstr "Sačuvano."
+
+#: donacije/views/admin.py
+msgid "Choose a file."
+msgstr "Izaberite datoteku."
+
+#: donacije/views/admin.py
+msgid ""
+"Must be higher than the last receipt used (#%(n)s). Numbers are never "
+"reused."
+msgstr ""
+"Mora biti veći od zadnje uplatnice (br. %(n)s). Brojevi se nikad ne koriste "
+"ponovo."
+
+#: donacije/views/admin.py
+msgid "Fund deleted."
+msgstr "Fond je obrisan."
+
+#: donacije/views/admin.py
+msgid "A fund that has sub-funds can't become a sub-fund."
+msgstr "Fond koji ima podfondove ne može postati podfond."
+
+#: donacije/views/admin.py
+msgid "Lists updated."
+msgstr "Liste su ažurirane."
+
+#: donacije/views/admin.py
+msgid "The file is too large (max 15 MB)."
+msgstr "Datoteka je prevelika (najviše 15 MB)."
+
+#: donacije/views/admin.py
+msgid ""
+"This fund has donations or sub-funds, so it can't be deleted. Turn off "
+"“Active” instead."
+msgstr ""
+"Ovaj fond ima uplate ili podfondove, pa se ne može obrisati. Umjesto toga "
+"isključite „Aktivan“."
+
+#: donacije/views/admin.py
+msgid "Choose the fund."
+msgstr "Izaberite fond."
+
+#: donacije/views/admin.py
+msgid "Created list “%(n)s” with %(c)s phones."
+msgstr "Napravljena lista „%(n)s“ sa %(c)s brojeva."
+
+#: donacije/views/admin.py
+msgid "Deleted list “%(n)s”. Sent messages stay in history."
+msgstr "Lista „%(n)s“ je obrisana. Poslane poruke ostaju u historiji."
+
+#: donacije/views/admin.py
+msgid "Imported: %(a)s new households, %(b)s updated."
+msgstr "Uvezeno: %(a)s novih domaćinstava, %(b)s ažurirano."
+
+#: donacije/views/admin.py
+msgid "Imported %(n)s receipts."
+msgstr "Uvezeno %(n)s uplatnica."
+
+#: donacije/views/admin.py
+msgid "Nothing was imported: %(e)s"
+msgstr "Ništa nije uvezeno: %(e)s"
+
+#: donacije/views/admin.py
+msgid "Couldn't read the file: %(e)s"
+msgstr "Datoteka se ne može pročitati: %(e)s"
+
+#: donacije/views/common.py
+msgid "You don't have access to that page. Ask the administrator."
+msgstr "Nemate pristup toj stranici. Obratite se administratoru."
+
+#: donacije/views/donations.py
+msgid "Add at least one fund and amount."
+msgstr "Dodajte bar jedan fond i iznos."
+
+#: donacije/views/donations.py
+msgid "Choose a donor, add a new one, or mark the donation anonymous."
+msgstr "Izaberite donatora, dodajte novog ili označite uplatu bez evidencije."
+
+#: donacije/views/donations.py
+msgid "That donor no longer exists."
+msgstr "Taj donator više ne postoji."
+
+#: donacije/views/donations.py
+msgid "A void receipt can't be changed."
+msgstr "Poništena uplatnica se ne može mijenjati."
+
+#: donacije/views/donations.py
+msgid "Write why the receipt is void."
+msgstr "Napišite zašto se uplatnica poništava."
+
+#: donacije/views/donations.py
+msgid "Receipt #%(n)s is void. The number stays used."
+msgstr "Uplatnica br. %(n)s je poništena. Broj ostaje iskorišten."
+
+#: donacije/views/donations.py
+msgid "Receipt texted to %(name)s."
+msgstr "Potvrda poslana SMS-om: %(name)s."
+
+#: donacije/views/donations.py
+msgid "Count saved."
+msgstr "Prebrojavanje sačuvano."
+
+#: donacije/views/donations.py
+msgid "Amounts must be more than zero."
+msgstr "Iznosi moraju biti veći od nule."
+
+#: donacije/views/donations.py
+msgid "Enter the new donor's name."
+msgstr "Upišite ime novog donatora."
+
+#: donacije/views/donations.py
+msgid "The date is in the future."
+msgstr "Datum je u budućnosti."
+
+#: donacije/views/donations.py
+msgid "Saved receipt #%(n)s · %(amount)s"
+msgstr "Sačuvana uplatnica br. %(n)s · %(amount)s"
+
+#: donacije/views/donations.py
+msgid "Receipt #%(n)s updated."
+msgstr "Uplatnica br. %(n)s je ažurirana."
+
+#: donacije/views/donations.py
+msgid "%(name)s hasn't agreed to texts, so no receipt was texted."
+msgstr "%(name)s nije pristao/la na SMS poruke, pa potvrda nije poslana."
+
+#: donacije/views/donations.py
+msgid "Choose a fund for every line."
+msgstr "Izaberite fond za svaki red."
+
+#: donacije/views/donations.py
+msgid "Phone matches %(name)s"
+msgstr "Broj odgovara: %(name)s"
+
+#: donacije/views/donations.py
+msgid "“%(v)s” is not an amount."
+msgstr "„%(v)s“ nije iznos."
+
+#: donacije/views/people.py
+msgid ""
+"Removed the event from the timeline. Changes it made to the records stay; "
+"edit them if needed."
+msgstr ""
+"Događaj je uklonjen iz historije. Promjene koje je napravio u evidenciji "
+"ostaju; uredite ih ako treba."
+
+#: donacije/views/people.py
+msgid "Approved and saved."
+msgstr "Odobreno i sačuvano."
+
+#: donacije/views/people.py
+msgid "Linked %(n)s more people to their Poruke phone contacts."
+msgstr "Još %(n)s osoba povezano s kontaktima u Porukama."
+
+#: donacije/views/people.py
+msgid "Not a valid US phone number."
+msgstr "Nije ispravan američki broj telefona."
+
+#: donacije/views/people.py
+msgid "Added %(name)s."
+msgstr "Dodan/a %(name)s."
+
+#: donacije/views/people.py
+msgid "Enter the baby's first name."
+msgstr "Upišite ime bebe."
+
+#: donacije/views/people.py
+msgid "Declined. Nothing was changed."
+msgstr "Odbijeno. Ništa nije promijenjeno."
+
+#: donacije/views/people.py
+msgid "Choose or enter the spouse."
+msgstr "Izaberite ili upišite supružnika."
+
+#: donacije/views/people.py
+msgid "Saved: %(t)s"
+msgstr "Sačuvano: %(t)s"
+
+#: donacije/views/people.py
+msgid "Donor portal: %(name)s"
+msgstr "Portal za donatore: %(name)s"
+
+#: donacije/views/portal.py
+msgid ""
+"That code isn't right or has expired. Check the text, or ask for a new code."
+msgstr ""
+"Kod nije tačan ili je istekao. Provjerite poruku ili zatražite novi kod."
+
+#: donacije/views/portal.py
+msgid "Enter a 10-digit US phone number."
+msgstr "Upišite američki broj telefona od 10 cifara."
+
+#: donacije/views/portal.py
+msgid "Thank you! The office will look at it and update your family's record."
+msgstr ""
+"Hvala! Kancelarija će to pregledati i ažurirati podatke Vaše porodice."
+
+#: donacije/views/portal.py
+msgid "Too many codes were asked for this number. Try again in an hour."
+msgstr ""
+"Za ovaj broj je zatraženo previše kodova. Pokušajte ponovo za sat vremena."
+
+#: donacije/views/portal.py
+msgid "Thank you! The office will update your address."
+msgstr "Hvala! Kancelarija će ažurirati Vašu adresu."
+
+#: donacije/views/portal.py
+msgid "We couldn't send the text right now. Try again in a few minutes."
+msgstr "Trenutno ne možemo poslati SMS. Pokušajte ponovo za nekoliko minuta."
+
+#: donacije/views/portal.py
+msgid "Thank you! The office will update your details."
+msgstr "Hvala! Kancelarija će ažurirati Vaše podatke."
+
+#: donacije/views/portal.py
+msgid "You will get texts from the džemat again."
+msgstr "Ponovo ćete dobijati poruke od džemata."
+
+#: donacije/views/portal.py
+msgid "You won't get texts any more. You can turn them back on here."
+msgstr "Više nećete dobijati poruke. Ovdje ih možete ponovo uključiti."
+
+#: donacije/templates/donacije/overview.html
+msgid "This month"
+msgstr "Ovaj mjesec"
+
+#: donacije/views/reports.py
+msgid "Last month"
+msgstr "Prošli mjesec"
+
+#: donacije/views/reports.py
+msgid "This quarter"
+msgstr "Ovaj kvartal"
+
+#: donacije/templates/donacije/settings.html
+msgid "This year"
+msgstr "Ova godina"
+
+#: donacije/templates/donacije/settings.html
+msgid "Last year"
+msgstr "Prošla godina"
+
+#: donacije/views/reports.py
+msgid "Choose dates"
+msgstr "Izaberi datume"
+
+#: donacije/views/reports.py
+msgid "All dates"
+msgstr "Svi datumi"
+
+#: donacije/views/reports.py
+msgid "Marked %(n)s statements as sent."
+msgstr "%(n)s potvrda označeno kao poslano."
+
+#: pristup/perms.py
+msgid "Messages (Poruke)"
+msgstr "Poruke"
+
+#: donacije/templates/donacije/_nav.html
+msgid "Donations"
+msgstr "Donacije"
+
+#: pristup/perms.py
+msgid "Lists, contacts and sent messages"
+msgstr "Liste, kontakti i poslane poruke"
+
+#: pristup/perms.py
+msgid "Record donations, daily log, print and send receipts"
+msgstr "Unos uplata, dnevni pregled, štampanje i slanje uplatnica"
+
+#: pristup/perms.py
+msgid "All donations, reports, members and tax statements"
+msgstr "Sve uplate, izvještaji, članovi i porezne potvrde"
+
+#: pristup/perms.py
+msgid "Funds, signers, numbering, imports and voiding receipts"
+msgstr "Fondovi, potpisnici, numeracija, uvoz i poništavanje uplatnica"
+
+#: pristup/perms.py
+msgid "Households and contact details"
+msgstr "Domaćinstva i kontakt podaci"
+
+#: pristup/perms.py
+msgid "Family details: life events, work, household type"
+msgstr "Porodični podaci: životni događaji, posao, vrsta domaćinstva"
+
+#: pristup/perms.py
+msgid "Approve updates sent from the donor portal"
+msgstr "Odobravanje promjena poslanih s portala za donatore"
+
+#: pristup/views.py
+msgid "Only the administrator can manage users."
+msgstr "Samo administrator upravlja korisnicima."
+
+#: pristup/views.py
+msgid "New password"
+msgstr "Nova lozinka"
+
+#: pristup/views.py
+msgid "At least 10 characters. Leave empty to keep the current password."
+msgstr "Najmanje 10 znakova. Ostavite prazno da zadržite sadašnju lozinku."
+
+#: pristup/views.py
+msgid "Can sign in"
+msgstr "Može se prijaviti"
+
+#: pristup/views.py
+msgid "Administrator: sees and manages everything, including users"
+msgstr "Administrator: vidi i upravlja svime, uključujući korisnike"
+
+#: pristup/views.py
+msgid "Poruke administrator: settings, imports, all lists"
+msgstr "Administrator Poruka: postavke, uvoz, sve liste"
+
+#: pristup/views.py
+msgid "At least 10 characters."
+msgstr "Najmanje 10 znakova."
+
+#: pristup/views.py
+msgid "That username is taken."
+msgstr "To korisničko ime je zauzeto."
+
+#: pristup/views.py
+msgid "Set a password for the new user."
+msgstr "Postavite lozinku za novog korisnika."
+
+#: pristup/views.py
+msgid "Administrator"
+msgstr "Administrator"
+
+#: pristup/views.py
+msgid "You can't remove your own administrator rights."
+msgstr "Ne možete sebi oduzeti administratorska prava."
+
+#: pristup/views.py
+msgid "Saved user %(name)s."
+msgstr "Korisnik %(name)s je sačuvan."
+
+#: pristup/views.py
+msgid "Poruke administrator"
+msgstr "Administrator Poruka"
+
+#: donacije/templates/donacije/_nav.html
+msgid "Overview"
+msgstr "Pregled"
+
+#: donacije/templates/donacije/_nav.html
+msgid "New donation"
+msgstr "Nova donacija"
+
+#: donacije/templates/donacije/_nav.html
+msgid "Today's donations"
+msgstr "Današnje uplate"
+
+#: donacije/templates/donacije/_nav.html
+msgid "All donations"
+msgstr "Sve donacije"
+
+#: donacije/templates/donacije/_nav.html
+msgid "Members"
+msgstr "Članovi"
+
+#: donacije/templates/donacije/_nav.html
+msgid "Reports"
+msgstr "Izvještaji"
+
+#: donacije/templates/donacije/_nav.html
+msgid "Tax statements"
+msgstr "Porezne potvrde"
+
+#: donacije/templates/donacije/_nav.html
+msgid "Donation settings"
+msgstr "Postavke uplata"
+
+#: donacije/templates/donacije/_nav_people.html
+msgid "Households"
+msgstr "Domaćinstva"
+
+#: donacije/templates/donacije/_nav_people.html
+msgid "Portal updates"
+msgstr "Promjene s portala"
+
+#: donacije/templates/donacije/_nav_people.html
+msgid "People settings"
+msgstr "Postavke osoba"
+
+#: donacije/templates/donacije/all.html
+msgid "Name, phone, receipt or check #"
+msgstr "Ime, telefon, broj uplatnice ili čeka"
+
+#: donacije/templates/donacije/all.html
+msgid "From"
+msgstr "Od"
+
+#: donacije/templates/donacije/all.html
+msgid "All funds"
+msgstr "Svi fondovi"
+
+#: donacije/templates/donacije/all.html
+msgid "Payment"
+msgstr "Uplata"
+
+#: donacije/templates/donacije/all.html
+msgid "Filter"
+msgstr "Filtriraj"
+
+#: donacije/templates/donacije/all.html
+msgid "Clear"
+msgstr "Očisti"
+
+#: donacije/templates/donacije/all.html
+msgid "No donations match."
+msgstr "Nema uplata koje odgovaraju."
+
+#: donacije/templates/donacije/all.html
+msgid "%(n)s receipts · %(t)s (void ones not counted)"
+msgstr "%(n)s uplatnica · %(t)s (poništene se ne računaju)"
+
+#: donacije/templates/donacije/daily.html
+msgid "Daily donations"
+msgstr "Dnevne uplate"
+
+#: donacije/templates/donacije/daily.html
+msgid "Donations on"
+msgstr "Uplate na dan"
+
+#: donacije/templates/donacije/daily.html
+msgid "Go"
+msgstr "Idi"
+
+#: donacije/templates/donacije/daily.html
+msgid "Print"
+msgstr "Štampaj"
+
+#: donacije/templates/donacije/daily.html
+msgid "By"
+msgstr "Unio"
+
+#: donacije/templates/donacije/daily.html
+msgid "No donations on this day."
+msgstr "Nema uplata tog dana."
+
+#: donacije/templates/donacije/daily.html
+msgid "Cash and check count"
+msgstr "Prebrojavanje gotovine i čekova"
+
+#: donacije/templates/donacije/daily.html
+msgid "Cash counted"
+msgstr "Prebrojana gotovina"
+
+#: donacije/templates/donacije/daily.html
+msgid "Difference"
+msgstr "Razlika"
+
+#: donacije/templates/donacije/daily.html
+msgid "matches"
+msgstr "odgovara"
+
+#: donacije/templates/donacije/daily.html
+msgid "Checks counted"
+msgstr "Prebrojani čekovi"
+
+#: donacije/templates/donacije/daily.html
+msgid "Counted by"
+msgstr "Brojao/la"
+
+#: donacije/templates/donacije/daily.html
+msgid "Checked by"
+msgstr "Provjerio/la"
+
+#: donacije/templates/donacije/daily.html
+msgid "Deposit slip #"
+msgstr "Broj depozitne uplatnice"
+
+#: donacije/templates/donacije/daily.html
+msgid "Save count"
+msgstr "Sačuvaj prebrojavanje"
+
+#: donacije/templates/donacije/daily.html
+msgid "%(n)s receipt"
+msgid_plural "%(n)s receipts"
+msgstr[0] "%(n)s uplatnica"
+msgstr[1] "%(n)s uplatnice"
+msgstr[2] "%(n)s uplatnica"
+
+#: donacije/templates/donacije/daily.html
+msgid ""
+"Receipts show %(c)s cash and %(k)s in checks. Count the money and write what"
+" you counted."
+msgstr ""
+"Po uplatnicama: %(c)s gotovine i %(k)s u čekovima. Prebrojite novac i "
+"upišite šta ste izbrojali."
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Print receipt"
+msgstr "Štampaj uplatnicu"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Email receipt"
+msgstr "Pošalji uplatnicu emailom"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Another from this donor"
+msgstr "Još jedna od ovog donatora"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "not deductible"
+msgstr "nije odbitno"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "no record"
+msgstr "bez evidencije"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Reference"
+msgstr "Referenca"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Non-cash donation"
+msgstr "Nenovčana donacija"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Goods/services given"
+msgstr "Data roba/usluge"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Entered"
+msgstr "Upisano"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "imported"
+msgstr "uvezeno"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Text the receipt"
+msgstr "Pošalji potvrdu SMS-om"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Nobody in this household has agreed to texts yet."
+msgstr "Niko u ovom domaćinstvu još nije pristao na SMS poruke."
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Void this receipt"
+msgstr "Poništi ovu uplatnicu"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid ""
+"For mistakes and bounced checks. The receipt stays in the list, crossed out,"
+" and its number is never used again."
+msgstr ""
+"Za greške i vraćene čekove. Uplatnica ostaje na spisku, precrtana, a njen "
+"broj se nikad ne koristi ponovo."
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Why?"
+msgstr "Zašto?"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Void receipt"
+msgstr "Poništi uplatnicu"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "History"
+msgstr "Historija"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Receipt #%(n)s"
+msgstr "Uplatnica br. %(n)s"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid ""
+"Void since %(w)s: %(r)s. It isn't counted anywhere, and the number stays "
+"used."
+msgstr ""
+"Poništena od %(w)s: %(r)s. Nigdje se ne računa, a broj ostaje iskorišten."
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Receipt number when saved"
+msgstr "Broj uplatnice nakon spremanja"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "saved right away, numbers are never reused"
+msgstr "sprema se odmah, brojevi se nikad ne ponavljaju"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Find"
+msgstr "Traži"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "New donor"
+msgstr "Novi donator"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "No record"
+msgstr "Bez evidencije"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Search donor"
+msgstr "Traži donatora"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Name, phone (last 4 digits work), email or H-0123"
+msgstr "Ime, telefon (dovoljne su zadnje 4 cifre), email ili H-0123"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Change"
+msgstr "Promijeni"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Write both names for a couple: “Senad i Amra Hodžić”."
+msgstr "Za bračni par upišite oba imena: „Senad i Amra Hodžić“."
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Name to print on the receipt (optional)"
+msgstr "Ime na uplatnici (nije obavezno)"
+
+#: donacije/templates/donacije/donation_form.html
+msgid ""
+"Not linked to a household: it won't appear on any tax statement or member "
+"list."
+msgstr ""
+"Nije vezano za domaćinstvo: neće se pojaviti ni na poreznoj potvrdi ni na "
+"spisku članova."
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Funds and amounts"
+msgstr "Fondovi i iznosi"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Choose fund…"
+msgstr "Izaberi fond…"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Membership year"
+msgstr "Godina članarine"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Note (optional)"
+msgstr "Napomena (nije obavezno)"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Remove line"
+msgstr "Ukloni red"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Another fund"
+msgstr "Još jedan fond"
+
+#: donacije/templates/donacije/donation_form.html
+msgid ""
+"The receipt describes the donation but doesn't put a value on it (IRS rule)."
+msgstr "Uplatnica opisuje donaciju, ali ne navodi vrijednost (IRS pravilo)."
+
+#: donacije/templates/donacije/donation_form.html
+msgid "More: memo, reference, goods received"
+msgstr "Još: napomena, referenca, primljena roba"
+
+#: donacije/templates/donacije/donation_form.html
+msgid ""
+"For example a dinner ticket. Over $75 the receipt must show it (IRS quid pro"
+" quo rule)."
+msgstr ""
+"Na primjer karta za večeru. Preko 75 $ uplatnica to mora navesti (IRS "
+"pravilo „quid pro quo“)."
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Save changes"
+msgstr "Sačuvaj izmjene"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Save and print receipt"
+msgstr "Sačuvaj i štampaj uplatnicu"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Save and enter another"
+msgstr "Sačuvaj i unesi sljedeću"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Save"
+msgstr "Sačuvaj"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Member"
+msgstr "Član"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Not a member yet"
+msgstr "Još nije član"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "paid last year"
+msgstr "platio prošle godine"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "No match. Choose “New donor” to add them."
+msgstr "Nema rezultata. Izaberite „Novi donator“ da ga dodate."
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Membership rate"
+msgstr "Iznos članarine"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "texts OK"
+msgstr "prima SMS"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Edit receipt #%(n)s"
+msgstr "Uredi uplatnicu br. %(n)s"
+
+#: donacije/templates/donacije/fund_form.html
+msgid "Add fund"
+msgstr "Dodaj fond"
+
+#: donacije/templates/donacije/fund_form.html
+msgid "Delete this fund?"
+msgstr "Obrisati ovaj fond?"
+
+#: donacije/templates/donacije/fund_form.html
+msgid "Delete"
+msgstr "Obriši"
+
+#: donacije/templates/donacije/household.html
+msgid "closed"
+msgstr "zatvoreno"
+
+#: donacije/templates/donacije/household.html
+msgid "Membership"
+msgstr "Članarina"
+
+#: donacije/templates/donacije/household.html
+msgid "Add person"
+msgstr "Dodaj osobu"
+
+#: donacije/templates/donacije/household.html
+msgid "Donation"
+msgstr "Uplata"
+
+#: donacije/templates/donacije/household.html
+msgid "Review"
+msgstr "Pregledaj"
+
+#: donacije/templates/donacije/household.html
+msgid "People living here"
+msgstr "Osobe koje ovdje žive"
+
+#: donacije/templates/donacije/household.html
+msgid "Age"
+msgstr "Godine"
+
+#: donacije/templates/donacije/household.html
+msgid "Texts"
+msgstr "SMS"
+
+#: donacije/templates/donacije/household.html
+msgid "Nobody yet."
+msgstr "Još niko."
+
+#: donacije/templates/donacije/household.html
+msgid "Lived here before"
+msgstr "Ranije živjeli ovdje"
+
+#: donacije/templates/donacije/household.html
+msgid "Recent donations"
+msgstr "Zadnje uplate"
+
+#: donacije/templates/donacije/household.html
+msgid "No donations yet."
+msgstr "Još nema uplata."
+
+#: donacije/templates/donacije/household.html
+msgid "Giving by year"
+msgstr "Donacije po godinama"
+
+#: donacije/templates/donacije/household.html
+msgid "statement"
+msgstr "potvrda"
+
+#: donacije/templates/donacije/household.html
+msgid "No membership payments yet."
+msgstr "Još nema uplata članarine."
+
+#: donacije/templates/donacije/household.html
+msgid "No address"
+msgstr "Nema adrese"
+
+#: donacije/templates/donacije/household.html
+msgid "%(p)s sent “%(k)s” from the portal."
+msgstr "%(p)s je s portala poslao/la „%(k)s“."
+
+#: donacije/templates/donacije/household_form.html
+msgid "New household"
+msgstr "Novo domaćinstvo"
+
+#: donacije/templates/donacije/household_form.html
+msgid "Edit household"
+msgstr "Uredi domaćinstvo"
+
+#: donacije/templates/donacije/household_form.html
+msgid "First person"
+msgstr "Prva osoba"
+
+#: donacije/templates/donacije/household_form.html
+msgid "Add the spouse and children on the next page."
+msgstr "Supružnika i djecu dodajte na sljedećoj stranici."
+
+#: donacije/templates/donacije/household_form.html
+msgid ""
+"Single parent: one adult with children at home. It gets the family "
+"membership rate unless you choose another category."
+msgstr ""
+"Samohrani roditelj: jedna odrasla osoba s djecom u kući. Plaća porodičnu "
+"članarinu, osim ako izaberete drugu kategoriju."
+
+#: donacije/templates/donacije/import_done.html
+msgid "New households"
+msgstr "Nova domaćinstva"
+
+#: donacije/templates/donacije/import_done.html
+msgid "Rows skipped"
+msgstr "Preskočeni redovi"
+
+#: donacije/templates/donacije/import_done.html
+msgid "Skipped rows"
+msgstr "Preskočeni redovi"
+
+#: donacije/templates/donacije/import_done.html
+msgid "Check totals by fund"
+msgstr "Provjeri zbirove po fondovima"
+
+#: donacije/templates/donacije/import_map.html
+msgid ""
+"This is a QuickBooks “Sales by Item Detail” report. Items become funds (sub-"
+"items become sub-funds), invoice numbers become receipt numbers, and lines "
+"with the same invoice number become one receipt."
+msgstr ""
+"Ovo je QuickBooks izvještaj „Sales by Item Detail“. Stavke postaju fondovi "
+"(podstavke podfondovi), brojevi faktura postaju brojevi uplatnica, a redovi "
+"s istim brojem fakture postaju jedna uplatnica."
+
+#: donacije/templates/donacije/import_map.html
+msgid "Which column is which?"
+msgstr "Koja kolona je šta?"
+
+#: donacije/templates/donacije/import_map.html
+msgid "Receipt numbers"
+msgstr "Brojevi uplatnica"
+
+#: donacije/templates/donacije/import_map.html
+msgid "Keep the numbers from the file (QuickBooks invoice #)"
+msgstr "Zadrži brojeve iz datoteke (QuickBooks broj fakture)"
+
+#: donacije/templates/donacije/import_map.html
+msgid "Give new numbers in date order"
+msgstr "Dodijeli nove brojeve po redu datuma"
+
+#: donacije/templates/donacije/import_map.html
+msgid "Payment method when the file doesn't say"
+msgstr "Način uplate kad ga datoteka ne navodi"
+
+#: donacije/templates/donacije/import_map.html
+msgid "Choose the column for:"
+msgstr "Izaberite kolonu za:"
+
+#: donacije/templates/donacije/import_map.html
+msgid "Already here (fill in missing details)"
+msgstr "Već postoje (dopunjuju se podaci koji nedostaju)"
+
+#: donacije/templates/donacije/import_map.html
+msgid "Rows with problems"
+msgstr "Redovi s greškom"
+
+#: donacije/templates/donacije/import_map.html
+msgid "New funds will be created:"
+msgstr "Napravit će se novi fondovi:"
+
+#: donacije/templates/donacije/import_map.html
+msgid "Payment methods found"
+msgstr "Pronađeni načini uplate"
+
+#: donacije/templates/donacije/import_map.html
+msgid "First receipts"
+msgstr "Prve uplatnice"
+
+#: donacije/templates/donacije/import_map.html
+msgid "Update preview"
+msgstr "Osvježi pregled"
+
+#: donacije/templates/donacije/import_map.html
+msgid "Import now?"
+msgstr "Uvesti sada?"
+
+#: donacije/templates/donacije/import_map.html
+msgid "Import now"
+msgstr "Uvezi sada"
+
+#: donacije/templates/donacije/import_map.html
+msgid "%(n)s in all"
+msgstr "ukupno %(n)s"
+
+#: donacije/templates/donacije/import_upload.html
+msgid ""
+"Bring in donations and donors from QuickBooks or any Excel file. You see "
+"everything before it is saved."
+msgstr ""
+"Uvezite uplate i donatore iz QuickBooksa ili bilo koje Excel datoteke. Sve "
+"vidite prije spremanja."
+
+#: donacije/templates/donacije/import_upload.html
+msgid "What is in the file?"
+msgstr "Šta je u datoteci?"
+
+#: donacije/templates/donacije/import_upload.html
+msgid ""
+"QuickBooks “Sales by Item Detail” report (recognized automatically), or any "
+"table with date, name, fund and amount."
+msgstr ""
+"QuickBooks izvještaj „Sales by Item Detail“ (prepoznaje se automatski) ili "
+"bilo koja tabela s datumom, imenom, fondom i iznosom."
+
+#: donacije/templates/donacije/import_upload.html
+msgid "Donors and families"
+msgstr "Donatori i porodice"
+
+#: donacije/templates/donacije/import_upload.html
+msgid ""
+"QuickBooks “Customer Contact List”, or any table with names, addresses, "
+"phones and emails. Existing households are updated, not doubled."
+msgstr ""
+"QuickBooks „Customer Contact List“ ili bilo koja tabela s imenima, adresama,"
+" telefonima i emailovima. Postojeća domaćinstva se dopunjuju, ne dupliraju."
+
+#: donacije/templates/donacije/import_upload.html
+msgid "File (.xlsx or .csv)"
+msgstr "Datoteka (.xlsx ili .csv)"
+
+#: donacije/templates/donacije/import_upload.html
+msgid "Read the file"
+msgstr "Pročitaj datoteku"
+
+#: donacije/templates/donacije/import_upload.html
+msgid "From QuickBooks Desktop"
+msgstr "Iz QuickBooks Desktopa"
+
+#: donacije/templates/donacije/import_upload.html
+msgid ""
+"Reports → Sales → Sales by Item Detail. Choose the dates (for example the "
+"whole year)."
+msgstr ""
+"Reports → Sales → Sales by Item Detail. Izaberite datume (npr. cijelu "
+"godinu)."
+
+#: donacije/templates/donacije/import_upload.html
+msgid "Excel → Create New Worksheet → Export."
+msgstr "Excel → Create New Worksheet → Export."
+
+#: donacije/templates/donacije/import_upload.html
+msgid ""
+"Upload the file here. Invoice numbers stay the same receipt numbers; items "
+"become funds; the memo (cash, check #, online, Venmo…) becomes the payment "
+"method."
+msgstr ""
+"Pošaljite datoteku ovdje. Brojevi faktura ostaju isti brojevi uplatnica; "
+"stavke postaju fondovi; napomena (cash, check #, online, Venmo…) postaje "
+"način uplate."
+
+#: donacije/templates/donacije/import_upload.html
+msgid ""
+"Import donors first (Customer Contact List) if you want addresses, phones "
+"and emails; donations alone create households by name."
+msgstr ""
+"Prvo uvezite donatore (Customer Contact List) ako želite adrese, telefone i "
+"emailove; same uplate prave domaćinstva samo po imenu."
+
+#: donacije/templates/donacije/import_upload.html
+msgid "Type"
+msgstr "Vrsta"
+
+#: donacije/templates/donacije/import_upload.html
+msgid "Result"
+msgstr "Rezultat"
+
+#: donacije/templates/donacije/import_upload.html
+msgid "receipts"
+msgstr "uplatnica"
+
+#: donacije/templates/donacije/import_upload.html
+msgid "not imported"
+msgstr "nije uvezeno"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Life event"
+msgstr "Životni događaj"
+
+#: donacije/templates/donacije/life_event.html
+msgid "How we heard"
+msgstr "Kako smo saznali"
+
+#: donacije/templates/donacije/life_event.html
+msgid "e.g. imam, family, portal"
+msgstr "npr. imam, porodica, portal"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Baby's first name"
+msgstr "Ime bebe"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Boy"
+msgstr "Dječak"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Girl"
+msgstr "Djevojčica"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Spouse's first name"
+msgstr "Ime supružnika"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Maiden / previous name"
+msgstr "Djevojačko / ranije prezime"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Where will they live?"
+msgstr "Gdje će živjeti?"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Their own new household"
+msgstr "U svom novom domaćinstvu"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Don't change households now"
+msgstr "Ne mijenjaj domaćinstva sada"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Name of the new household (on receipts)"
+msgstr "Ime novog domaćinstva (na uplatnicama)"
+
+#: donacije/templates/donacije/life_event.html
+msgid "School"
+msgstr "Škola"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Program / degree"
+msgstr "Smjer / zvanje"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Now"
+msgstr "Sada"
+
+#: donacije/templates/donacije/life_event.html
+msgid "e.g. registered nurse"
+msgstr "npr. medicinska sestra"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Who leaves the household?"
+msgstr "Ko napušta domaćinstvo?"
+
+#: donacije/templates/donacije/life_event.html
+msgid "The spouse"
+msgstr "Supružnik"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Nobody yet"
+msgstr "Još niko"
+
+#: donacije/templates/donacije/life_event.html
+msgid "New name of the remaining household (optional)"
+msgstr "Novo ime domaćinstva koje ostaje (nije obavezno)"
+
+#: donacije/templates/donacije/life_event.html
+msgid "New household name (on receipts)"
+msgstr "Ime novog domaćinstva (na uplatnicama)"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Moving together with"
+msgstr "Seli se zajedno s"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Membership category of the new household"
+msgstr "Kategorija članarine novog domaćinstva"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Name on receipts from now on (optional)"
+msgstr "Ime na uplatnicama od sada (nije obavezno)"
+
+#: donacije/templates/donacije/life_event.html
+msgid "Where to?"
+msgstr "Gdje?"
+
+#: donacije/templates/donacije/life_event.html
+msgid "The whole household moved (close it)"
+msgstr "Cijelo domaćinstvo se odselilo (zatvori ga)"
+
+#: donacije/templates/donacije/life_event.html
+msgid "What happened?"
+msgstr "Šta se desilo?"
+
+#: donacije/templates/donacije/life_event.html
+msgid "e.g. Hafiz, finished Quran"
+msgstr "npr. hafiz, hatma"
+
+#: donacije/templates/donacije/life_event.html
+msgid "What will happen"
+msgstr "Šta će se desiti"
+
+#: donacije/templates/donacije/life_event.html
+msgid "The spouse joins %(n)s"
+msgstr "Supružnik prelazi u %(n)s"
+
+#: donacije/templates/donacije/members.html
+msgid "Paid"
+msgstr "Plaćeno"
+
+#: donacije/templates/donacije/members.html
+msgid "Not renewed"
+msgstr "Nisu obnovili"
+
+#: donacije/templates/donacije/members.html
+msgid "Any of the 3 years"
+msgstr "Bilo koja od 3 godine"
+
+#: donacije/templates/donacije/members.html
+msgid ""
+"There is an automatic Poruke list with exactly these families (the ones who "
+"agreed to texts), so you can send a friendly reminder."
+msgstr ""
+"Postoji automatska lista u Porukama s upravo ovim porodicama (onima koji su "
+"pristali na SMS), pa možete poslati ljubazan podsjetnik."
+
+#: donacije/templates/donacije/members.html
+msgid "Household"
+msgstr "Domaćinstvo"
+
+#: donacije/templates/donacije/members.html
+msgid "Rate"
+msgstr "Iznos"
+
+#: donacije/templates/donacije/members.html
+msgid "less"
+msgstr "manje"
+
+#: donacije/templates/donacije/members.html
+msgid "Record"
+msgstr "Unesi"
+
+#: donacije/templates/donacije/members.html
+msgid "Nobody here."
+msgstr "Nema nikoga."
+
+#: donacije/templates/donacije/members.html
+msgid ""
+"%(a)s households paid membership (%(b)s) · %(c)s from last year haven't "
+"renewed"
+msgstr ""
+"%(a)s domaćinstava platilo članarinu (%(b)s) · %(c)s od prošle godine nije "
+"obnovilo"
+
+#: donacije/templates/donacije/members.html
+msgid "Rates: family %(f)s · single %(si)s · retirees and students %(r)s"
+msgstr ""
+"Članarina: porodica %(f)s · samac %(si)s · penzioneri i studenti %(r)s"
+
+#: donacije/templates/donacije/overview.html
+msgid "Next receipt"
+msgstr "Sljedeća uplatnica"
+
+#: donacije/templates/donacije/overview.html
+msgid "Today"
+msgstr "Danas"
+
+#: donacije/templates/donacije/overview.html
+msgid "vs. same date last year"
+msgstr "u odnosu na isti dan prošle godine"
+
+#: donacije/templates/donacije/overview.html
+msgid "Latest receipts"
+msgstr "Zadnje uplatnice"
+
+#: donacije/templates/donacije/overview.html
+msgid "Import from QuickBooks"
+msgstr "Uvezi iz QuickBooksa"
+
+#: donacije/templates/donacije/overview.html
+msgid "Nothing yet this year."
+msgstr "Ove godine još ništa."
+
+#: donacije/templates/donacije/overview.html
+msgid "Automatic lists in Poruke"
+msgstr "Automatske liste u Porukama"
+
+#: donacije/templates/donacije/overview.html
+msgid "Lists of members and donors that stay up to date by themselves."
+msgstr "Liste članova i donatora koje se same ažuriraju."
+
+#: donacije/templates/donacije/overview.html
+msgid "Create the standard lists"
+msgstr "Napravi standardne liste"
+
+#: donacije/templates/donacije/overview.html
+msgid "Write a message"
+msgstr "Napiši poruku"
+
+#: donacije/templates/donacije/overview.html
+msgid "Overview for %(y)s"
+msgstr "Pregled za %(y)s"
+
+#: donacije/templates/donacije/overview.html
+msgid "Year %(y)s"
+msgstr "Godina %(y)s"
+
+#: donacije/templates/donacije/overview.html
+msgid "%(n)s donors"
+msgstr "%(n)s donatora"
+
+#: donacije/templates/donacije/overview.html
+msgid "Members %(y)s"
+msgstr "Članovi %(y)s"
+
+#: donacije/templates/donacije/overview.html
+msgid "%(n)s from last year not renewed"
+msgstr "%(n)s od prošle godine nije obnovilo"
+
+#: donacije/templates/donacije/overview.html
+msgid "By fund, %(y)s"
+msgstr "Po fondovima, %(y)s"
+
+#: donacije/templates/donacije/overview.html
+msgid "%(n)s phone"
+msgid_plural "%(n)s phones"
+msgstr[0] "%(n)s broj"
+msgstr[1] "%(n)s broja"
+msgstr[2] "%(n)s brojeva"
+
+#: donacije/templates/donacije/people.html
+msgid "Connect people to Poruke contacts with the same phone number"
+msgstr "Poveži osobe s kontaktima u Porukama koji imaju isti broj"
+
+#: donacije/templates/donacije/people.html
+msgid "Link phones to Poruke"
+msgstr "Poveži brojeve s Porukama"
+
+#: donacije/templates/donacije/people.html
+msgid "Name, phone, email or H-0123"
+msgstr "Ime, telefon, email ili H-0123"
+
+#: donacije/templates/donacije/people.html
+msgid "Closed"
+msgstr "Zatvorena"
+
+#: donacije/templates/donacije/people.html
+msgid "Any type"
+msgstr "Bilo koja vrsta"
+
+#: donacije/templates/donacije/people.html
+msgid "No households found."
+msgstr "Nema pronađenih domaćinstava."
+
+#: donacije/templates/donacije/people.html
+msgid ""
+"%(a)s active households · %(b)s people · %(c)s linked to a Poruke phone "
+"contact"
+msgstr ""
+"%(a)s aktivnih domaćinstava · %(b)s osoba · %(c)s povezano s kontaktom u "
+"Porukama"
+
+#: donacije/templates/donacije/people.html
+msgid "%(n)s update from the donor portal is waiting for review"
+msgid_plural "%(n)s updates from the donor portal are waiting for review"
+msgstr[0] "%(n)s promjena s portala čeka pregled"
+msgstr[1] "%(n)s promjene s portala čekaju pregled"
+msgstr[2] "%(n)s promjena s portala čeka pregled"
+
+#: donacije/templates/donacije/people_settings.html
+msgid ""
+"Lists used on people's pages. Turn off what you don't need; nothing already "
+"saved is lost."
+msgstr ""
+"Liste koje se koriste na stranicama osoba. Isključite šta ne trebate; ništa "
+"sačuvano se ne gubi."
+
+#: donacije/templates/donacije/people_settings.html
+msgid "Occupation categories"
+msgstr "Oblasti rada"
+
+#: donacije/templates/donacije/people_settings.html
+msgid "Turn off"
+msgstr "Isključi"
+
+#: donacije/templates/donacije/people_settings.html
+msgid "Turn on"
+msgstr "Uključi"
+
+#: donacije/templates/donacije/people_settings.html
+msgid "New category"
+msgstr "Nova oblast"
+
+#: donacije/templates/donacije/people_settings.html
+msgid "Education levels"
+msgstr "Stepeni obrazovanja"
+
+#: donacije/templates/donacije/people_settings.html
+msgid "New level"
+msgstr "Novi stepen"
+
+#: donacije/templates/donacije/people_settings.html
+msgid "Fixed lists"
+msgstr "Stalne liste"
+
+#: donacije/templates/donacije/people_settings.html
+msgid "Life events"
+msgstr "Životni događaji"
+
+#: donacije/templates/donacije/person.html
+msgid "Grandparents"
+msgstr "Djed i nana"
+
+#: donacije/templates/donacije/person.html
+msgid "Parents"
+msgstr "Roditelji"
+
+#: donacije/templates/donacije/person.html
+msgid "Children"
+msgstr "Djeca"
+
+#: donacije/templates/donacije/person.html
+msgid "Grandchildren"
+msgstr "Unučad"
+
+#: donacije/templates/donacije/person.html
+msgid ""
+"People in other households stay linked: a child who moved out still shows "
+"here, with their own household."
+msgstr ""
+"Osobe u drugim domaćinstvima ostaju povezane: dijete koje se odvojilo i "
+"dalje se vidi ovdje, sa svojim domaćinstvom."
+
+#: donacije/templates/donacije/person.html
+msgid "Remove from the timeline?"
+msgstr "Ukloniti iz historije?"
+
+#: donacije/templates/donacije/person.html
+msgid "Nothing recorded yet."
+msgstr "Još ništa nije upisano."
+
+#: donacije/templates/donacije/person.html
+msgid "Contact"
+msgstr "Kontakt"
+
+#: donacije/templates/donacije/person.html
+msgid "no consent"
+msgstr "bez saglasnosti"
+
+#: donacije/templates/donacije/person.html
+msgid "Not in Poruke"
+msgstr "Nije u Porukama"
+
+#: donacije/templates/donacije/person.html
+msgid "Portal"
+msgstr "Portal"
+
+#: donacije/templates/donacije/person.html
+msgid "last signed in"
+msgstr "zadnja prijava"
+
+#: donacije/templates/donacije/person.html
+msgid "Education and work"
+msgstr "Obrazovanje i posao"
+
+#: donacije/templates/donacije/person.html
+msgid "Education"
+msgstr "Obrazovanje"
+
+#: donacije/templates/donacije/person.html
+msgid "Can help with"
+msgstr "Može pomoći u"
+
+#: donacije/templates/donacije/person.html
+msgid "Previous last name"
+msgstr "Ranije prezime"
+
+#: donacije/templates/donacije/person.html
+msgid "now"
+msgstr "sada"
+
+#: donacije/templates/donacije/person.html
+msgid "%(a)s years"
+msgstr "%(a)s god."
+
+#: donacije/templates/donacije/person_form.html
+msgid "Edit person"
+msgstr "Uredi osobu"
+
+#: donacije/templates/donacije/person_form.html
+msgid "Role in the household"
+msgstr "Uloga u domaćinstvu"
+
+#: donacije/templates/donacije/person_form.html
+msgid "…or move someone who is already in the records"
+msgstr "…ili premjesti nekoga ko je već u evidenciji"
+
+#: donacije/templates/donacije/person_form.html
+msgid ""
+"A spouse or child added here is linked to the head of the household "
+"automatically. For births, marriages and moves, use “Life event” so the "
+"history is kept."
+msgstr ""
+"Supružnik ili dijete dodano ovdje automatski se povezuje s nosiocem "
+"domaćinstva. Za rođenja, vjenčanja i selidbe koristite „Životni događaj“ da "
+"se sačuva historija."
+
+#: donacije/templates/donacije/person_form.html
+msgid "Add a person to %(n)s"
+msgstr "Dodaj osobu u %(n)s"
+
+#: donacije/templates/donacije/portal/base.html
+msgid "Donor portal"
+msgstr "Portal za donatore"
+
+#: donacije/templates/donacije/portal/base.html
+msgid "Home"
+msgstr "Početna"
+
+#: donacije/templates/donacije/portal/base.html
+msgid "Donations and statements"
+msgstr "Uplate i potvrde"
+
+#: donacije/templates/donacije/portal/base.html
+msgid "My details"
+msgstr "Moji podaci"
+
+#: donacije/templates/donacije/portal/closed.html
+msgid "The portal is closed right now. Please call the office."
+msgstr "Portal je trenutno zatvoren. Molimo nazovite kancelariju."
+
+#: donacije/templates/donacije/portal/code.html
+msgid "Enter the code"
+msgstr "Upišite kod"
+
+#: donacije/templates/donacije/portal/code.html
+msgid "Code"
+msgstr "Kod"
+
+#: donacije/templates/donacije/portal/code.html
+msgid "Keep me signed in on this device for 30 days"
+msgstr "Ostavi me prijavljenog na ovom uređaju 30 dana"
+
+#: donacije/templates/donacije/portal/code.html
+msgid "Use another number or get a new code"
+msgstr "Koristi drugi broj ili zatraži novi kod"
+
+#: donacije/templates/donacije/portal/code.html
+msgid ""
+"If %(phone)s is in our records, a text with a 6-digit code is on its way."
+msgstr ""
+"Ako je %(phone)s u našoj evidenciji, SMS s kodom od 6 cifara je na putu."
+
+#: donacije/templates/donacije/portal/details.html
+msgid "Street"
+msgstr "Ulica"
+
+#: donacije/templates/donacije/portal/details.html
+msgid "Send new address"
+msgstr "Pošalji novu adresu"
+
+#: donacije/templates/donacije/portal/details.html
+msgid "Email and second phone"
+msgstr "Email i drugi telefon"
+
+#: donacije/templates/donacije/portal/details.html
+msgid "Text messages from the džemat"
+msgstr "SMS poruke od džemata"
+
+#: donacije/templates/donacije/portal/details.html
+msgid "You get texts at"
+msgstr "Poruke dobijate na"
+
+#: donacije/templates/donacije/portal/details.html
+msgid "Stop texts"
+msgstr "Zaustavi poruke"
+
+#: donacije/templates/donacije/portal/details.html
+msgid "You don't get texts from the džemat now."
+msgstr "Trenutno ne dobijate poruke od džemata."
+
+#: donacije/templates/donacije/portal/details.html
+msgid "Yes, send me texts"
+msgstr "Da, šaljite mi poruke"
+
+#: donacije/templates/donacije/portal/details.html
+msgid ""
+"News, prayer times and dženaza announcements. Reply STOP to any text to "
+"stop."
+msgstr ""
+"Obavještenja, vaktija i dženaze. Odgovorite STOP na bilo koju poruku da ih "
+"zaustavite."
+
+#: donacije/templates/donacije/portal/donations.html
+msgid "Tax statement"
+msgstr "Porezna potvrda"
+
+#: donacije/templates/donacije/portal/donations.html
+msgid "No donations in this year."
+msgstr "Nema uplata u ovoj godini."
+
+#: donacije/templates/donacije/portal/donations.html
+msgid ""
+"Something missing or wrong? Call the office or tell us on the Family page."
+msgstr ""
+"Nešto nedostaje ili nije tačno? Nazovite kancelariju ili nam javite na "
+"stranici Porodica."
+
+#: donacije/templates/donacije/portal/donations.html
+msgid "The %(year)s tax statement is ready after December 31."
+msgstr "Porezna potvrda za %(year)s je spremna nakon 31. decembra."
+
+#: donacije/templates/donacije/portal/family.html
+msgid ""
+"Let the džemat know about a birth, a wedding, a new school or job, a move, "
+"or a death. The office checks it and updates your family's record."
+msgstr ""
+"Javite džematu za rođenje, vjenčanje, novu školu ili posao, selidbu ili "
+"smrt. Kancelarija to provjeri i ažurira podatke Vaše porodice."
+
+#: donacije/templates/donacije/portal/family.html
+msgid ""
+"Inna lillahi wa inna ilayhi raji'un. The imam is told right away. For the "
+"dženaza, please also call the office."
+msgstr ""
+"Inna lillahi we inna ilejhi radži'un. Imam se odmah obavještava. Za dženazu,"
+" molimo nazovite i kancelariju."
+
+#: donacije/templates/donacije/portal/family.html
+msgid "Who?"
+msgstr "Ko?"
+
+#: donacije/templates/donacije/portal/family.html
+msgid "Baby's name"
+msgstr "Ime bebe"
+
+#: donacije/templates/donacije/portal/family.html
+msgid "Boy or girl"
+msgstr "Dječak ili djevojčica"
+
+#: donacije/templates/donacije/portal/family.html
+msgid "Spouse's last name"
+msgstr "Prezime supružnika"
+
+#: donacije/templates/donacije/portal/family.html
+msgid "What kind of work?"
+msgstr "Kakav posao?"
+
+#: donacije/templates/donacije/portal/family.html
+msgid "Anything else we should know?"
+msgstr "Još nešto što bismo trebali znati?"
+
+#: donacije/templates/donacije/portal/family.html
+msgid "Send to the office"
+msgstr "Pošalji kancelariji"
+
+#: donacije/templates/donacije/portal/family.html
+msgid "Your household"
+msgstr "Vaše domaćinstvo"
+
+#: donacije/templates/donacije/portal/family.html
+msgid "What you sent"
+msgstr "Šta ste poslali"
+
+#: donacije/templates/donacije/portal/home.html
+msgid "Not paid yet"
+msgstr "Još nije plaćeno"
+
+#: donacije/templates/donacije/portal/home.html
+msgid "Latest donations"
+msgstr "Zadnje uplate"
+
+#: donacije/templates/donacije/portal/home.html
+msgid "No donations recorded yet."
+msgstr "Još nema upisanih uplata."
+
+#: donacije/templates/donacije/portal/home.html
+msgid "Tell us about family news"
+msgstr "Javite nam porodične vijesti"
+
+#: donacije/templates/donacije/portal/home.html
+msgid "Esselamu alejkum, %(n)s"
+msgstr "Esselamu alejkum, %(n)s"
+
+#: donacije/templates/donacije/portal/home.html
+msgid "Given in %(year)s"
+msgstr "Uplaćeno %(year)s"
+
+#: donacije/templates/donacije/portal/home.html
+msgid "%(n)s donation"
+msgid_plural "%(n)s donations"
+msgstr[0] "%(n)s uplata"
+msgstr[1] "%(n)s uplate"
+msgstr[2] "%(n)s uplata"
+
+#: donacije/templates/donacije/portal/home.html
+msgid "Given in %(y)s"
+msgstr "Uplaćeno %(y)s"
+
+#: donacije/templates/donacije/portal/home.html
+msgid "Membership %(year)s"
+msgstr "Članarina %(year)s"
+
+#: donacije/templates/donacije/portal/start.html
+msgid ""
+"See your donations, print receipts and tax statements, and let us know about"
+" family news."
+msgstr ""
+"Pogledajte svoje uplate, odštampajte uplatnice i porezne potvrde i javite "
+"nam porodične vijesti."
+
+#: donacije/templates/donacije/portal/start.html
+msgid "Your mobile phone number"
+msgstr "Vaš broj mobitela"
+
+#: donacije/templates/donacije/portal/start.html
+msgid "Use the number the džemat has for you. We text you a 6-digit code."
+msgstr ""
+"Upišite broj koji džemat ima za Vas. Poslat ćemo Vam SMS s kodom od 6 "
+"cifara."
+
+#: donacije/templates/donacije/portal/start.html
+msgid "Text me a code"
+msgstr "Pošalji mi kod"
+
+#: donacije/templates/donacije/portal/start.html
+msgid "Number not recognized? Call the office"
+msgstr "Broj nije prepoznat? Nazovite kancelariju"
+
+#: donacije/templates/donacije/print_receipt.html
+msgid "One copy per page"
+msgstr "Jedan primjerak po stranici"
+
+#: donacije/templates/donacije/print_receipt.html
+msgid "Two copies on one page (donor + office)"
+msgstr "Dva primjerka na stranici (donator + kancelarija)"
+
+#: donacije/templates/donacije/print_receipt.html
+msgid "Back to the receipt"
+msgstr "Nazad na uplatnicu"
+
+#: donacije/templates/donacije/print_receipt.html
+msgid "Back"
+msgstr "Nazad"
+
+#: donacije/templates/donacije/print_statement.html
+msgid "non-cash"
+msgstr "nenovčano"
+
+#: donacije/templates/donacije/print_statement.html
+msgid "%(n)s statement"
+msgid_plural "%(n)s statements"
+msgstr[0] "%(n)s potvrda"
+msgstr[1] "%(n)s potvrde"
+msgstr[2] "%(n)s potvrda"
+
+#: donacije/templates/donacije/reports.html
+msgid "Download Excel"
+msgstr "Preuzmi Excel"
+
+#: donacije/templates/donacije/reports.html
+msgid "Period"
+msgstr "Period"
+
+#: donacije/templates/donacije/reports.html
+msgid "Group by"
+msgstr "Grupiši po"
+
+#: donacije/templates/donacije/reports.html
+msgid "Day"
+msgstr "Dan"
+
+#: donacije/templates/donacije/reports.html
+msgid "No donations in this period."
+msgstr "Nema donacija u ovom periodu."
+
+#: donacije/templates/donacije/review.html
+msgid "Updates from the donor portal"
+msgstr "Promjene s portala za donatore"
+
+#: donacije/templates/donacije/review.html
+msgid "Nothing changes in the records until you approve it."
+msgstr "Ništa se u evidenciji ne mijenja dok ne odobrite."
+
+#: donacije/templates/donacije/review.html
+msgid "Approve and save"
+msgstr "Odobri i sačuvaj"
+
+#: donacije/templates/donacije/review.html
+msgid "Decline"
+msgstr "Odbij"
+
+#: donacije/templates/donacije/review.html
+msgid ""
+"Approving records the life event with the details above. You can fix details"
+" on the person's page afterwards."
+msgstr ""
+"Odobravanjem se upisuje životni događaj s gornjim podacima. Detalje možete "
+"ispraviti kasnije na stranici osobe."
+
+#: donacije/templates/donacije/review.html
+msgid "Nothing here."
+msgstr "Ovdje nema ništa."
+
+#: donacije/templates/donacije/settings.html
+msgid "Go back to the original"
+msgstr "Vrati originalnu"
+
+#: donacije/templates/donacije/settings.html
+msgid "You can use {org_name}, {ein} and {year} in the texts above."
+msgstr "U tekstovima iznad možete koristiti {org_name}, {ein} i {year}."
+
+#: donacije/templates/donacije/settings.html
+msgid "Numbering"
+msgstr "Numeracija"
+
+#: donacije/templates/donacije/settings.html
+msgid "Membership rates"
+msgstr "Iznosi članarine"
+
+#: donacije/templates/donacije/settings.html
+msgid "Signature"
+msgstr "Potpis"
+
+#: donacije/templates/donacije/settings.html
+msgid "none — receipts show a line to sign by hand"
+msgstr "nema — uplatnice imaju liniju za ručni potpis"
+
+#: donacije/templates/donacije/settings.html
+msgid "Add signer"
+msgstr "Dodaj potpisnika"
+
+#: donacije/templates/donacije/settings.html
+msgid "Used"
+msgstr "Korišteno"
+
+#: donacije/templates/donacije/settings.html
+msgid "Sub-fund"
+msgstr "Podfond"
+
+#: donacije/templates/donacije/settings.html
+msgid ""
+"Restricted funds (zekat, vitre, kurban) can only be spent for their purpose;"
+" reports keep them apart. A fund with donations can't be deleted, only made "
+"inactive."
+msgstr ""
+"Namjenski fondovi (zekat, vitre, kurban) troše se samo za svoju namjenu; "
+"izvještaji ih drže odvojeno. Fond s uplatama se ne može obrisati, samo "
+"isključiti."
+
+#: donacije/templates/donacije/settings.html
+msgid ""
+"These Poruke lists fill themselves from donations and people records, and "
+"update after every change. Only people who agreed to texts get messages. "
+"Lists about family details are visible only to users who may see family "
+"details."
+msgstr ""
+"Ove liste u Porukama se pune same iz uplata i evidencije osoba i ažuriraju "
+"se nakon svake promjene. Poruke dobijaju samo oni koji su pristali. Liste s "
+"porodičnim podacima vide samo korisnici koji smiju vidjeti porodične "
+"podatke."
+
+#: donacije/templates/donacije/settings.html
+msgid "List in Poruke"
+msgstr "Lista u Porukama"
+
+#: donacije/templates/donacije/settings.html
+msgid "Rule"
+msgstr "Pravilo"
+
+#: donacije/templates/donacije/settings.html
+msgid "Phones"
+msgstr "Brojevi"
+
+#: donacije/templates/donacije/settings.html
+msgid "private"
+msgstr "privatna"
+
+#: donacije/templates/donacije/settings.html
+msgid "last year"
+msgstr "prošla godina"
+
+#: donacije/templates/donacije/settings.html
+msgid "Delete this list? Messages already sent stay in history."
+msgstr "Obrisati ovu listu? Već poslane poruke ostaju u historiji."
+
+#: donacije/templates/donacije/settings.html
+msgid ""
+"Members paid this year · members not renewed · donors this year · donors "
+"last year"
+msgstr ""
+"Članovi platili ove godine · članovi nisu obnovili · donatori ove godine · "
+"donatori prošle godine"
+
+#: donacije/templates/donacije/settings.html
+msgid "New automatic list"
+msgstr "Nova automatska lista"
+
+#: donacije/templates/donacije/settings.html
+msgid "Fund (for “gave to one fund”)"
+msgstr "Fond (za „dali za jedan fond“)"
+
+#: donacije/templates/donacije/settings.html
+msgid "Create list"
+msgstr "Napravi listu"
+
+#: donacije/templates/donacije/settings.html
+msgid "Update all now"
+msgstr "Ažuriraj sve sada"
+
+#: donacije/templates/donacije/signer_form.html
+msgid "Signer"
+msgstr "Potpisnik"
+
+#: donacije/templates/donacije/signer_form.html
+msgid "Remove the signature picture"
+msgstr "Ukloni sliku potpisa"
+
+#: donacije/templates/donacije/signer_form.html
+msgid ""
+"Sign on white paper, take a photo, crop it close and upload it. It is "
+"printed above the name on receipts and tax statements."
+msgstr ""
+"Potpišite se na bijelom papiru, uslikajte, izrežite usko oko potpisa i "
+"pošaljite. Štampa se iznad imena na uplatnicama i poreznim potvrdama."
+
+#: donacije/templates/donacije/statements.html
+msgid "Tax year"
+msgstr "Porezna godina"
+
+#: donacije/templates/donacije/statements.html
+msgid "Print all that go by mail"
+msgstr "Štampaj sve koje idu poštom"
+
+#: donacije/templates/donacije/statements.html
+msgid "Print selected"
+msgstr "Štampaj odabrane"
+
+#: donacije/templates/donacije/statements.html
+msgid "Select all"
+msgstr "Označi sve"
+
+#: donacije/templates/donacije/statements.html
+msgid "Delivery"
+msgstr "Dostava"
+
+#: donacije/templates/donacije/statements.html
+msgid "No donations from households in this year."
+msgstr "Nema uplata domaćinstava u ovoj godini."
+
+#: donacije/templates/donacije/statements.html
+msgid ""
+"After printing, tick the households and mark them as sent, so you know who "
+"still needs one."
+msgstr ""
+"Nakon štampanja označite domaćinstva i obilježite ih kao poslana, da znate "
+"kome još treba."
+
+#: donacije/templates/donacije/statements.html
+msgid "Mark selected as sent"
+msgstr "Označi izabrane kao poslane"
+
+#: donacije/templates/donacije/statements.html
+msgid "%(n)s households gave %(t)s"
+msgstr "%(n)s domaćinstava uplatilo %(t)s"
+
+#: donacije/templates/donacije/statements.html
+msgid ""
+"%(year)s isn't over yet. Statements for %(year)s are final after December "
+"31; until then they show donations so far."
+msgstr ""
+"%(year)s još nije završena. Potvrde za %(year)s su konačne nakon 31. "
+"decembra; do tada pokazuju dosadašnje uplate."
+
+#: pristup/templates/pristup/no_access.html
+msgid "No access yet"
+msgstr "Još nemate pristup"
+
+#: pristup/templates/pristup/no_access.html
+msgid ""
+"You are signed in as %(name)s, but no part of the app has been opened for "
+"you yet. Ask the administrator to tick the parts you need on your user page."
+msgstr ""
+"Prijavljeni ste kao %(name)s, ali Vam još nijedan dio aplikacije nije "
+"otvoren. Zamolite administratora da na Vašoj korisničkoj stranici označi "
+"dijelove koji Vam trebaju."
+
+#: pristup/templates/pristup/user_form.html
+msgid "New user"
+msgstr "Novi korisnik"
+
+#: pristup/templates/pristup/user_form.html
+msgid "Users and access"
+msgstr "Korisnici i pristup"
+
+#: pristup/templates/pristup/user_form.html
+msgid ""
+"Administrators and Poruke administrators get their parts automatically; the "
+"boxes matter for everyone else."
+msgstr ""
+"Administratori i administratori Poruka dobijaju svoje dijelove automatski; "
+"kvadratići vrijede za sve ostale."
+
+#: pristup/templates/pristup/user_form.html
+msgid "Save user"
+msgstr "Sačuvaj korisnika"
+
+#: pristup/templates/pristup/users.html
+msgid ""
+"Each user sees only the modules and parts you tick. The administrator sees "
+"everything."
+msgstr ""
+"Svaki korisnik vidi samo module i dijelove koje označite. Administrator vidi"
+" sve."
+
+#: pristup/templates/pristup/users.html
+msgid "User"
+msgstr "Korisnik"
+
+#: pristup/templates/pristup/users.html
+msgid "Access"
+msgstr "Pristup"
+
+#: pristup/templates/pristup/users.html
+msgid "Last sign-in"
+msgstr "Zadnja prijava"
+
+#: pristup/templates/pristup/users.html
+msgid "Can't sign in"
+msgstr "Ne može se prijaviti"
+
+#: templates/base.html
+msgid "Messages"
+msgstr "Poruke"
+
+#: templates/base.html
+msgid "Administration"
+msgstr "Administracija"
+
+#: donacije/templates/donacije/household.html
+msgid "Member no."
+msgstr "Broj člana"
+
+#: donacije/models.py
+msgid "Number from the membership application (pristupnica)."
+msgstr "Broj s pristupnice."
+
+#: donacije/models.py
+msgid "People / households (Excel)"
+msgstr "Osobe / domaćinstva (Excel)"
+
+#: donacije/models.py
+msgid "QuickBooks Customer Contact List"
+msgstr "QuickBooks lista kupaca (Customer Contact List)"
+
+#: donacije/views/admin.py
+msgid "The file is too large (max 40 MB)."
+msgstr "Datoteka je prevelika (najviše 40 MB)."
+
+#: donacije/templates/donacije/import_customers.html
+msgid "Cleaned donor list (review file)"
+msgstr "Očišćena lista donatora (datoteka za pregled)"
+
+#: donacije/templates/donacije/import_customers.html
+msgid "Download review file (Excel)"
+msgstr "Preuzmi datoteku za pregled (Excel)"
+
+#: donacije/templates/donacije/import_customers.html
+msgid "Rows are imported exactly as they are in this file."
+msgstr "Redovi se uvoze tačno onako kako su u ovoj datoteci."
+
+#: donacije/templates/donacije/import_customers.html
+msgid ""
+"Each QuickBooks customer becomes one household, named as in QuickBooks, so "
+"donations imported later find it. Names are split into people, addresses, "
+"phones and emails are cleaned, and the Fax column is read as the member "
+"number. Card numbers are never imported."
+msgstr ""
+"Svaki QuickBooks kupac postaje jedno domaćinstvo, s imenom kao u "
+"QuickBooksu, da ga kasnije uvezene uplate pronađu. Imena se razdvajaju na "
+"osobe, adrese, telefoni i emailovi se čiste, a kolona Fax se čita kao broj "
+"člana. Brojevi kartica se nikad ne uvoze."
+
+#: donacije/templates/donacije/import_customers.html
+msgid ""
+"To correct something first: download the review file, fix it in Excel, and "
+"upload that file instead."
+msgstr ""
+"Ako prvo želite nešto ispraviti: preuzmite datoteku za pregled, ispravite je"
+" u Excelu i pošaljite tu datoteku umjesto ove."
+
+#: donacije/templates/donacije/import_customers.html
+msgid "Phone · email · address"
+msgstr "Telefon · email · adresa"
+
+#: donacije/templates/donacije/import_customers.html
+msgid "Things to check"
+msgstr "Za provjeru"
+
+#: donacije/templates/donacije/import_customers.html
+msgid ""
+"None of these stop the import. The full list with names is in the review "
+"file, sheet “Provjeriti”."
+msgstr ""
+"Ništa od ovoga ne zaustavlja uvoz. Cijeli spisak s imenima je u datoteci za "
+"pregled, list „Provjeriti“."
+
+#: donacije/templates/donacije/import_customers.html
+msgid "Examples"
+msgstr "Primjeri"
+
+#: donacije/templates/donacije/import_customers.html
+msgid "First households"
+msgstr "Prva domaćinstva"
+
+#: donacije/templates/donacije/import_customers.html
+msgid "Person 1"
+msgstr "Osoba 1"
+
+#: donacije/templates/donacije/import_customers.html
+msgid "Person 2"
+msgstr "Osoba 2"
+
+#: donacije/templates/donacije/import_customers.html
+msgid ""
+"Also import inactive customers (Active = No) as closed households, so their "
+"old donations have a home"
+msgstr ""
+"Uvezi i neaktivne kupce (Active = No) kao zatvorena domaćinstva, da njihove "
+"stare uplate imaju gdje"
+
+#: donacije/templates/donacije/import_customers.html
+msgid "Save choice"
+msgstr "Sačuvaj izbor"
+
+#: donacije/templates/donacije/import_customers.html
+msgid "%(a)s active · %(b)s inactive"
+msgstr "%(a)s aktivnih · %(b)s neaktivnih"
+
+#: donacije/templates/donacije/import_upload.html
+msgid ""
+"QuickBooks “Customer Contact List” (recognized automatically, also the "
+"cleaned review file), or any table with names, addresses, phones and emails."
+" Existing households are updated, not doubled."
+msgstr ""
+"QuickBooks „Customer Contact List“ (prepoznaje se automatski, kao i očišćena"
+" datoteka za pregled) ili bilo koja tabela s imenima, adresama, telefonima i"
+" emailovima. Postojeća domaćinstva se dopunjuju, ne dupliraju."
+
+#: donacije/templates/donacije/people.html
+msgid "Name, phone, email, H-0123 or #member no."
+msgstr "Ime, telefon, email, H-0123 ili #broj člana"
+
+#: donacije/models.py
+msgid "Receipt series"
+msgstr "Serija uplatnice"
+
+#: donacije/models.py
+msgid ""
+"Prefix of old receipt numbers, e.g. “A-” for QuickBooks invoices before "
+"2017. Empty for new receipts."
+msgstr ""
+"Prefiks starih brojeva uplatnica, npr. „A-“ za QuickBooks fakture prije "
+"2017. Prazno za nove uplatnice."
+
+#: donacije/services/imports.py
+msgid "Row %(r)s: amount is 0 — skipped"
+msgstr "Red %(r)s: iznos je 0 — preskočeno"
+
+#: donacije/views/admin.py
+msgid ""
+"Import stopped: %(e)s. Receipts saved so far stay; press Import again to "
+"continue."
+msgstr ""
+"Uvoz je zaustavljen: %(e)s. Do sada sačuvane uplatnice ostaju; pritisnite "
+"Uvezi ponovo da nastavite."
+
+#: donacije/templates/donacije/import_progress.html
+msgid "Importing…"
+msgstr "Uvoz u toku…"
+
+#: donacije/templates/donacije/import_progress.html
+msgid ""
+"Keep this page open; it continues by itself. If it stops, press the button: "
+"saved receipts are never doubled."
+msgstr ""
+"Ostavite ovu stranicu otvorenu; nastavlja sama. Ako stane, pritisnite dugme:"
+" sačuvane uplatnice se nikad ne dupliraju."
+
+#: donacije/templates/donacije/import_progress.html
+msgid "Continue"
+msgstr "Nastavi"
+
+#: donacije/templates/donacije/import_progress.html
+msgid "%(a)s receipts saved, %(b)s to go."
+msgstr "Sačuvano %(a)s uplatnica, preostalo %(b)s."
+
+#: donacije/models.py
+msgid "Merged into"
+msgstr "Spojeno u"
+
+#: donacije/views/people.py
+msgid ""
+"Moved %(n)s donations and %(p)s people into %(t)s. The old households are "
+"closed and marked “merged”."
+msgstr ""
+"Premješteno %(n)s donacija i %(p)s osoba u %(t)s. Stara domaćinstva su "
+"zatvorena i označena kao „spojeno“."
+
+#: donacije/templates/donacije/household.html
+msgid "Merge into…"
+msgstr "Spoji u…"
+
+#: donacije/templates/donacije/household.html
+msgid "This household was merged into"
+msgstr "Ovo domaćinstvo je spojeno u"
+
+#: donacije/templates/donacije/household.html
+msgid "Its donations are there now."
+msgstr "Njegove donacije su sada tamo."
+
+#: donacije/templates/donacije/merge.html
+msgid "Merge households"
+msgstr "Spajanje domaćinstava"
+
+#: donacije/templates/donacije/merge.html
+msgid ""
+"Donations, people and history move to the household you choose. The old "
+"households stay as closed “merged” records, so future QuickBooks imports "
+"under their names also go to the new household."
+msgstr ""
+"Donacije, osobe i historija prelaze u domaćinstvo koje izaberete. Stara "
+"domaćinstva ostaju kao zatvoreni „spojeni“ zapisi, tako da i budući uvozi iz"
+" QuickBooksa pod tim imenima idu u novo domaćinstvo."
+
+#: donacije/templates/donacije/merge.html
+msgid "Move into"
+msgstr "Premjesti u"
+
+#: donacije/templates/donacije/merge.html
+msgid "H-1067, name or phone"
+msgstr "H-1067, ime ili telefon"
+
+#: donacije/templates/donacije/merge.html
+msgid "No household found. Use its H-code, e.g. H-1067."
+msgstr "Domaćinstvo nije pronađeno. Upišite njegov H-broj, npr. H-1067."
+
+#: donacije/templates/donacije/merge.html
+msgid "Nothing selected. Tick households on the Households page first."
+msgstr ""
+"Ništa nije izabrano. Prvo označite domaćinstva na stranici Domaćinstva."
+
+#: donacije/templates/donacije/merge.html
+msgid "Merge now?"
+msgstr "Spojiti sada?"
+
+#: donacije/templates/donacije/merge.html
+msgid "%(n)s donations now"
+msgstr "sada ima %(n)s donacija"
+
+#: donacije/templates/donacije/merge.html
+msgid "%(n)s household to merge"
+msgid_plural "%(n)s households to merge"
+msgstr[0] "%(n)s domaćinstvo za spajanje"
+msgstr[1] "%(n)s domaćinstva za spajanje"
+msgstr[2] "%(n)s domaćinstava za spajanje"
+
+#: donacije/templates/donacije/merge.html
+msgid "Move %(n)s donations into %(name)s"
+msgstr "Premjesti %(n)s donacija u %(name)s"
+
+#: donacije/templates/donacije/people.html
+msgid "Cards and numbers (not families)"
+msgstr "Kartice i brojevi (nisu porodice)"
+
+#: donacije/templates/donacije/people.html
+msgid "Tick households to move their donations into another household."
+msgstr ""
+"Označite domaćinstva čije donacije želite premjestiti u drugo domaćinstvo."
+
+#: donacije/templates/donacije/people.html
+msgid "Merge selected…"
+msgstr "Spoji izabrana…"
+
+#: donacije/templates/donacije/people.html
+msgid "merged"
+msgstr "spojeno"
+
+#: donacije/views/donations.py
+msgid "Write why the receipt is deleted."
+msgstr "Napišite zašto se uplatnica briše."
+
+#: donacije/views/donations.py
+msgid "Receipt #%(n)s was deleted. Its details are kept in the activity log."
+msgstr ""
+"Uplatnica br. %(n)s je obrisana. Njeni podaci ostaju zapisani u spisku "
+"obrisanih."
+
+#: donacije/views/portal.py
+msgid "Enter your last name."
+msgstr "Upišite svoje prezime."
+
+#: donacije/templates/donacije/all.html
+msgid "Deleted receipts"
+msgstr "Obrisane uplatnice"
+
+#: donacije/templates/donacije/deleted.html
+msgid "What each deleted receipt held, who deleted it and why."
+msgstr "Šta je bilo na svakoj obrisanoj uplatnici, ko ju je obrisao i zašto."
+
+#: donacije/templates/donacije/deleted.html
+msgid "Deleted"
+msgstr "Obrisano"
+
+#: donacije/templates/donacije/deleted.html
+msgid "Details"
+msgstr "Detalji"
+
+#: donacije/templates/donacije/deleted.html
+msgid "No receipts have been deleted."
+msgstr "Nijedna uplatnica nije obrisana."
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Delete this receipt"
+msgstr "Obriši ovu uplatnicu"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid ""
+"Only for mistakes such as a test entry or a duplicate. The receipt "
+"disappears from every list, report and tax statement; its details stay in "
+"the activity log. Use “Void” for bounced checks, so the receipt stays "
+"visible."
+msgstr ""
+"Samo za greške, npr. probni unos ili duplikat. Uplatnica nestaje sa svih "
+"spiskova, izvještaja i poreznih potvrda; njeni podaci ostaju u spisku "
+"obrisanih. Za vraćene čekove koristite „Poništi“, da uplatnica ostane "
+"vidljiva."
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Delete this receipt for good? This can't be undone."
+msgstr "Trajno obrisati ovu uplatnicu? Ovo se ne može vratiti."
+
+#: donacije/templates/donacije/donation_detail.html
+msgid "Delete receipt"
+msgstr "Obriši uplatnicu"
+
+#: donacije/templates/donacije/portal/code.html
+msgid ""
+"If the last name and %(phone)s match our records, a text with a 6-digit code"
+" is on its way."
+msgstr ""
+"Ako prezime i broj %(phone)s odgovaraju našoj evidenciji, SMS s kodom od 6 "
+"cifara je na putu."
+
+#: donacije/templates/donacije/portal/start.html
+msgid "Your last name"
+msgstr "Vaše prezime"
+
+#: donacije/templates/donacije/portal/start.html
+msgid ""
+"No code? Check that the last name and number are the ones the džemat has, or"
+" call the office"
+msgstr ""
+"Kod nije stigao? Provjerite da su prezime i broj isti kao u evidenciji "
+"džemata ili nazovite kancelariju"
+
+#: templates/base.html
+msgid "Community portal"
+msgstr "Džematski portal"
+
+#: donacije/models.py
+msgid "New members this year (didn't pay last year)"
+msgstr "Novi članovi ove godine (nisu platili prošle)"
+
+#: donacije/services/autolists.py
+msgid "New members %(y)s"
+msgstr "Novi članovi %(y)s"
+
+#: donacije/templates/donacije/_trends.html
+msgid "Last 12 months"
+msgstr "Zadnjih 12 mjeseci"
+
+#: donacije/templates/donacije/_trends.html
+msgid "Donations per month, last 12 months"
+msgstr "Donacije po mjesecima, zadnjih 12 mjeseci"
+
+#: donacije/templates/donacije/_trends.html
+msgid "Membership renewals"
+msgstr "Obnova članarine"
+
+#: donacije/templates/donacije/_trends.html
+msgid "Phones w/ consent"
+msgstr "Brojevi sa saglasnošću"
+
+#: donacije/templates/donacije/_trends.html
+msgid "View"
+msgstr "Pogledaj"
+
+#: donacije/templates/donacije/_trends.html
+msgid "Text reminder"
+msgstr "Pošalji podsjetnik"
+
+#: donacije/templates/donacije/_trends.html
+msgid "Text welcome"
+msgstr "Pošalji dobrodošlicu"
+
+#: donacije/templates/donacije/_trends.html
+msgid ""
+"The buttons open a new message to the matching automatic list; only phones "
+"that agreed to texts receive it."
+msgstr ""
+"Dugmad otvaraju novu poruku za odgovarajuću automatsku listu; poruku "
+"dobijaju samo brojevi koji su pristali na SMS."
+
+#: donacije/templates/donacije/_trends.html
+msgid "Paid %(a)s, <b>not yet %(b)s</b>"
+msgstr "Platili %(a)s, <b>još ne %(b)s</b>"
+
+#: donacije/templates/donacije/_trends.html
+msgid "New members in %(y)s"
+msgstr "Novi članovi u %(y)s"
+
+#: donacije/templates/donacije/_trends.html
+msgid "Paid %(y)s"
+msgstr "Platili %(y)s"
+
+#: donacije/templates/donacije/members.html
+msgid "New this year"
+msgstr "Novi ove godine"
+
+#: donacije/templates/donacije/statements.html
+msgid "Find a person"
+msgstr "Pronađi osobu"
+
+#: donacije/templates/donacije/statements.html
+msgid "Nobody found who gave in this year."
+msgstr "Nije pronađen niko ko je uplatio ove godine."
+
+#: donacije/templates/donacije/reports.html
+msgid "Until"
+msgstr "Do"
+
+#: donacije/templates/donacije/overview.html
+msgid "Yesterday"
+msgstr "Jučer"
+
+#: donacije/views/donations.py
+msgid "This week"
+msgstr "Ova sedmica"
+
+#: donacije/views/donations.py
+msgid "Whole year"
+msgstr "Cijela godina"
+
+#: donacije/templates/donacije/overview.html
+msgid "Full report"
+msgstr "Cijeli izvještaj"
+
+#: donacije/views/reports.py
+#, python-format
+msgid "Statement (PDF) emailed to %(to)s."
+msgstr "Potvrda (PDF) poslana na %(to)s."
+
+#: donacije/views/reports.py
+#, python-format
+msgid "The email could not be sent: %(e)s"
+msgstr "Email nije poslan: %(e)s"
+
+#: donacije/views/reports.py
+#, python-format
+msgid "%(h)s has no email address."
+msgstr "%(h)s nema email adresu."
+
+#: donacije/views/reports.py
+#, python-format
+msgid "%(h)s has no donations in %(y)s."
+msgstr "%(h)s nema donacija u %(y)s."
+
+#: donacije/templates/donacije/print_statement.html
+msgid "Download PDF"
+msgstr "Preuzmi PDF"
+
+#: donacije/templates/donacije/statements.html
+msgid "Email PDF"
+msgstr "Pošalji PDF"
+
+#: donacije/templates/donacije/statements.html
+msgid ""
+"Email opens your email program with the statement as text. To send the "
+"statement as a PDF attachment straight from here, set up email for the site "
+"(EMAIL_HOST and the other email settings on Render)."
+msgstr ""
+"Email otvara Vaš email program s potvrdom kao tekstom. Da biste potvrdu "
+"slali kao PDF prilog direktno odavde, podesite email za stranicu (EMAIL_HOST"
+" i ostale email postavke na Renderu)."
+
+#: donacije/templates/donacije/statements.html
+msgid "Email the statement (PDF) to"
+msgstr "Poslati potvrdu (PDF) na"
+
+#: donacije/templates/donacije/statements.html
+msgid "Stopped"
+msgstr "Zaustavljeno"
+
+#: donacije/views/reports.py
+msgid "Email isn't set up for the site yet."
+msgstr "Email za stranicu još nije podešen."
+
+#: donacije/views/reports.py
+msgid "Type an email address for the test."
+msgstr "Upišite email adresu za test."
+
+#: donacije/views/reports.py
+msgid "Stopped. Statements already sent stay sent."
+msgstr "Zaustavljeno. Već poslane potvrde ostaju poslane."
+
+#: donacije/views/reports.py
+#, python-format
+msgid "Emailing %(n)s statements in the background. You can leave this page."
+msgstr "Šalje se %(n)s potvrda u pozadini. Možete napustiti ovu stranicu."
+
+#: donacije/views/reports.py
+msgid "Statements for this year are already being emailed."
+msgstr "Potvrde za ovu godinu se već šalju."
+
+#: donacije/views/reports.py
+msgid "Nobody left to email for this year."
+msgstr "Za ovu godinu nema više kome poslati."
+
+#: donacije/views/reports.py
+#, python-format
+msgid ""
+"Test email sent to %(to)s (via %(how)s). Check the inbox and the spam "
+"folder."
+msgstr ""
+"Test email poslan na %(to)s (preko %(how)s). Provjerite inbox i spam folder."
+
+#: donacije/templates/donacije/statements.html
+msgid "Email statements to everyone"
+msgstr "Pošalji potvrde svima emailom"
+
+#: donacije/templates/donacije/statements.html
+msgid "Stop sending? Statements already sent stay sent."
+msgstr "Zaustaviti slanje? Već poslane potvrde ostaju poslane."
+
+#: donacije/templates/donacije/statements.html
+msgid "Stop"
+msgstr "Zaustavi"
+
+#: donacije/templates/donacije/statements.html
+msgid "Email all"
+msgstr "Pošalji svima"
+
+#: donacije/templates/donacije/statements.html
+msgid "Also send again to those who already got one"
+msgstr "Pošalji ponovo i onima koji su je već dobili"
+
+#: donacije/templates/donacije/statements.html
+msgid ""
+"Email isn't set up for the site yet (EMAIL_HOST and the other email settings"
+" on Render)."
+msgstr ""
+"Email za stranicu još nije podešen (EMAIL_HOST i ostale email postavke na "
+"Renderu)."
+
+#: donacije/templates/donacije/statements.html
+msgid "Sends from"
+msgstr "Šalje sa"
+
+#: donacije/templates/donacije/statements.html
+msgid "Test address"
+msgstr "Adresa za test"
+
+#: donacije/templates/donacije/statements.html
+msgid "your@email"
+msgstr "vas@email"
+
+#: donacije/templates/donacije/statements.html
+msgid "Send test email"
+msgstr "Pošalji test email"
+
+#: donacije/templates/donacije/statements.html
+msgid "Sending in the background"
+msgstr "Šalje se u pozadini"
+
+#: donacije/templates/donacije/statements.html
+msgid "Finished"
+msgstr "Završeno"
+
+#: donacije/templates/donacije/statements.html
+msgid "sent"
+msgstr "poslano"
+
+#: donacije/templates/donacije/statements.html
+msgid "waiting"
+msgstr "čeka"
+
+#: donacije/templates/donacije/statements.html
+msgid "failed"
+msgstr "neuspjelo"
+
+#: donacije/templates/donacije/statements.html
+msgid "skipped"
+msgstr "preskočeno"
+
+#: donacije/templates/donacije/statements.html
+msgid "Not sent"
+msgstr "Nije poslano"
+
+#: donacije/templates/donacije/statements.html
+msgid "no email address"
+msgstr "nema email adresu"
+
+#: donacije/templates/donacije/statements.html
+msgid "no donations"
+msgstr "nema donacija"
+
+#: donacije/templates/donacije/statements.html
+msgid "Email the tax statement (PDF) to"
+msgstr "Poslati poreznu potvrdu (PDF) na"
+
+#: donacije/templates/donacije/statements.html
+msgid "households? It runs in the background; you can leave this page."
+msgstr "domaćinstava? Šalje se u pozadini; možete napustiti ovu stranicu."
+
+#: donacije/templates/donacije/statements.html
+msgid ""
+"The year is not over yet, so the statements only show donations so far."
+msgstr ""
+"Godina još nije završena, pa potvrde pokazuju samo dosadašnje donacije."
+
+#: donacije/templates/donacije/statements.html
+#, python-format
+msgid "%(n)s already got theirs by email."
+msgstr "%(n)s je već dobilo emailom."
+
+#: donacije/templates/donacije/statements.html
+#, python-format
+msgid "%(n)s household that gave in %(year)s has an email address."
+msgid_plural "%(n)s households that gave in %(year)s have an email address."
+msgstr[0] "%(n)s domaćinstvo koje je uplaćivalo u %(year)s ima email adresu."
+msgstr[1] ""
+"%(n)s domaćinstva koja su uplaćivala u %(year)s imaju email adresu."
+msgstr[2] ""
+"%(n)s domaćinstava koja su uplaćivala u %(year)s imaju email adresu."
+
+#: donacije/templates/donacije/email_check.html
+msgid "Check email connection"
+msgstr "Provjeri email vezu"
+
+#: donacije/templates/donacije/email_check.html
+msgid ""
+"Goes through each step of connecting to the mail server and shows where it "
+"stops. The password is never shown."
+msgstr ""
+"Prolazi kroz svaki korak povezivanja s mail serverom i pokazuje gdje zapne. "
+"Lozinka se nikad ne prikazuje."
+
+#: donacije/templates/donacije/email_check.html
+msgid "Run again"
+msgstr "Ponovi provjeru"
+
+#: donacije/templates/donacije/email_check.html
+msgid "Copy this table if you need help; it has no password in it."
+msgstr "Kopirajte ovu tabelu ako trebate pomoć; u njoj nema lozinke."
+
+#: donacije/views/people.py
+#, python-format
+msgid "%(name)s is now “%(role)s”."
+msgstr "%(name)s je sada „%(role)s“."
+
+#: donacije/views/people.py
+#, python-format
+msgid "%(name)s is now “Other”; change it if needed."
+msgstr "%(name)s je sada „Ostalo“; promijenite ako treba."
+
+#: donacije/templates/donacije/merge.html
+msgid "Already there – the two records are combined"
+msgstr "Već je tamo – dva zapisa se spajaju"
+
+#: donacije/templates/donacije/merge.html
+msgid "Role in the new household"
+msgstr "Uloga u novom domaćinstvu"
+
+#: donacije/models.py
+msgid "Grandparent"
+msgstr "Djed / nana"
+
+#: donacije/models.py
+msgid "BIC Mekteb students and parents"
+msgstr "BIC Mekteb – učenici i roditelji"
+
+#: donacije/views/admin.py
+#, python-format
+msgid ""
+"Done: %(k)s children added, %(p)s parents added, %(c)s contact details and "
+"%(a)s addresses updated, %(n)s new households."
+msgstr ""
+"Gotovo: dodano %(k)s djece i %(p)s roditelja, ažurirano %(c)s kontakt "
+"podataka i %(a)s adresa, %(n)s novih domaćinstava."
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "Children from Mekteb"
+msgstr "Djeca iz Mekteba"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid ""
+"Families from the Mekteb export, matched to households by a parent's phone, "
+"email or name. Tick what should change; nothing is saved until you press the"
+" button. Health notes and other Mekteb notes are not brought over."
+msgstr ""
+"Porodice iz izvoza Mekteba, povezane s domaćinstvima preko telefona, emaila "
+"ili imena roditelja. Označite šta treba promijeniti; ništa se ne snima dok "
+"ne pritisnete dugme. Zdravstvene i ostale napomene iz Mekteba se ne prenose."
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "Families"
+msgstr "Porodice"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "children"
+msgstr "djece"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "Matched"
+msgstr "Povezano"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "Check the match"
+msgstr "Provjerite"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "found by name only"
+msgstr "pronađeno samo po imenu"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "No household found"
+msgstr "Domaćinstvo nije pronađeno"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "Matched families"
+msgstr "Povezane porodice"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "children to add"
+msgstr "djece za dodati"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "parents to add"
+msgstr "roditelja za dodati"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "phones/emails"
+msgstr "telefona/emailova"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "addresses"
+msgstr "adresa"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "check: found by name"
+msgstr "provjerite: po imenu"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "same phone"
+msgstr "isti telefon"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "same email"
+msgstr "isti email"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "Add child"
+msgstr "Dodaj dijete"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "Add parent"
+msgstr "Dodaj roditelja"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "old one kept as second phone"
+msgstr "stari ostaje kao drugi telefon"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "Nothing to change for matched families."
+msgstr "Za povezane porodice nema promjena."
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid ""
+"No parent's phone, email or name is in the portal. Tick a family to create a"
+" new household for it, or find it yourself and add the children there."
+msgstr ""
+"Telefon, email ni ime roditelja nisu u portalu. Označite porodicu da "
+"napravite novo domaćinstvo, ili je sami pronađite i tamo dodajte djecu."
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "Save the ticked changes?"
+msgstr "Snimiti označene promjene?"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "Save ticked changes"
+msgstr "Snimi označene promjene"
+
+#: donacije/templates/donacije/import_mekteb.html
+msgid "Untick all"
+msgstr "Odznači sve"
+
+#: donacije/templates/donacije/import_mekteb.html
+#, python-format
+msgid "%(n)s already up to date"
+msgstr "%(n)s već ažurno"
+
+#: donacije/templates/donacije/import_upload.html
+msgid ""
+"Mekteb: export the students in BIC Mekteb (Učenici → Izvoz u Excel, "
+"administrator) and upload that file here. It is recognized automatically; "
+"children are added to their parents' households."
+msgstr ""
+"Mekteb: u BIC Mektebu izvezite učenike (Učenici → Izvoz u Excel, "
+"administrator) i tu datoteku učitajte ovdje. Prepoznaje se automatski; djeca"
+" se dodaju u domaćinstva roditelja."
+
+#: donacije/views/admin.py
+#, python-format
+msgid ""
+"Deleted %(n)s receipts from the import “%(f)s”. To bring the receipts back "
+"correctly, import the file again."
+msgstr ""
+"Obrisano %(n)s uplatnica iz uvoza „%(f)s“. Da biste ih vratili ispravno, "
+"ponovo uvezite datoteku."
+
+#: donacije/templates/donacije/import_undo.html
+msgid "Undo import"
+msgstr "Poništi uvoz"
+
+#: donacije/templates/donacije/import_undo.html
+msgid "Receipts from this import on the site"
+msgstr "Uplatnice iz ovog uvoza na stranici"
+
+#: donacije/templates/donacije/import_undo.html
+msgid "Dates"
+msgstr "Datumi"
+
+#: donacije/templates/donacije/import_undo.html
+msgid "First receipts of this import"
+msgstr "Prve uplatnice iz ovog uvoza"
+
+#: donacije/templates/donacije/import_undo.html
+msgid "Delete these receipts"
+msgstr "Obriši ove uplatnice"
+
+#: donacije/templates/donacije/import_undo.html
+msgid "Delete the receipts from this import?"
+msgstr "Obrisati uplatnice iz ovog uvoza?"
+
+#: donacije/templates/donacije/import_undo.html
+msgid "No receipts from this import are on the site."
+msgstr "Na stranici nema uplatnica iz ovog uvoza."
+
+#: donacije/templates/donacije/import_undo.html
+#, python-format
+msgid ""
+"All %(n)s receipts this import created are deleted, with their lines, "
+"including any you changed since. Households are kept. Every deletion is "
+"written to the activity log. Afterwards import the correct file again: "
+"receipts that are already on the site are skipped, only the missing ones are"
+" added."
+msgstr ""
+"Briše se svih %(n)s uplatnica koje je napravio ovaj uvoz, sa stavkama, "
+"uključujući i one koje ste u međuvremenu mijenjali. Domaćinstva ostaju. "
+"Svako brisanje se upisuje u dnevnik aktivnosti. Nakon toga ponovo uvezite "
+"ispravnu datoteku: uplatnice koje su već na stranici se preskaču, dodaju se "
+"samo one koje nedostaju."
+
+#: donacije/templates/donacije/import_undo.html
+#, python-format
+msgid "Yes, delete the %(n)s receipts from this import"
+msgstr "Da, obriši %(n)s uplatnica iz ovog uvoza"
+
+#: donacije/templates/donacije/import_upload.html
+msgid "Receipts on the site"
+msgstr "Uplatnice na stranici"
+
+#: donacije/templates/donacije/import_upload.html
+msgid "undone"
+msgstr "poništeno"
+
+#: donacije/templates/donacije/import_upload.html
+msgid "Undo…"
+msgstr "Poništi…"
+
+#: donacije/views/people.py
+#, python-format
+msgid ""
+"%(dup)s was merged into %(keep)s: %(d)s donations, %(e)s life events and "
+"%(h)s households moved."
+msgstr ""
+"%(dup)s je spojen/a u %(keep)s: premješteno donacija %(d)s, životnih "
+"događaja %(e)s, domaćinstava %(h)s."
+
+#: donacije/views/people.py
+#, python-format
+msgid ""
+"%(h)s now has nobody in it. If it was the same family, merge it into the "
+"other household."
+msgstr ""
+"%(h)s sada nema nikoga. Ako je to ista porodica, spojite ga u drugo "
+"domaćinstvo."
+
+#: donacije/templates/donacije/person.html
+msgid "Duplicate? Merge…"
+msgstr "Duplikat? Spoji…"
+
+#: donacije/templates/donacije/person_merge.html
+msgid "Merge duplicate person"
+msgstr "Spoji duplu osobu"
+
+#: donacije/templates/donacije/person_merge.html
+msgid ""
+"When the same person is in the records twice, merge the two: everything "
+"moves to the one you keep, and the other record is deleted."
+msgstr ""
+"Kad je ista osoba upisana dvaput, spojite ta dva zapisa: sve prelazi na "
+"zapis koji zadržavate, a drugi se briše."
+
+#: donacije/templates/donacije/person_merge.html
+msgid "Name, phone or P-number"
+msgstr "Ime, telefon ili P-broj"
+
+#: donacije/templates/donacije/person_merge.html
+msgid "This is the same person"
+msgstr "Ovo je ista osoba"
+
+#: donacije/templates/donacije/person_merge.html
+msgid "Nobody found."
+msgstr "Nije pronađen niko."
+
+#: donacije/templates/donacije/person_merge.html
+msgid "Keep"
+msgstr "Zadrži"
+
+#: donacije/templates/donacije/person_merge.html
+msgid "keep this one"
+msgstr "zadrži ovaj"
+
+#: donacije/templates/donacije/person_merge.html
+msgid ""
+"Added to the kept record where there is room (empty phone/email or second "
+"phone/email):"
+msgstr ""
+"Dodaje se na zadržani zapis gdje ima mjesta (prazan telefon/email ili drugi "
+"telefon/email):"
+
+#: donacije/templates/donacije/person_merge.html
+msgid ""
+"Empty details on the kept record (birth date, education, work, notes…) are "
+"filled from the other one."
+msgstr ""
+"Prazni podaci na zadržanom zapisu (datum rođenja, obrazovanje, posao, "
+"napomene…) popunjavaju se iz drugog."
+
+#: donacije/templates/donacije/person_merge.html
+msgid ""
+"as an earlier household, because the kept record already lives elsewhere"
+msgstr "kao ranije domaćinstvo, jer zadržani zapis već živi drugdje"
+
+#: donacije/templates/donacije/person_merge.html
+msgid "Merge the two records? This cannot be undone."
+msgstr "Spojiti ova dva zapisa? Ovo se ne može poništiti."
+
+#: donacije/templates/donacije/person_merge.html
+msgid "Merge"
+msgstr "Spoji"
+
+#: donacije/templates/donacije/person_merge.html
+msgid "Pick someone else"
+msgstr "Izaberi nekog drugog"
+
+#: donacije/templates/donacije/person_merge.html
+#, python-format
+msgid "Find the other record of %(n)s (%(c)s)"
+msgstr "Pronađite drugi zapis za %(n)s (%(c)s)"
+
+#: donacije/templates/donacije/person_merge.html
+#, python-format
+msgid "%(d)s (%(dc)s) is merged into %(k)s (%(kc)s)"
+msgstr "%(d)s (%(dc)s) se spaja u %(k)s (%(kc)s)"
+
+#: donacije/templates/donacije/person_merge.html
+#, python-format
+msgid "%(n)s donation moves"
+msgid_plural "%(n)s donations move"
+msgstr[0] "%(n)s donacija prelazi"
+msgstr[1] "%(n)s donacije prelaze"
+msgstr[2] "%(n)s donacija prelazi"
+
+#: donacije/templates/donacije/person_merge.html
+#, python-format
+msgid "%(n)s life event"
+msgid_plural "%(n)s life events"
+msgstr[0] "%(n)s životni događaj"
+msgstr[1] "%(n)s životna događaja"
+msgstr[2] "%(n)s životnih događaja"
+
+#: donacije/templates/donacije/person_merge.html
+#, python-format
+msgid "%(n)s family tie"
+msgid_plural "%(n)s family ties"
+msgstr[0] "%(n)s porodična veza"
+msgstr[1] "%(n)s porodične veze"
+msgstr[2] "%(n)s porodičnih veza"
+
+#: donacije/templates/donacije/person_merge.html
+#, python-format
+msgid "Household %(h)s (%(c)s) moves to the kept record"
+msgstr "Domaćinstvo %(h)s (%(c)s) prelazi na zadržani zapis"
+
+#: donacije/templates/donacije/person_merge.html
+#, python-format
+msgid "%(c)s is then deleted."
+msgstr "%(c)s se zatim briše."
+
+#: donacije/models.py
+msgid "the head"
+msgstr "nosioca"
+
+#: donacije/models.py
+msgid "the spouse"
+msgstr "supružnika"
+
+#: donacije/templates/donacije/household.html
+msgid "parent of"
+msgstr "roditelj od"
+
+#: donacije/templates/donacije/statements.html
+msgid ""
+"Email downloads the statement as a PDF and opens your email program (Mail on"
+" a Mac) with the address, subject and letter filled in. Drag the PDF from "
+"Downloads into the email and press Send."
+msgstr ""
+"Email preuzme potvrdu kao PDF i otvori Vaš email program (Mail na Macu) s "
+"upisanom adresom, naslovom i pismom. Prevucite PDF iz Downloads u email i "
+"pritisnite Pošalji."
+
+#: kalendar/templates/kalendar/_nav.html
+msgid "Calendar"
+msgstr "Kalendar"
+
+#: kalendar/models.py
+msgid "Starts"
+msgstr "Počinje"
+
+#: kalendar/models.py
+msgid "Last day"
+msgstr "Zadnji dan"
+
+#: kalendar/models.py
+msgid "Ends"
+msgstr "Završava"
+
+#: kalendar/models.py
+msgid "Place"
+msgstr "Mjesto"
+
+#: kalendar/templates/kalendar/event.html
+msgid "Task"
+msgstr "Zadatak"
+
+#: kalendar/models.py
+msgid "Community"
+msgstr "Džemat"
+
+#: kalendar/models.py
+msgid "Religious"
+msgstr "Vjerski"
+
+#: kalendar/models.py
+msgid "Mekteb / school"
+msgstr "Mekteb / škola"
+
+#: kalendar/models.py
+msgid "Youth"
+msgstr "Omladina"
+
+#: kalendar/models.py
+msgid "Meeting"
+msgstr "Sastanak"
+
+#: kalendar/models.py
+msgid "Funeral (dženaza)"
+msgstr "Dženaza"
+
+#: kalendar/models.py
+msgid "Fundraiser"
+msgstr "Prikupljanje sredstava"
+
+#: kalendar/models.py
+msgid "Only for events that last several days."
+msgstr "Samo za događaje koji traju više dana."
+
+#: kalendar/models.py
+msgid "In charge"
+msgstr "Zadužen/a"
+
+#: kalendar/models.py
+msgid "Helps"
+msgstr "Pomaže"
+
+#: kalendar/models.py
+msgid "Takes part"
+msgstr "Učestvuje"
+
+#: kalendar/views.py
+msgid "January"
+msgstr "Januar"
+
+#: kalendar/views.py
+msgid "February"
+msgstr "Februar"
+
+#: kalendar/views.py
+msgid "March"
+msgstr "Mart"
+
+#: kalendar/views.py
+msgid "April"
+msgstr "April"
+
+#: kalendar/views.py
+msgid "May"
+msgstr "Maj"
+
+#: kalendar/views.py
+msgid "June"
+msgstr "Juni"
+
+#: kalendar/views.py
+msgid "July"
+msgstr "Juli"
+
+#: kalendar/views.py
+msgid "August"
+msgstr "August"
+
+#: kalendar/views.py
+msgid "September"
+msgstr "Septembar"
+
+#: kalendar/views.py
+msgid "October"
+msgstr "Oktobar"
+
+#: kalendar/views.py
+msgid "November"
+msgstr "Novembar"
+
+#: kalendar/views.py
+msgid "December"
+msgstr "Decembar"
+
+#: kalendar/views.py
+msgid "Mon"
+msgstr "Pon"
+
+#: kalendar/views.py
+msgid "Tue"
+msgstr "Uto"
+
+#: kalendar/views.py
+msgid "Wed"
+msgstr "Sri"
+
+#: kalendar/views.py
+msgid "Thu"
+msgstr "Čet"
+
+#: kalendar/views.py
+msgid "Fri"
+msgstr "Pet"
+
+#: kalendar/views.py
+msgid "Sat"
+msgstr "Sub"
+
+#: kalendar/views.py
+msgid "Sun"
+msgstr "Ned"
+
+#: kalendar/views.py
+msgid "Event deleted."
+msgstr "Događaj obrisan."
+
+#: kalendar/views.py
+msgid "Choose the date for the copy."
+msgstr "Izaberite datum za kopiju."
+
+#: kalendar/views.py
+#, python-format
+msgid "Copied to %(d)s."
+msgstr "Kopirano na %(d)s."
+
+#: kalendar/views.py
+#, python-format
+msgid "%(n)s removed from the event."
+msgstr "%(n)s uklonjen/a s događaja."
+
+#: kalendar/views.py
+msgid "The last day can't be before the first day."
+msgstr "Zadnji dan ne može biti prije prvog dana."
+
+#: kalendar/views.py
+msgid "Saved. Now add the people for this event."
+msgstr "Snimljeno. Sada dodajte osobe za ovaj događaj."
+
+#: kalendar/views.py
+msgid "Pick a person from the list or type a name."
+msgstr "Izaberite osobu sa spiska ili upišite ime."
+
+#: kalendar/views.py
+#, python-format
+msgid "%(n)s added."
+msgstr "%(n)s dodan/a."
+
+#: kalendar/views.py
+#, python-format
+msgid "%(n)s updated."
+msgstr "%(n)s ažuriran/a."
+
+#: pristup/perms.py
+msgid "See the calendar of events"
+msgstr "Vidi kalendar događaja"
+
+#: pristup/perms.py
+msgid "Add and change events and the people on them"
+msgstr "Dodaje i mijenja događaje i osobe na njima"
+
+#: kalendar/templates/kalendar/_nav.html
+msgid "Events"
+msgstr "Događaji"
+
+#: kalendar/templates/kalendar/_person_events.html
+msgid "Earlier"
+msgstr "Ranije"
+
+#: kalendar/templates/kalendar/event.html
+msgid "not in the records"
+msgstr "nije u evidenciji"
+
+#: kalendar/templates/kalendar/event.html
+msgid "Remove from this event?"
+msgstr "Ukloniti s ovog događaja?"
+
+#: kalendar/templates/kalendar/event.html
+msgid "Nobody assigned yet."
+msgstr "Još niko nije dodan."
+
+#: kalendar/templates/kalendar/event.html
+msgid "Add a person"
+msgstr "Dodaj osobu"
+
+#: kalendar/templates/kalendar/event.html
+msgid "Type a name – pick from the records, or keep what you typed"
+msgstr "Upišite ime – izaberite iz evidencije ili ostavite upisano"
+
+#: kalendar/templates/kalendar/event.html
+msgid "only for someone not in the records"
+msgstr "samo za nekoga ko nije u evidenciji"
+
+#: kalendar/templates/kalendar/event.html
+msgid "e.g. food, parking, cleaning, speaker"
+msgstr "npr. hrana, parking, čišćenje, predavač"
+
+#: kalendar/templates/kalendar/event.html
+msgid "No details yet."
+msgstr "Još nema detalja."
+
+#: kalendar/templates/kalendar/event.html
+msgid "Added"
+msgstr "Dodano"
+
+#: kalendar/templates/kalendar/event.html
+msgid "Copy to another day"
+msgstr "Kopiraj na drugi dan"
+
+#: kalendar/templates/kalendar/event.html
+msgid ""
+"For events that repeat (classes, monthly meetings): the copy keeps the "
+"details and the people."
+msgstr ""
+"Za događaje koji se ponavljaju (časovi, mjesečni sastanci): kopija zadržava "
+"detalje i osobe."
+
+#: kalendar/templates/kalendar/event.html
+msgid "Copy"
+msgstr "Kopiraj"
+
+#: kalendar/templates/kalendar/event.html
+msgid "Delete this event?"
+msgstr "Obrisati ovaj događaj?"
+
+#: kalendar/templates/kalendar/event.html
+msgid "Delete event"
+msgstr "Obriši događaj"
+
+#: kalendar/templates/kalendar/event.html
+msgid "from the records"
+msgstr "iz evidencije"
+
+#: kalendar/templates/kalendar/event_form.html
+msgid "New event"
+msgstr "Novi događaj"
+
+#: kalendar/templates/kalendar/event_form.html
+msgid "Edit event"
+msgstr "Uredi događaj"
+
+#: kalendar/templates/kalendar/month.html
+msgid ""
+"Events of the džemat. Click a day to add an event, click an event to see its"
+" details and people."
+msgstr ""
+"Događaji džemata. Kliknite na dan da dodate događaj, a na događaj da vidite "
+"detalje i osobe."
+
+#: kalendar/templates/kalendar/month.html
+msgid "Previous month"
+msgstr "Prethodni mjesec"
+
+#: kalendar/templates/kalendar/month.html
+msgid "Next month"
+msgstr "Sljedeći mjesec"
+
+#: kalendar/templates/kalendar/month.html
+msgid "New event on this day"
+msgstr "Novi događaj ovog dana"
+
+#: kalendar/templates/kalendar/month.html
+msgid "Coming up"
+msgstr "Uskoro"
+
+#: kalendar/templates/kalendar/month.html
+msgid "Nothing planned yet."
+msgstr "Još ništa nije planirano."
+
+#: kalendar/templates/kalendar/month.html
+#, python-format
+msgid "%(n)s person"
+msgid_plural "%(n)s people"
+msgstr[0] "%(n)s osoba"
+msgstr[1] "%(n)s osobe"
+msgstr[2] "%(n)s osoba"
+
+#: kalendar/models.py
+msgid "Event name"
+msgstr "Naziv događaja"
+
+#: donacije/templates/donacije/donation_detail.html
+msgid ""
+"Downloads the PDF and opens your email program; drag the PDF into the email."
+msgstr "Preuzme PDF i otvori Vaš email program; prevucite PDF u email."
+
+#: templates/registration/login.html
+msgid ""
+"Announcements and janaza notices, donations and tax statements, members and "
+"events of the džemat – all in one place."
+msgstr ""
+"Obavještenja i dženaze, donacije i porezne potvrde, članstvo i događaji "
+"džemata – sve na jednom mjestu."
+
+#: templates/registration/login.html
+msgid ""
+"For the board, staff and volunteers: enter the username and password you got"
+" from the administrator."
+msgstr ""
+"Za upravu, osoblje i volontere: upišite korisničko ime i lozinku koje ste "
+"dobili od administratora."
+
+#: templates/registration/login.html
+msgid ""
+"Donors sign in on the Donor portal with their last name and phone number."
+msgstr ""
+"Donatori se prijavljuju na Donatorskom portalu prezimenom i brojem telefona."
+
+#: donacije/views/reports.py
+msgid "Cash and checks match the receipts."
+msgstr "Gotovina i čekovi se slažu s uplatnicama."
+
+#: donacije/views/reports.py
+msgid "The count does not match the receipts – see the difference below."
+msgstr "Prebrojano se ne slaže s uplatnicama – razlika je prikazana ispod."
+
+#: donacije/templates/donacije/_deposit.html
+msgid "Choose a period with a start and end date to save a count."
+msgstr ""
+"Izaberite period s početnim i krajnjim datumom da biste snimili brojanje."
+
+#: donacije/templates/donacije/_deposit.html
+msgid "Cash"
+msgstr "Gotovina"
+
+#: donacije/templates/donacije/_deposit.html
+msgid "Checks"
+msgstr "Čekovi"
+
+#: donacije/templates/donacije/_deposit.html
+msgid "Together"
+msgstr "Ukupno"
+
+#: donacije/templates/donacije/_deposit.html
+msgid "Note"
+msgstr "Napomena"
+
+#: donacije/templates/donacije/_deposit.html
+msgid "Saved counts"
+msgstr "Snimljena brojanja"
+
+#: donacije/templates/donacije/_deposit.html
+msgid "Saved"
+msgstr "Snimljeno"
+
+#: donacije/templates/donacije/_deposit.html
+msgid "Who"
+msgstr "Ko"
+
+#: donacije/templates/donacije/_deposit.html
+msgid "Slip"
+msgstr "Listić"
+
+#: donacije/templates/donacije/_deposit.html
+msgid ""
+"The last 20 counts. Each line: counted / what the receipts showed, and the "
+"difference."
+msgstr ""
+"Zadnjih 20 brojanja. Svaki red: prebrojano / koliko pokazuju uplatnice, i "
+"razlika."
+
+#: donacije/templates/donacije/_deposit.html
+msgid "No counts saved yet."
+msgstr "Još nema snimljenih brojanja."
+
+#: donacije/templates/donacije/_deposit.html
+#, python-format
+msgid "Receipts from %(a)s to %(b)s (all funds):"
+msgstr "Uplatnice od %(a)s do %(b)s (svi fondovi):"
+
+#: donacije/views/admin.py
+msgid "Receipt #%(n)s is already used. Numbers are never reused."
+msgstr ""
+"Uplatnica br. %(n)s je već korištena. Brojevi se nikad ne koriste ponovo."
+
+#: donacije/views/donations.py
+msgid "Something went wrong. Try again."
+msgstr "Nešto nije u redu. Pokušajte ponovo."
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Update contact"
+msgstr "Ažuriraj kontakt"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Saved to the household right away. The donation stays as you typed it."
+msgstr "Sprema se odmah u domaćinstvo. Donacija ostaje kako ste je upisali."
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Saving…"
+msgstr "Spremanje…"
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Nothing changed."
+msgstr "Ništa nije promijenjeno."
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Could not save. Check the marked fields."
+msgstr "Nije spremljeno. Provjerite označena polja."
+
+#: donacije/templates/donacije/donation_form.html
+msgid "Could not load the contact details. Try again."
+msgstr "Kontakt podaci se nisu mogli učitati. Pokušajte ponovo."
+
+#: donacije/services/core.py
+msgid "This receipt can no longer be restored."
+msgstr "Ova uplatnica se više ne može vratiti."
+
+#: donacije/services/core.py
+msgid ""
+"The household of this receipt no longer exists (it was merged). Enter the "
+"receipt again instead."
+msgstr ""
+"Domaćinstvo ove uplatnice više ne postoji (spojeno je). Umjesto toga ponovo "
+"unesite uplatnicu."
+
+#: donacije/services/core.py
+msgid "A fund on this receipt was deleted. Enter the receipt again instead."
+msgstr ""
+"Fond s ove uplatnice je obrisan. Umjesto toga ponovo unesite uplatnicu."
+
+#: donacije/services/core.py
+msgid "Receipt #%(n)s exists again, so this one can't be put back."
+msgstr "Uplatnica br. %(n)s ponovo postoji, pa se ova ne može vratiti."
+
+#: donacije/views/admin.py
+msgid ""
+"Import undone: %(n)s receipts from “%(f)s” deleted. The file is kept and can"
+" be imported again."
+msgstr ""
+"Uvoz poništen: obrisano %(n)s uplatnica iz „%(f)s“. Datoteka je sačuvana i "
+"može se ponovo uvesti."
+
+#: donacije/views/donations.py
+msgid ""
+"Receipt #%(n)s was deleted. It is in the trash on “Deleted receipts” and can"
+" be restored for 30 days."
+msgstr ""
+"Uplatnica br. %(n)s je obrisana. Nalazi se u korpi na „Obrisane uplatnice“ i"
+" može se vratiti u roku od 30 dana."
+
+#: donacije/views/donations.py
+msgid "Receipt #%(n)s is back."
+msgstr "Uplatnica br. %(n)s je vraćena."
+
+#: donacije/views/donations.py
+msgid "Receipt deleted: %(r)s. Reason: %(why)s"
+msgstr "Obrisana uplatnica: %(r)s. Razlog: %(why)s"
+
+#: donacije/views/donations.py
+msgid "Receipt restored from the trash: #%(n)s"
+msgstr "Uplatnica vraćena iz korpe: br. %(n)s"
+
+#: donacije/views/donations.py
+msgid ""
+"You deleted %(n)s receipts in the last hour, the most allowed. Try later or "
+"ask the administrator to raise the limit on the Security page."
+msgstr ""
+"U zadnjem satu ste obrisali %(n)s uplatnica, koliko je najviše dozvoljeno. "
+"Pokušajte kasnije ili zamolite administratora da poveća ograničenje na "
+"stranici Sigurnost."
+
+#: donacije/views/donations.py
+msgid "Stopped: %(u)s tried to delete more than %(n)s receipts in an hour."
+msgstr ""
+"Zaustavljeno: %(u)s je pokušao/la obrisati više od %(n)s uplatnica u jednom "
+"satu."
+
+#: pristup/views.py
+msgid "“%(u)s” was made an administrator."
+msgstr "„%(u)s“ je postao/la administrator."
+
+#: sigurnost/backup.py
+msgid "%(d)s receipts, %(h)s households, %(p)s people"
+msgstr "%(d)s uplatnica, %(h)s domaćinstava, %(p)s osoba"
+
+#: sigurnost/backup.py
+msgid ""
+"Set BACKUP_PASSPHRASE (at least 12 characters) in the Render environment "
+"first."
+msgstr ""
+"Prvo postavite BACKUP_PASSPHRASE (najmanje 12 znakova) u Render okruženju."
+
+#: sigurnost/backup.py
+msgid "Google Drive is not connected."
+msgstr "Google Drive nije povezan."
+
+#: sigurnost/backup.py
+msgid "Backup failed: %(e)s"
+msgstr "Backup nije uspio: %(e)s"
+
+#: sigurnost/context_processors.py
+msgid "Nightly backups are turned off."
+msgstr "Noćni backup je isključen."
+
+#: sigurnost/context_processors.py
+msgid "Nightly backups are not set up yet."
+msgstr "Noćni backup još nije postavljen."
+
+#: sigurnost/context_processors.py
+msgid "No backup has finished yet."
+msgstr "Nijedan backup još nije završen."
+
+#: sigurnost/context_processors.py
+msgid "The last good backup is from %(d)s."
+msgstr "Zadnji uspješan backup je od %(d)s."
+
+#: sigurnost/middleware.py
+msgid "Enter your two-step sign-in code first."
+msgstr "Prvo unesite kod za prijavu u dva koraka."
+
+#: sigurnost/models.py
+msgid "Phones for security alerts"
+msgstr "Telefoni za sigurnosna upozorenja"
+
+#: sigurnost/models.py
+msgid "Receipts one user may delete per hour"
+msgstr "Koliko uplatnica jedan korisnik smije obrisati na sat"
+
+#: sigurnost/models.py
+msgid "Nightly backup on"
+msgstr "Noćni backup uključen"
+
+#: sigurnost/models.py
+msgid "Backup time (hour, Chicago time)"
+msgstr "Vrijeme backupa (sat, čikaško vrijeme)"
+
+#: sigurnost/models.py
+msgid "Security settings"
+msgstr "Sigurnosne postavke"
+
+#: sigurnost/models.py
+msgid ""
+"One per line. A text goes here when receipts are deleted, an import is "
+"undone, a sign-in is locked, someone is made administrator or a backup "
+"fails."
+msgstr ""
+"Jedan po redu. SMS stiže ovdje kad se obrišu uplatnice, poništi uvoz, "
+"zaključa prijava, neko postane administrator ili backup ne uspije."
+
+#: sigurnost/models.py
+msgid "0–23. The backup runs once a day after this hour."
+msgstr "0–23. Backup se radi jednom dnevno nakon ovog sata."
+
+#: sigurnost/models.py
+msgid "Running"
+msgstr "U toku"
+
+#: sigurnost/signals.py
+msgid ""
+"Sign-in locked for “%(u)s” after too many wrong passwords (address %(ip)s)."
+msgstr ""
+"Prijava za „%(u)s“ je zaključana nakon previše pogrešnih lozinki (adresa "
+"%(ip)s)."
+
+#: sigurnost/views.py
+msgid ""
+"The backup starts within a minute and takes about a minute. This page shows "
+"when it is done."
+msgstr ""
+"Backup počinje u roku od minute i traje oko minutu. Ova stranica pokazuje "
+"kad je gotov."
+
+#: sigurnost/views.py
+msgid "A full backup was downloaded."
+msgstr "Preuzet je kompletan backup."
+
+#: sigurnost/views.py
+msgid ""
+"Google Drive is connected. The first backup runs tonight, or press “Back up "
+"now”."
+msgstr ""
+"Google Drive je povezan. Prvi backup se radi noćas, ili pritisnite „Napravi "
+"backup sada“."
+
+#: sigurnost/views.py
+msgid "Google Drive disconnected – no more nightly backups."
+msgstr "Google Drive odspojen – nema više noćnog backupa."
+
+#: sigurnost/views.py
+msgid "Google Drive is disconnected. Backups already in Drive stay there."
+msgstr "Google Drive je odspojen. Backupi koji su već na Driveu ostaju tamo."
+
+#: sigurnost/views.py
+msgid "Test alert. Security texts reach this phone."
+msgstr "Probno upozorenje. Sigurnosni SMS-ovi stižu na ovaj telefon."
+
+#: sigurnost/views.py
+msgid "Only the administrator can open this page."
+msgstr "Samo administrator može otvoriti ovu stranicu."
+
+#: sigurnost/views.py
+msgid "Security settings changed."
+msgstr "Sigurnosne postavke su promijenjene."
+
+#: sigurnost/views.py
+msgid "Backup started by hand."
+msgstr "Backup pokrenut ručno."
+
+#: sigurnost/views.py
+msgid ""
+"Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the Render environment "
+"first (see the steps on this page)."
+msgstr ""
+"Prvo dodajte GOOGLE_CLIENT_ID i GOOGLE_CLIENT_SECRET u Render okruženje "
+"(koraci su na ovoj stranici)."
+
+#: sigurnost/views.py
+msgid "The Google answer didn't match this sign-in. Try connecting again."
+msgstr "Google odgovor ne odgovara ovoj prijavi. Pokušajte ponovo povezati."
+
+#: sigurnost/views.py
+msgid "Google Drive connected for backups (%(e)s)."
+msgstr "Google Drive povezan za backup (%(e)s)."
+
+#: sigurnost/views.py
+msgid ""
+"No text went out. Add a phone above, save, and check that texting works."
+msgstr ""
+"Nijedan SMS nije poslan. Dodajte telefon iznad, sačuvajte i provjerite da li"
+" slanje SMS-a radi."
+
+#: sigurnost/views.py
+msgid "Sign-in unlocked for “%(u)s”."
+msgstr "Prijava otključana za „%(u)s“."
+
+#: sigurnost/views.py
+msgid "“%(u)s” can sign in again."
+msgstr "„%(u)s“ se ponovo može prijaviti."
+
+#: sigurnost/views.py
+msgid ""
+"That code doesn't match. Check the time on your phone and try the newest "
+"code."
+msgstr ""
+"Kod nije tačan. Provjerite vrijeme na telefonu i probajte najnoviji kod."
+
+#: sigurnost/views.py
+msgid ""
+"That code doesn't match. Try the newest code in the app, or a recovery code."
+msgstr ""
+"Kod nije tačan. Probajte najnoviji kod iz aplikacije ili rezervni kod."
+
+#: sigurnost/views.py
+msgid "New recovery codes made."
+msgstr "Napravljeni su novi rezervni kodovi."
+
+#: sigurnost/views.py
+msgid ""
+"Two-step sign-in reset for “%(u)s” – they set it up again at the next sign-"
+"in."
+msgstr ""
+"Prijava u dva koraka poništena za „%(u)s“ – postavlja je ponovo pri "
+"sljedećoj prijavi."
+
+#: sigurnost/views.py
+msgid "Two-step sign-in was reset for %(u)s."
+msgstr "Prijava u dva koraka je poništena za %(u)s."
+
+#: sigurnost/views.py
+msgid "Use an hour from 0 to 23."
+msgstr "Upišite sat od 0 do 23."
+
+#: sigurnost/views.py
+msgid "At least 1."
+msgstr "Najmanje 1."
+
+#: sigurnost/views.py
+msgid "Google Drive was not connected: %(e)s"
+msgstr "Google Drive nije povezan: %(e)s"
+
+#: sigurnost/views.py
+msgid "Test alert sent to %(n)s phone(s)."
+msgstr "Probno upozorenje poslano na %(n)s telefon(a)."
+
+#: sigurnost/views.py
+msgid "Two-step sign-in turned on."
+msgstr "Prijava u dva koraka je uključena."
+
+#: sigurnost/views.py
+msgid "Too many wrong codes. Sign in again."
+msgstr "Previše pogrešnih kodova. Prijavite se ponovo."
+
+#: sigurnost/views.py
+msgid "Not a valid US phone number: %(p)s"
+msgstr "Nije ispravan američki broj telefona: %(p)s"
+
+#: sigurnost/views.py
+msgid "Five wrong two-step codes for “%(u)s” – signed out."
+msgstr "Pet pogrešnih kodova za „%(u)s“ – odjavljen/a."
+
+#: sigurnost/views.py
+msgid "A recovery code was used to sign in (%(n)s left)."
+msgstr "Za prijavu je iskorišten rezervni kod (ostalo %(n)s)."
+
+#: sigurnost/views.py
+msgid "You used a recovery code. %(n)s are left."
+msgstr "Iskoristili ste rezervni kod. Ostalo ih je %(n)s."
+
+#: donacije/templates/donacije/deleted.html
+msgid ""
+"Deleted receipts stay in the trash for 30 days and can be put back exactly "
+"as they were. The history below keeps what each one held."
+msgstr ""
+"Obrisane uplatnice ostaju u korpi 30 dana i mogu se vratiti tačno kakve su "
+"bile. Historija ispod čuva šta je svaka sadržavala."
+
+#: donacije/templates/donacije/deleted.html
+msgid "Restored"
+msgstr "Vraćena"
+
+#: donacije/templates/donacije/deleted.html
+msgid "Restore"
+msgstr "Vrati"
+
+#: donacije/templates/donacije/deleted.html
+msgid "The trash is empty."
+msgstr "Korpa je prazna."
+
+#: donacije/templates/donacije/deleted.html
+msgid "until %(d)s"
+msgstr "do %(d)s"
+
+#: sigurnost/templates/sigurnost/2fa_codes.html
+msgid "Recovery codes"
+msgstr "Rezervni kodovi"
+
+#: sigurnost/templates/sigurnost/2fa_codes.html
+msgid ""
+"If your phone is lost, each of these codes lets you sign in once instead of "
+"the app code. Print them or write them down and keep them somewhere safe – "
+"they are shown only now."
+msgstr ""
+"Ako izgubite telefon, svaki od ovih kodova vam omogućava jednu prijavu "
+"umjesto koda iz aplikacije. Odštampajte ih ili zapišite i čuvajte na "
+"sigurnom – prikazuju se samo sada."
+
+#: sigurnost/templates/sigurnost/2fa_codes.html
+msgid "I saved them – continue"
+msgstr "Sačuvao/la sam ih – nastavi"
+
+#: sigurnost/templates/sigurnost/2fa_codes.html
+msgid ""
+"For safety they can't be shown again. Make new ones if you lost them – the "
+"old ones stop working."
+msgstr ""
+"Iz sigurnosnih razloga ne mogu se ponovo prikazati. Napravite nove ako ste "
+"ih izgubili – stari prestaju važiti."
+
+#: sigurnost/templates/sigurnost/2fa_codes.html
+msgid "Make new recovery codes"
+msgstr "Napravi nove rezervne kodove"
+
+#: sigurnost/templates/sigurnost/2fa_codes.html
+msgid "You have %(n)s unused recovery code."
+msgid_plural "You have %(n)s unused recovery codes."
+msgstr[0] "Imate %(n)s neiskorišten rezervni kod."
+msgstr[1] "Imate %(n)s neiskorištena rezervna koda."
+msgstr[2] "Imate %(n)s neiskorištenih rezervnih kodova."
+
+#: sigurnost/templates/sigurnost/2fa_setup.html
+msgid "Set up two-step sign-in"
+msgstr "Postavite prijavu u dva koraka"
+
+#: sigurnost/templates/sigurnost/2fa_setup.html
+msgid ""
+"Your account can change important data, so after the password it also asks "
+"for a 6-digit code from your phone. Set it up once; it takes a minute."
+msgstr ""
+"Vaš račun može mijenjati važne podatke, pa nakon lozinke traži i 6-cifreni "
+"kod s telefona. Postavite to jednom; traje minutu."
+
+#: sigurnost/templates/sigurnost/2fa_setup.html
+msgid ""
+"After the password, the portal will also ask for a 6-digit code from your "
+"phone."
+msgstr "Nakon lozinke portal će tražiti i 6-cifreni kod s vašeg telefona."
+
+#: sigurnost/templates/sigurnost/2fa_setup.html
+msgid ""
+"On your phone, open an authenticator app – Google Authenticator, Microsoft "
+"Authenticator or 1Password. (Install one from the App Store or Google Play "
+"if you don't have it.)"
+msgstr ""
+"Na telefonu otvorite aplikaciju za autentifikaciju – Google Authenticator, "
+"Microsoft Authenticator ili 1Password. (Instalirajte je s App Storea ili "
+"Google Playa ako je nemate.)"
+
+#: sigurnost/templates/sigurnost/2fa_setup.html
+msgid "Tap + or “Add account” and scan this code:"
+msgstr "Dodirnite + ili „Dodaj račun“ i skenirajte ovaj kod:"
+
+#: sigurnost/templates/sigurnost/2fa_setup.html
+msgid "QR code for the authenticator app"
+msgstr "QR kod za aplikaciju za autentifikaciju"
+
+#: sigurnost/templates/sigurnost/2fa_setup.html
+msgid ""
+"Can't scan? Choose “Enter a setup key” in the app and type this key (time-"
+"based):"
+msgstr ""
+"Ne možete skenirati? U aplikaciji izaberite „Unesi ključ“ i upišite ovaj "
+"ključ (vremenski):"
+
+#: sigurnost/templates/sigurnost/2fa_setup.html
+msgid "Type the 6-digit code the app shows now:"
+msgstr "Upišite 6-cifreni kod koji aplikacija sada pokazuje:"
+
+#: sigurnost/templates/sigurnost/2fa_setup.html
+msgid "Turn on two-step sign-in"
+msgstr "Uključi prijavu u dva koraka"
+
+#: sigurnost/templates/sigurnost/2fa_verify.html
+msgid "Two-step sign-in"
+msgstr "Prijava u dva koraka"
+
+#: sigurnost/templates/sigurnost/2fa_verify.html
+msgid ""
+"Open the authenticator app on your phone and type the 6-digit code for BIC "
+"Portal."
+msgstr ""
+"Otvorite aplikaciju za autentifikaciju na telefonu i upišite 6-cifreni kod "
+"za BIC Portal."
+
+#: sigurnost/templates/sigurnost/2fa_verify.html
+msgid ""
+"No phone? Type one of your recovery codes instead (like abcd-efgh). Lost "
+"both? The administrator can reset two-step sign-in for you on the Security "
+"page."
+msgstr ""
+"Nemate telefon? Upišite jedan od rezervnih kodova (npr. abcd-efgh). Izgubili"
+" ste oboje? Administrator vam može poništiti prijavu u dva koraka na "
+"stranici Sigurnost."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Security and backups"
+msgstr "Sigurnost i backup"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid ""
+"Nightly encrypted backups to Google Drive, text alerts for risky actions, "
+"and safer sign-in."
+msgstr ""
+"Noćni šifrovani backup na Google Drive, SMS upozorenja za rizične radnje i "
+"sigurnija prijava."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Backups"
+msgstr "Backup"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Last good backup"
+msgstr "Zadnji uspješan backup"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "No backup yet"
+msgstr "Još nema backupa"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Backup password on Render"
+msgstr "Lozinka za backup na Renderu"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "set."
+msgstr "postavljena."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid ""
+"add BACKUP_PASSPHRASE (at least 12 characters, keep a copy somewhere safe – "
+"without it a backup can't be opened)."
+msgstr ""
+"dodajte BACKUP_PASSPHRASE (najmanje 12 znakova, čuvajte kopiju na sigurnom –"
+" bez nje se backup ne može otvoriti)."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Google app keys on Render"
+msgstr "Google ključevi aplikacije na Renderu"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET from Google Cloud."
+msgstr "dodajte GOOGLE_CLIENT_ID i GOOGLE_CLIENT_SECRET iz Google Clouda."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Address to paste in Google Cloud (Authorized redirect URI)"
+msgstr "Adresa koju treba zalijepiti u Google Cloud (Authorized redirect URI)"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Connect Google Drive"
+msgstr "Poveži Google Drive"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "connect after the keys are added."
+msgstr "povežite nakon što dodate ključeve."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Backup running…"
+msgstr "Backup u toku…"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Back up now"
+msgstr "Napravi backup sada"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Download a backup to this computer"
+msgstr "Preuzmi backup na ovaj računar"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Stop nightly backups to Google Drive?"
+msgstr "Zaustaviti noćni backup na Google Drive?"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Disconnect Google Drive"
+msgstr "Odspoji Google Drive"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Started"
+msgstr "Počeo"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "How"
+msgstr "Kako"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Size"
+msgstr "Veličina"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "by hand"
+msgstr "ručno"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "nightly"
+msgstr "noćni"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Alerts and limits"
+msgstr "Upozorenja i ograničenja"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Send a test alert"
+msgstr "Pošalji probno upozorenje"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid ""
+"Deleted receipts go to the trash on “Deleted receipts” and can be restored "
+"for 30 days. A user who reaches the hourly delete limit is stopped and you "
+"get a text."
+msgstr ""
+"Obrisane uplatnice idu u korpu na „Obrisane uplatnice“ i mogu se vratiti u "
+"roku od 30 dana. Korisnik koji dostigne ograničenje brisanja po satu se "
+"zaustavlja, a vi dobijete SMS."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Sign-in"
+msgstr "Prijava"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid ""
+"Five wrong passwords lock that username for 15 minutes. Administrators, "
+"Poruke administrators and users who can delete receipts or undo imports must"
+" also type a 6-digit code from an authenticator app."
+msgstr ""
+"Pet pogrešnih lozinki zaključava to korisničko ime na 15 minuta. "
+"Administratori, Poruke administratori i korisnici koji mogu brisati "
+"uplatnice ili poništiti uvoz moraju upisati i 6-cifreni kod iz aplikacije za"
+" autentifikaciju."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Unlock"
+msgstr "Otključaj"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Recovery codes left"
+msgstr "Preostali rezervni kodovi"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "On"
+msgstr "Uključena"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Set up at next sign-in"
+msgstr "Postavlja pri sljedećoj prijavi"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Not needed"
+msgstr "Nije potrebna"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid ""
+"Reset two-step sign-in for this user? They set it up again at the next sign-"
+"in."
+msgstr ""
+"Poništiti prijavu u dva koraka za ovog korisnika? Postavit će je ponovo pri "
+"sljedećoj prijavi."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Reset"
+msgstr "Poništi"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "My recovery codes"
+msgstr "Moji rezervni kodovi"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Security log"
+msgstr "Sigurnosni dnevnik"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "What"
+msgstr "Šta"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "texted"
+msgstr "SMS poslan"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid ""
+"connected (%(e)s, since %(d)s). Backups go to the folder “BIC Portal – "
+"backups”."
+msgstr ""
+"povezan (%(e)s, od %(d)s). Backupi idu u folder „BIC Portal – backups“."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid ""
+"Runs every night after %(h)s:00 (Chicago time). Keeps the last %(d)s daily, "
+"%(w)s weekly and %(m)s monthly backups; older ones go to the Drive trash. "
+"Each file is a ZIP locked with the backup password (open it with Keka or The"
+" Unarchiver on a Mac)."
+msgstr ""
+"Radi se svake noći nakon %(h)s:00 (čikaško vrijeme). Čuva zadnjih %(d)s "
+"dnevnih, %(w)s sedmičnih i %(m)s mjesečnih backupa; stariji idu u Drive "
+"korpu. Svaka datoteka je ZIP zaključan lozinkom za backup (na Macu se otvara"
+" s Keka ili The Unarchiver)."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "%(n)s old backup to trash"
+msgid_plural "%(n)s old backups to trash"
+msgstr[0] "%(n)s stari backup u korpu"
+msgstr[1] "%(n)s stara backupa u korpu"
+msgstr[2] "%(n)s starih backupa u korpu"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "“%(name)s” is locked after %(n)s wrong passwords."
+msgstr "„%(name)s“ je zaključan/a nakon %(n)s pogrešnih lozinki."
+
+#: templates/registration/login.html
+msgid ""
+"Too many wrong passwords. Sign-in is locked for 15 minutes – try again later"
+" or ask the administrator."
+msgstr ""
+"Previše pogrešnih lozinki. Prijava je zaključana na 15 minuta – pokušajte "
+"kasnije ili pitajte administratora."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Add a phone and save first."
+msgstr "Prvo dodajte telefon i sačuvajte."
+
+#: donacije/templates/donacije/donation_detail.html
+msgid ""
+"Only for mistakes such as a test entry or a duplicate. The receipt "
+"disappears from every list, report and tax statement. It stays in the trash "
+"on “Deleted receipts” for 30 days and can be restored. Use “Void” for "
+"bounced checks, so the receipt stays visible."
+msgstr ""
+"Samo za greške, npr. probni unos ili duplikat. Uplatnica nestaje iz svih "
+"spiskova, izvještaja i poreznih potvrda. Ostaje u korpi na „Obrisane "
+"uplatnice“ 30 dana i može se vratiti. Za vraćene čekove koristite „Poništi“,"
+" da uplatnica ostane vidljiva."
+
+#: donacije/templates/donacije/donation_detail.html
+msgid ""
+"Delete this receipt? It goes to the trash and can be restored for 30 days."
+msgstr ""
+"Obrisati ovu uplatnicu? Ide u korpu i može se vratiti u roku od 30 dana."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid ""
+"Five wrong passwords lock that username for 15 minutes (20 from one address "
+"lock that address)."
+msgstr ""
+"Pet pogrešnih lozinki zaključava to korisničko ime na 15 minuta (20 s jedne "
+"adrese zaključava tu adresu)."
+
+#: sigurnost/models.py
+msgid "Text the alert phones when a sign-in is locked"
+msgstr "Pošalji SMS na telefone za upozorenja kad se prijava zaključa"
+
+#: sigurnost/models.py
+msgid "After 5 wrong passwords for one username (or 20 from one address)."
+msgstr ""
+"Nakon 5 pogrešnih lozinki za jedno korisničko ime (ili 20 s jedne adrese)."
+
+#: sigurnost/views.py
+msgid "A full backup was made for download to a computer."
+msgstr "Napravljen je kompletan backup za preuzimanje na računar."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid ""
+"Preparing the backup… This takes up to a minute. Please keep this page open."
+msgstr ""
+"Pripremam backup… To traje do jedne minute. Molimo ne zatvarajte ovu "
+"stranicu."
+
+#: sigurnost/templates/sigurnost/home.html
+msgid "Saved to your Downloads folder:"
+msgstr "Sačuvano u folder Downloads (Preuzimanja):"
+
+#: sigurnost/templates/sigurnost/home.html
+msgid ""
+"The backup could not be downloaded. Try again; if it keeps failing, use "
+"“Back up now” instead."
+msgstr ""
+"Backup se nije mogao preuzeti. Pokušajte ponovo; ako i dalje ne uspijeva, "
+"koristite „Napravi backup sada“."
+
+#: pristup/views.py
+msgid "You can't delete your own user."
+msgstr "Ne možete obrisati svog korisnika."
+
+#: pristup/views.py
+msgid "This is the only administrator. Make someone else administrator first."
+msgstr ""
+"Ovo je jedini administrator. Prvo nekog drugog postavite za administratora."
+
+#: pristup/views.py
+msgid "receipts entered"
+msgstr "unesenih uplatnica"
+
+#: pristup/views.py
+msgid "messages sent"
+msgstr "poslanih poruka"
+
+#: pristup/views.py
+msgid "calendar events added"
+msgstr "dodanih događaja u kalendaru"
+
+#: pristup/views.py
+msgid "activity log entries"
+msgstr "zapisa u dnevniku aktivnosti"
+
+#: pristup/views.py
+msgid "Type the username exactly to confirm deleting it."
+msgstr "Za potvrdu brisanja upišite korisničko ime tačno."
+
+#: pristup/views.py
+msgid "User “%(u)s” was deleted."
+msgstr "Korisnik „%(u)s“ je obrisan."
+
+#: pristup/views.py
+msgid "User %(name)s was deleted."
+msgstr "Korisnik %(name)s je obrisan."
+
+#: pristup/templates/pristup/user_form.html
+msgid "Administrator only"
+msgstr "Samo administrator"
+
+#: pristup/templates/pristup/user_form.html
+msgid ""
+"Only administrators can do these. Tick “Administrator” to give them; they "
+"can't be given on their own."
+msgstr ""
+"Ovo mogu samo administratori. Označite „Administrator“ da ih dobije; ne mogu"
+" se dati zasebno."
+
+#: pristup/templates/pristup/user_form.html
+msgid "Delete receipts (they go to the trash for 30 days)"
+msgstr "Brisanje uplatnica (idu u korpu na 30 dana)"
+
+#: pristup/templates/pristup/user_form.html
+msgid "Delete users"
+msgstr "Brisanje korisnika"
+
+#: pristup/templates/pristup/user_form.html
+msgid "Delete this user"
+msgstr "Obriši ovog korisnika"
+
+#: pristup/templates/pristup/user_form.html
+msgid ""
+"The user can no longer sign in and disappears from this list. Everything "
+"they did stays: receipts, messages, events and the logs. Their name on those"
+" records becomes empty – to keep it, untick “Can sign in” instead of "
+"deleting."
+msgstr ""
+"Korisnik se više ne može prijaviti i nestaje s ovog spiska. Sve što je "
+"uradio ostaje: uplatnice, poruke, događaji i dnevnici. Njegovo ime na tim "
+"zapisima postaje prazno – da ga zadržite, umjesto brisanja isključite „Može "
+"se prijaviti“."
+
+#: pristup/templates/pristup/user_form.html
+msgid "Records with this user's name:"
+msgstr "Zapisi s imenom ovog korisnika:"
+
+#: pristup/templates/pristup/user_form.html
+msgid "Delete user"
+msgstr "Obriši korisnika"
+
+#: pristup/templates/pristup/user_form.html
+msgid "Type “%(name)s” to confirm"
+msgstr "Upišite „%(name)s“ za potvrdu"
+
+#: donacije/templates/donacije/settings.html
+msgid ""
+"No seal yet. Receipts and statements are printed without one until you "
+"upload it."
+msgstr ""
+"Pečat još nije dodan. Potvrde i porezni izvještaji se štampaju bez pečata "
+"dok ga ne dodate."
+
+#: donacije/templates/donacije/settings.html
+msgid "Remove the seal"
+msgstr "Ukloni pečat"

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "No access yet" %}{% endblock %}
+{% block content %}
+<div class="card pad" style="max-width:560px">
+  <h1>{% translate "No access yet" %}</h1>
+  <p>{% blocktranslate trimmed with name=user.get_username %}You are signed in as {{ name }}, but no part of the app has been opened for you yet. Ask the administrator to tick the parts you need on your user page.{% endblocktranslate %}</p>
+</div>
+{% endblock %}

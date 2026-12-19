@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load humanize i18n %}
 {% block title %}{% translate "Sent messages" %}{% endblock %}
 {% block content %}
-<div class="head"><div class="grow"><h1>{% translate "Sent messages" %}</h1></div><a class="btn pri" href="{% url 'compose' %}">{% translate "New message" %}</a></div>
+<div class="head"><div class="grow"><h1>{% translate "Sent messages" %}</h1></div>{% if CAN_SEND %}<a class="btn pri" href="{% url 'compose' %}">{% translate "New message" %}</a>{% endif %}</div>
 
 {% if drafts %}
 <div class="card">

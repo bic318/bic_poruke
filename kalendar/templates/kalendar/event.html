@@ -1,0 +1,62 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{{ e.title }}{% endblock %}
+{% block extra_head %}{% include "kalendar/_head.html" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small"><a href="{% url 'cal' %}?m={{ e.date|date:'Y-m' }}">← {% translate "Calendar" %}</a></div>
+  <h1><span class="cal-dot" style="background:{{ e.color }}"></span>{{ e.title }}{% if e.is_cancelled %} <span class="pill off">{% translate "Cancelled" %}</span>{% endif %}</h1>
+  <p>{{ e.date|date:"l, m/d/Y" }}{% if e.end_date and e.end_date != e.date %} – {{ e.end_date|date:"l, m/d/Y" }}{% endif %}{% if e.start_time %} · {{ e.start_time|time:"H:i" }}{% if e.end_time %}–{{ e.end_time|time:"H:i" }}{% endif %}{% endif %}{% if e.location %} · {{ e.location }}{% endif %} · {{ e.get_kind_display }}</p></div>
+  {% if can_edit %}<div class="actions"><a class="btn" href="{% url 'cal_edit' e.pk %}">{% translate "Edit" %}</a></div>{% endif %}</div>
+<div class="two">
+  <div class="a dn-section">
+    <div class="card"><div class="pad"><h2 style="margin:0">{% translate "People" %}</h2></div>
+      <div class="tbl-wrap"><table class="tbl"><tbody>
+      {% for a in people %}<tr><td>{% if a.person_id and can_people %}<a href="{% url 'ppl_person' a.person_id %}">{{ a.display_name }}</a>{% else %}{{ a.display_name }}{% endif %}
+          {% if not a.person_id %}<span class="pill muted">{% translate "not in the records" %}</span>{% endif %}{% if a.phone %}<div class="small muted">{{ a.phone }}</div>{% endif %}</td>
+        <td><span class="pill {% if a.role == 'lead' %}good{% endif %}">{{ a.get_role_display }}</span></td><td class="small">{{ a.task }}</td>
+        <td class="num">{% if can_edit %}<form method="post" action="{% url 'cal_unassign' e.pk a.pk %}" onsubmit="return confirm('{% translate "Remove from this event?" %}')">{% csrf_token %}<button class="btn sm">{% translate "Remove" %}</button></form>{% endif %}</td></tr>
+      {% empty %}<tr><td class="dn-empty">{% translate "Nobody assigned yet." %}</td></tr>{% endfor %}</tbody></table></div>
+      {% if can_edit %}<form method="post" action="{% url 'cal_assign' e.pk %}" class="pad cal-assign" autocomplete="off">{% csrf_token %}
+        <h3>{% translate "Add a person" %}</h3>
+        <div class="cal-assign-grid">
+          <label class="cal-find">{% translate "Name" %}<input type="text" id="who" name="name" placeholder="{% translate 'Type a name – pick from the records, or keep what you typed' %}" required>
+            <input type="hidden" name="person" id="person"><div id="hits" class="cal-hits" role="listbox"></div><span class="small muted" id="picked"></span></label>
+          <label id="phonebox">{% translate "Phone" %} <span class="muted small">({% translate "only for someone not in the records" %})</span><input name="phone" type="tel"></label>
+          <label>{% translate "Role" %}<select name="role">{% for k, l in roles %}<option value="{{ k }}" {% if k == "helper" %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+          <label>{% translate "Task" %}<input type="text" name="task" placeholder="{% translate 'e.g. food, parking, cleaning, speaker' %}"></label>
+        </div>
+        <div class="actions" style="margin-top:10px"><button class="btn pri">{% translate "Add" %}</button></div></form>{% endif %}
+    </div>
+  </div>
+  <div class="b dn-section">
+    <div class="card pad"><h2>{% translate "Details" %}</h2>{% if e.details %}<div class="cal-details">{{ e.details|linebreaks }}</div>{% else %}<p class="muted small">{% translate "No details yet." %}</p>{% endif %}
+      <p class="small muted" style="margin-top:12px">{% translate "Added" %} {{ e.created_at|date:"m/d/Y" }}{% if e.created_by %} · {{ e.created_by.get_username }}{% endif %}</p></div>
+    {% if can_edit %}<div class="card pad"><h2>{% translate "Copy to another day" %}</h2><p class="small muted">{% translate "For events that repeat (classes, monthly meetings): the copy keeps the details and the people." %}</p>
+      <form method="post" action="{% url 'cal_copy' e.pk %}" class="dn-flex">{% csrf_token %}<label for="cd" class="sr-only">{% translate "Date" %}</label><input id="cd" type="date" name="datum" required><button class="btn">{% translate "Copy" %}</button></form></div>
+    <form method="post" action="{% url 'cal_delete' e.pk %}" onsubmit="return confirm('{% translate "Delete this event?" %}')">{% csrf_token %}<button class="btn danger">{% translate "Delete event" %}</button></form>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% if can_edit %}<script>
+(() => {
+  const who = document.getElementById("who"), pid = document.getElementById("person"), hits = document.getElementById("hits"),
+        picked = document.getElementById("picked"), phonebox = document.getElementById("phonebox");
+  let t;
+  who.addEventListener("input", () => {
+    pid.value = ""; picked.textContent = ""; phonebox.hidden = false;
+    clearTimeout(t);
+    const q = who.value.trim();
+    if (q.length < 2) { hits.innerHTML = ""; return; }
+    t = setTimeout(async () => {
+      const r = await (await fetch("{% url 'cal_people' %}?q=" + encodeURIComponent(q))).json();
+      hits.innerHTML = "";
+      r.results.forEach(p => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "cal-hit";
+        b.textContent = p.name + (p.household ? " · " + p.household : "") + " · " + p.code;
+        b.onclick = () => { who.value = p.name; pid.value = p.id; hits.innerHTML = ""; phonebox.hidden = true;
+                            picked.textContent = "✓ {% translate 'from the records' %} (" + p.code + ")"; };
+        hits.appendChild(b);
+      });
+    }, 250);
+  });
+})();
+</script>{% endif %}{% endblock %}

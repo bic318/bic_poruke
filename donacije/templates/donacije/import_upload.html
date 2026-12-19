@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Import" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Import" %}</h1><p>{% translate "Bring in donations and donors from QuickBooks or any Excel file. You see everything before it is saved." %}</p></div></div>
+<div class="two">
+  <form method="post" enctype="multipart/form-data" class="a card pad">{% csrf_token %}
+    <div class="field"><span class="lbl">{% translate "What is in the file?" %}</span>
+      <label class="dn-check"><input type="radio" name="kind" value="donations" checked> <span><b>{% translate "Donations" %}</b><br><span class="small muted">{% translate "QuickBooks “Sales by Item Detail” report (recognized automatically), or any table with date, name, fund and amount." %}</span></span></label>
+      <label class="dn-check"><input type="radio" name="kind" value="people"> <span><b>{% translate "Donors and families" %}</b><br><span class="small muted">{% translate "QuickBooks “Customer Contact List” (recognized automatically, also the cleaned review file), or any table with names, addresses, phones and emails. Existing households are updated, not doubled." %}</span></span></label>
+      <p class="small muted" style="margin:6px 0 0">{% translate "Mekteb: export the students in BIC Mekteb (Učenici → Izvoz u Excel, administrator) and upload that file here. It is recognized automatically; children are added to their parents' households." %}</p></div>
+    <div class="field"><label for="file">{% translate "File (.xlsx or .csv)" %}</label><input type="file" id="file" name="file" accept=".xlsx,.xlsm,.csv,.txt" required></div>
+    <button class="btn pri">{% translate "Read the file" %}</button></form>
+  <div class="b card pad"><h2>{% translate "From QuickBooks Desktop" %}</h2>
+    <ol class="small" style="padding-left:18px;margin:0">
+      <li>{% translate "Reports → Sales → Sales by Item Detail. Choose the dates (for example the whole year)." %}</li>
+      <li>{% translate "Excel → Create New Worksheet → Export." %}</li>
+      <li>{% translate "Upload the file here. Invoice numbers stay the same receipt numbers; items become funds; the memo (cash, check #, online, Venmo…) becomes the payment method." %}</li></ol>
+    <p class="small muted">{% translate "Import donors first (Customer Contact List) if you want addresses, phones and emails; donations alone create households by name." %}</p></div>
+</div>
+{% if recent %}<div class="card"><div class="pad"><h2 style="margin:0">{% translate "Earlier imports" %}</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>{% translate "File" %}</th><th>{% translate "Type" %}</th><th>{% translate "When" %}</th><th>{% translate "Result" %}</th><th class="num">{% translate "Receipts on the site" %}</th></tr></thead>
+  <tbody>{% for b in recent %}<tr><td><a href="{% url 'don_import_map' b.pk %}">{{ b.file_name }}</a></td><td class="small">{{ b.get_kind_display }}</td><td class="small">{{ b.created_at|date:"m/d/Y H:i" }}</td>
+    <td class="small">{% if b.done %}<span class="pill good">{% translate "Imported" %}</span> {% if b.result.imported is not None %}{{ b.result.imported }} {% translate "receipts" %}{% else %}{{ b.result.created }} + {{ b.result.updated }}{% endif %}{% else %}<span class="pill muted">{% translate "not imported" %}</span>{% endif %}{% if b.options.undone %} <span class="pill off">{% translate "undone" %}</span>{% endif %}</td>
+    <td class="num small">{% if b.on_site %}{{ b.on_site }} · <a href="{% url 'don_import_undo' b.pk %}">{% translate "Undo…" %}</a>{% else %}<span class="muted">—</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% endblock %}

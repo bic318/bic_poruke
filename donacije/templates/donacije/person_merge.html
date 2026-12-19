@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Merge duplicate person" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small"><a href="{% url 'ppl_person' p.pk %}">← {{ p.display_name }}</a></div>
+  <h1>{% translate "Merge duplicate person" %}</h1>
+  <p>{% translate "When the same person is in the records twice, merge the two: everything moves to the one you keep, and the other record is deleted." %}</p></div></div>
+{% if not other %}
+<form method="get" class="card pad dn-flex"><label for="q" class="grow"><b>{% blocktranslate with n=p.display_name c=p.code %}Find the other record of {{ n }} ({{ c }}){% endblocktranslate %}</b>
+  <input id="q" name="q" value="{{ q|default:p.last_name }}" placeholder="{% translate 'Name, phone or P-number' %}" style="margin-top:6px"></label>
+  <button class="btn pri" style="align-self:flex-end">{% translate "Find" %}</button></form>
+{% if q %}<div class="card"><div class="tbl-wrap"><table class="tbl"><tbody>
+  {% for x in found %}<tr><td><a href="{% url 'ppl_person' x.pk %}" target="_blank">{{ x.display_name }}</a> <span class="muted small">{{ x.code }}</span></td><td class="small">{{ x.phone_display }}{% if x.email %} · {{ x.email }}{% endif %}</td>
+    <td class="small">{% if x.household %}{{ x.household.name }} <span class="muted">{{ x.household.code }}</span>{% endif %}</td>
+    <td class="num"><a class="btn sm" href="?other={{ x.pk }}">{% translate "This is the same person" %}</a></td></tr>
+  {% empty %}<tr><td class="dn-empty">{% translate "Nobody found." %}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% else %}
+<form method="post">{% csrf_token %}<input type="hidden" name="other" value="{{ other.pk }}">
+<div class="card"><div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th></th><th>{{ p.code }}</th><th>{{ other.code }}</th></tr></thead>
+  <tbody>
+    <tr><td><b>{% translate "Keep" %}</b></td>
+      <td><label class="dn-check"><input type="radio" name="keep" value="{{ p.pk }}" {% if keep.pk == p.pk %}checked{% endif %} onchange="location='?other={{ other.pk }}&keep={{ p.pk }}'"> <span>{% translate "keep this one" %}</span></label></td>
+      <td><label class="dn-check"><input type="radio" name="keep" value="{{ other.pk }}" {% if keep.pk == other.pk %}checked{% endif %} onchange="location='?other={{ other.pk }}&keep={{ other.pk }}'"> <span>{% translate "keep this one" %}</span></label></td></tr>
+    <tr><td>{% translate "Name" %}</td><td><a href="{% url 'ppl_person' p.pk %}" target="_blank">{{ p.display_name }}</a></td><td><a href="{% url 'ppl_person' other.pk %}" target="_blank">{{ other.display_name }}</a></td></tr>
+    <tr><td>{% translate "Household" %}</td><td>{{ p.household.name|default:"—" }} <span class="muted small">{{ p.household.code }}</span></td><td>{{ other.household.name|default:"—" }} <span class="muted small">{{ other.household.code }}</span></td></tr>
+    <tr><td>{% translate "Phone" %}</td><td>{{ p.phone_display|default:"—" }}{% if p.phone2 %}<br>{{ p.phone2_display }}{% endif %}</td><td>{{ other.phone_display|default:"—" }}{% if other.phone2 %}<br>{{ other.phone2_display }}{% endif %}</td></tr>
+    <tr><td>Email</td><td>{{ p.email|default:"—" }}{% if p.email2 %}<br>{{ p.email2 }}{% endif %}</td><td>{{ other.email|default:"—" }}{% if other.email2 %}<br>{{ other.email2 }}{% endif %}</td></tr>
+    <tr><td>{% translate "Date of birth" %}</td><td>{{ p.birth_date|date:"m/d/Y"|default:"—" }}</td><td>{{ other.birth_date|date:"m/d/Y"|default:"—" }}</td></tr>
+  </tbody></table></div></div>
+<div class="card pad" style="margin-top:16px"><h2>{% blocktranslate with d=dup.display_name dc=dup.code k=keep.display_name kc=keep.code %}{{ d }} ({{ dc }}) is merged into {{ k }} ({{ kc }}){% endblocktranslate %}</h2>
+  <ul class="small" style="margin:6px 0 0;padding-left:18px">
+    <li>{% blocktranslate count n=pv.donations %}{{ n }} donation moves{% plural %}{{ n }} donations move{% endblocktranslate %}, {% blocktranslate count n=pv.events %}{{ n }} life event{% plural %}{{ n }} life events{% endblocktranslate %}, {% blocktranslate count n=pv.relations %}{{ n }} family tie{% plural %}{{ n }} family ties{% endblocktranslate %}.</li>
+    {% if pv.phones or pv.emails %}<li>{% translate "Added to the kept record where there is room (empty phone/email or second phone/email):" %} {{ pv.phones|join:", " }}{% if pv.phones and pv.emails %}, {% endif %}{{ pv.emails|join:", " }}</li>{% endif %}
+    <li>{% translate "Empty details on the kept record (birth date, education, work, notes…) are filled from the other one." %}</li>
+    {% for m in pv.homes %}<li>{% blocktranslate with h=m.household.name c=m.household.code %}Household {{ h }} ({{ c }}) moves to the kept record{% endblocktranslate %}{% if not m.end_date and keep.household %} – {% translate "as an earlier household, because the kept record already lives elsewhere" %}{% endif %}.</li>{% endfor %}
+    <li><b>{% blocktranslate with c=dup.code %}{{ c }} is then deleted.{% endblocktranslate %}</b></li>
+  </ul>
+  <div class="actions" style="margin-top:14px"><button class="btn pri" name="go" value="merge" onclick="return confirm('{% translate "Merge the two records? This cannot be undone." %}')">{% translate "Merge" %}</button>
+    <a class="btn" href="{% url 'ppl_person_merge' p.pk %}">{% translate "Pick someone else" %}</a></div></div>
+</form>
+{% endif %}
+{% endblock %}

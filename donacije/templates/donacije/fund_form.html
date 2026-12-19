@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Fund" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small"><a href="{% url 'don_settings_tab' 'funds' %}">← {% translate "Funds" %}</a></div><h1>{% if obj.pk %}{{ obj.name }}{% else %}{% translate "Add fund" %}{% endif %}</h1></div></div>
+<form method="post" class="card pad" style="max-width:640px">{% csrf_token %}
+  {{ form.non_field_errors }}{% for field in form %}{% include "poruke/_field.html" %}{% endfor %}
+  <div class="actions"><button class="btn pri">{% translate "Save" %}</button>{% if obj.pk %}<button class="btn danger" name="delete" value="1" onclick="return confirm('{% translate "Delete this fund?" %}')">{% translate "Delete" %}</button>{% endif %}</div></form>
+{% endblock %}

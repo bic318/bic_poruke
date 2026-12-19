@@ -1,0 +1,4 @@
+{% load i18n kalendar_tags %}{% person_events p as pe %}{% if pe.coming or pe.past %}<div class="card pad"><h2>{% translate "Events" %}</h2>
+  {% for a in pe.coming %}<div class="row"><a href="{% url 'cal_event' a.event_id %}">{{ a.event.title }}</a><span class="small muted">{{ a.event.date|date:"m/d/Y" }} · {{ a.get_role_display }}{% if a.task %} · {{ a.task }}{% endif %}</span></div>{% endfor %}
+  {% if pe.past %}<div class="small muted" style="margin-top:8px">{% translate "Earlier" %}</div>{% for a in pe.past %}<div class="row"><a href="{% url 'cal_event' a.event_id %}">{{ a.event.title }}</a><span class="small muted">{{ a.event.date|date:"m/d/Y" }} · {{ a.get_role_display }}</span></div>{% endfor %}{% endif %}
+</div>{% endif %}

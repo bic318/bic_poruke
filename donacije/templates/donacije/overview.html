@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% load i18n poruke_tags humanize %}
+{% block title %}{% translate "Donations" %}{% endblock %}
+{% block content %}
+<div class="head">
+  <div class="grow"><h1>{% translate "Donations" %}</h1><p>{% blocktranslate trimmed with y=year %}Overview for {{ y }}{% endblocktranslate %} · {% translate "Next receipt" %} <span class="dn-numbadge">#{{ next_number }}</span></p></div>
+  {% if ACCESS.don_view %}<a class="btn" href="{% url 'don_reports' %}">{% translate "Reports" %}</a>{% endif %}
+  {% if ACCESS.don_enter %}<a class="btn pri" href="{% url 'don_new' %}">+ {% translate "New donation" %}</a>{% endif %}
+</div>
+<div class="grid-stats">
+  <a class="stat" href="{% url 'don_daily' %}" style="text-decoration:none;color:inherit"><div class="k">{% translate "Today" %} · {{ today|date:"D m/d/Y" }}</div><div class="v dn-num">{{ s.today_total|money }}</div><div class="dn-sub">{% blocktranslate count n=s.today_n %}{{ n }} receipt{% plural %}{{ n }} receipts{% endblocktranslate %} · {% translate "Yesterday" %} {{ y_total|money }}</div></a>
+  <div class="stat"><div class="k">{% translate "This month" %}</div><div class="v dn-num">{{ s.month_total|money }}</div><div class="dn-sub">{% blocktranslate count n=s.month_n %}{{ n }} receipt{% plural %}{{ n }} receipts{% endblocktranslate %}</div></div>
+  {% if ACCESS.don_view %}<div class="stat"><div class="k">{% blocktranslate with y=year %}Year {{ y }}{% endblocktranslate %}</div><div class="v dn-num">{{ s.year_total|money }}</div>
+    <div class="dn-sub">{% if change is not None %}<span class="{% if change >= 0 %}dn-up{% else %}dn-down{% endif %}">{% if change >= 0 %}+{% endif %}{{ change|floatformat:0 }}%</span> {% translate "vs. same date last year" %}{% else %}{% blocktranslate with n=s.year_donors %}{{ n }} donors{% endblocktranslate %}{% endif %}</div></div>
+  <div class="stat"><div class="k">{% blocktranslate with y=year %}Members {{ y }}{% endblocktranslate %}</div><div class="v dn-num">{{ members_paid }}</div>
+    <div class="dn-sub"><a href="{% url 'don_members' %}?show=not_renewed">{% blocktranslate with n=not_renewed %}{{ n }} from last year not renewed{% endblocktranslate %}</a></div></div>{% endif %}
+</div>
+{% if ACCESS.don_view %}{% include "donacije/_trends.html" %}{% endif %}
+<div class="two">
+  <div class="a card">
+    <div class="pad dn-flex"><h2 class="grow" style="margin:0">{% translate "Latest receipts" %}</h2>{% if ACCESS.don_view %}<a href="{% url 'don_all' %}">{% translate "All donations" %} →</a>{% endif %}</div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>#</th><th>{% translate "Date" %}</th><th>{% translate "Donor" %}</th><th>{% translate "Fund" %}</th><th>{% translate "Payment" %}</th><th class="num">{% translate "Amount" %}</th></tr></thead>
+      <tbody>{% for d in recent %}<tr class="{% if d.is_void %}dn-void{% endif %}">
+        <td class="keep"><a class="namelink" href="{% url 'don_detail' d.key %}">{{ d.receipt_no }}</a></td><td class="nowrap">{{ d.date|date:"m/d/Y" }}</td>
+        <td>{{ d.name }}</td><td class="small">{% for ln in d.lines.all %}{{ ln.fund.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        <td class="small">{{ d.method }}</td><td class="num">{{ d.total|money }}</td></tr>
+      {% empty %}<tr><td colspan="6" class="dn-empty">{% translate "No donations yet." %} {% if ACCESS.don_admin %}<a href="{% url 'don_import' %}">{% translate "Import from QuickBooks" %}</a>{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  <div class="b dn-section">
+    {% if ACCESS.don_view %}<div class="card pad"><form method="get" class="dn-flex" style="margin-bottom:6px"><h2 class="grow" style="margin:0">{% translate "By fund" %}</h2>
+        <label for="fp" class="sr-only">{% translate "Period" %}</label><select id="fp" name="fp" onchange="this.form.submit()" style="min-height:36px">{% for k, l in fund_periods %}<option value="{{ k }}" {% if k == fp %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <noscript><button class="btn sm">{% translate "Show" %}</button></noscript></form>
+      <p class="small muted" style="margin:0 0 8px">{% if fstart == fend %}{{ fstart|date:"m/d/Y" }}{% else %}{{ fstart|date:"m/d/Y" }} – {{ fend|date:"m/d/Y" }}{% endif %} · <b>{{ fund_total|money }}</b></p>
+      {% for name, t, pct in funds %}<div class="dn-fundrow"><span>{{ name }}</span><div class="dn-bar"><div style="width:{{ pct }}%"></div></div><b class="dn-num">{{ t|money }}</b></div>
+      {% empty %}<p class="muted">{% translate "No donations in this period." %}</p>{% endfor %}
+      <p class="small" style="margin:10px 0 0"><a href="{% url 'don_reports' %}?kind=fund&preset=custom&start={{ fstart|date:'Y-m-d' }}&end={{ fend|date:'Y-m-d' }}">{% translate "Full report" %} →</a></p></div>{% endif %}
+    <div class="card pad"><h2>{% translate "Automatic lists in Poruke" %}</h2>
+      {% for al in autolists %}<div class="row"><span>{{ al.contact_list.name }}</span><span class="muted">{% blocktranslate count n=al.people_count %}{{ n }} phone{% plural %}{{ n }} phones{% endblocktranslate %}</span></div>
+      {% empty %}<p class="muted small">{% translate "Lists of members and donors that stay up to date by themselves." %}</p>{% if ACCESS.don_admin %}<form method="post" action="{% url 'don_autolist_action' %}">{% csrf_token %}<button class="btn sm" name="action" value="defaults">{% translate "Create the standard lists" %}</button></form>{% endif %}{% endfor %}
+      {% if autolists and ACCESS.poruke_view %}<p class="small" style="margin:8px 0 0"><a href="{% url 'compose' %}">{% translate "Write a message" %} →</a></p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

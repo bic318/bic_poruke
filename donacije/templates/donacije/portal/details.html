@@ -1,0 +1,22 @@
+{% extends "donacije/portal/base.html" %}{% load i18n %}
+{% block content %}
+<h1>{% translate "My details" %}</h1>
+<div class="two">
+  <form method="post" class="a card pad">{% csrf_token %}<input type="hidden" name="action" value="address"><h2>{% translate "Address" %}</h2>
+    <p class="small muted">{% translate "Now" %}: {{ h.address_lines|join:", "|default:"—" }}</p>
+    <div class="dn-grid2"><div class="field"><label for="a1">{% translate "Street" %}</label><input type="text" id="a1" name="address1" value="{{ h.address1 }}"></div><div class="field"><label for="a2">{% translate "Address line 2" %}</label><input type="text" id="a2" name="address2" value="{{ h.address2 }}"></div>
+      <div class="field"><label for="ci">{% translate "City" %}</label><input type="text" id="ci" name="city" value="{{ h.city }}"></div><div class="field"><label for="st">{% translate "State" %}</label><input type="text" id="st" name="state" value="{{ h.state }}"></div><div class="field"><label for="zi">{% translate "ZIP" %}</label><input type="text" id="zi" name="zip" value="{{ h.zip }}"></div></div>
+    <button class="btn">{% translate "Send new address" %}</button></form>
+  <div class="b dn-section">
+    <form method="post" class="card pad">{% csrf_token %}<input type="hidden" name="action" value="contact"><h2>{% translate "Email and second phone" %}</h2>
+      <div class="field"><label for="em">Email</label><input type="email" id="em" name="email" value="{{ me.email }}"></div>
+      <div class="field"><label for="ph2">{% translate "Second phone" %}</label><input type="tel" id="ph2" name="phone2" value="{{ me.phone2_display }}"></div>
+      <button class="btn">{% translate "Send" %}</button></form>
+    <div class="card pad"><h2>{% translate "Text messages from the džemat" %}</h2>
+      {% if contact and contact.can_receive %}<p>✓ {% translate "You get texts at" %} {{ me.phone_display }}.</p>{% for m in lists %}<span class="chip" style="margin:0 6px 6px 0">{{ m.contact_list.name }}</span>{% endfor %}
+        <form method="post">{% csrf_token %}<button class="btn" name="action" value="sms_off">{% translate "Stop texts" %}</button></form>
+      {% else %}<p>{% translate "You don't get texts from the džemat now." %}</p><form method="post">{% csrf_token %}<button class="btn pri" name="action" value="sms_on">{% translate "Yes, send me texts" %}</button></form>
+        <p class="small muted">{% translate "News, prayer times and dženaza announcements. Reply STOP to any text to stop." %}</p>{% endif %}</div>
+  </div>
+</div>
+{% endblock %}

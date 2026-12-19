@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Portal updates" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Updates from the donor portal" %}</h1><p>{% translate "Nothing changes in the records until you approve it." %}</p></div></div>
+<div class="chips"><a class="chip {% if status == 'pending' %}on{% endif %}" href="?status=pending">{% translate "Waiting" %} {{ counts.pending|default:0 }}</a><a class="chip {% if status == 'approved' %}on{% endif %}" href="?status=approved">{% translate "Approved" %}</a><a class="chip {% if status == 'declined' %}on{% endif %}" href="?status=declined">{% translate "Declined" %}</a></div>
+{% for r in rows %}<div class="card pad" {% if r.urgent %}style="border-left:4px solid #B3261E"{% endif %}>
+  <div class="dn-flex"><div class="grow"><b>{{ r.get_kind_display }}{% if r.data.kind %}: {{ r.data.kind }}{% endif %}</b>{% if r.urgent %} <span class="pill bad">{% translate "urgent" %}</span>{% endif %}
+    <div class="small muted">{{ r.created_at|date:"m/d/Y H:i" }} · <a href="{% url 'ppl_person' r.person.pk %}">{{ r.person.display_name }}</a> {{ r.person.phone_display }}{% if r.household %} · <a href="{% url 'ppl_household' r.household.pk %}">{{ r.household.name }}</a>{% endif %}</div></div>
+    {% if r.status != 'pending' %}<span class="pill {% if r.status == 'approved' %}good{% else %}muted{% endif %}">{{ r.get_status_display }} · {{ r.reviewed_by.get_username }} {{ r.reviewed_at|date:"m/d" }}</span>{% endif %}</div>
+  <dl class="dn-kv" style="margin-top:10px">{% for k, v in r.data.items %}{% if k != 'kind' and k != 'person_id' and v %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endif %}{% endfor %}{% if r.message %}<dt>{% translate "Message" %}</dt><dd>{{ r.message|linebreaksbr }}</dd>{% endif %}</dl>
+  {% if r.status == 'pending' %}<form method="post" action="{% url 'ppl_review_action' r.pk %}" class="dn-flex" style="margin-top:10px">{% csrf_token %}<input type="text" name="review_note" placeholder="{% translate 'Note (optional)' %}" class="grow">
+    <button class="btn pri" name="action" value="approve">{% translate "Approve and save" %}</button><button class="btn" name="action" value="decline">{% translate "Decline" %}</button></form>
+    {% if r.kind == 'event' %}<p class="small muted" style="margin:6px 0 0">{% translate "Approving records the life event with the details above. You can fix details on the person's page afterwards." %}</p>{% endif %}{% endif %}
+</div>{% empty %}<div class="card dn-empty">{% translate "Nothing here." %}</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}{% load i18n poruke_tags %}
+{% block title %}{% translate "Tax statements" %} {{ year }}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Tax statements" %} {{ year }}</h1>
+  <p>{% blocktranslate trimmed with n=rows|length t=total|money %}{{ n }} households gave {{ t }}{% endblocktranslate %}</p></div>
+  <form method="get" class="dn-flex"><label for="year" class="lbl">{% translate "Tax year" %}</label><select id="year" name="year" onchange="this.form.submit()">{% for y in years %}<option {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}</form></div>
+<form method="get" class="dn-filters"><input type="hidden" name="year" value="{{ year }}">
+  <div class="field" style="flex:1 1 320px"><label for="q">{% translate "Find a person" %}</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="{% translate 'Name, phone, email, H-0123 or #member no.' %}"></div>
+  <button class="btn" type="submit">{% translate "Search" %}</button>{% if q %}<a class="btn" href="?year={{ year }}">{% translate "Clear" %}</a>{% endif %}</form>
+{% if year_open %}<div class="dn-hint warn">{% blocktranslate %}{{ year }} isn't over yet. Statements for {{ year }} are final after December 31; until then they show donations so far.{% endblocktranslate %}</div>{% endif %}
+<div class="card pad dn-mailall" id="mailall">
+  <div class="dn-flex"><div class="grow"><h2 style="margin:0">{% translate "Email statements to everyone" %}</h2>
+    <p class="small muted" style="margin:2px 0 0">{% blocktranslate trimmed count n=preview.with_email %}{{ n }} household that gave in {{ year }} has an email address.{% plural %}{{ n }} households that gave in {{ year }} have an email address.{% endblocktranslate %}
+      {% if preview.already %}{% blocktranslate trimmed with n=preview.already %}{{ n }} already got theirs by email.{% endblocktranslate %}{% endif %}</p></div>
+  {% if batch and batch.running %}
+    <form method="post" action="{% url 'don_tax_batch' batch.pk %}" onsubmit="return confirm('{% translate "Stop sending? Statements already sent stay sent." %}')">{% csrf_token %}<button class="btn">{% translate "Stop" %}</button></form>
+  {% elif not email_ready %}
+    <button class="btn" disabled>{% translate "Email all" %}</button>
+  {% else %}
+    <form method="post" action="{% url 'don_tax_email_all' %}" id="allform" class="dn-flex">{% csrf_token %}<input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="signer" value="">
+      {% if preview.already %}<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="resend" value="1"> {% translate "Also send again to those who already got one" %}</label>{% endif %}
+      <button class="btn pri" {% if not preview.new and not preview.already %}disabled{% endif %} data-new="{{ preview.new }}" data-all="{{ preview.with_email }}">{% translate "Email all" %}</button></form>
+  {% endif %}</div>
+  {% if not email_ready %}<p class="small muted" style="margin:8px 0 0">{% translate "Email isn't set up for the site yet (EMAIL_HOST and the other email settings on Render)." %}</p>
+  {% else %}<form method="post" action="{% url 'don_email_test' %}" class="dn-flex small" style="margin-top:8px">{% csrf_token %}<input type="hidden" name="year" value="{{ year }}">
+    <span class="muted grow">{% translate "Sends from" %} {{ email_from }} · {{ email_server }}</span>
+    <label for="testto" class="sr-only">{% translate "Test address" %}</label><input type="email" id="testto" name="to" value="{{ user.email }}" placeholder="{% translate 'your@email' %}" style="min-height:34px;max-width:230px">
+    <button class="btn sm">{% translate "Send test email" %}</button>
+    <a class="btn sm" href="{% url 'don_email_check' %}?run=1&amp;year={{ year }}">{% translate "Check email connection" %}</a></form>{% endif %}
+  {% if batch %}
+    <div class="dn-progress" style="margin-top:12px"><div style="width:{{ bc.pct }}%"></div></div>
+    <p class="small" style="margin:6px 0 0" id="bstat" data-url="{% if batch.running %}{% url 'don_tax_batch' batch.pk %}{% endif %}">
+      {% if batch.running %}<b>{% translate "Sending in the background" %}</b> · {% elif batch.status == "stopped" %}<b>{% translate "Stopped" %}</b>{% if batch.note and batch.note != "stopped" %} – {{ batch.note }}{% endif %} · {% else %}<b>{% translate "Finished" %}</b> {{ batch.finished_at|date:"m/d H:i" }} · {% endif %}
+      <span data-k="sent">{{ bc.sent }}</span> {% translate "sent" %} · <span data-k="left">{{ bc.left }}</span> {% translate "waiting" %} · <span data-k="failed">{{ bc.failed }}</span> {% translate "failed" %} · <span data-k="skipped">{{ bc.skipped }}</span> {% translate "skipped" %}
+      {% if batch.running %} · ~<span data-k="minutes_left">{{ bc.minutes_left }}</span> min{% endif %}</p>
+    {% if problems %}<details style="margin-top:8px"><summary class="small">{% translate "Not sent" %} ({{ problems|length }})</summary>
+      <table class="tbl" style="margin-top:6px"><tbody>{% for e in problems %}<tr><td><a href="{% url 'don_tax_print' e.household_id %}?year={{ year }}" target="_blank">{{ e.household.name }}</a></td><td class="small">{{ e.to }}</td><td class="small muted">{% if e.error == "no_email" %}{% translate "no email address" %}{% elif e.error == "no_donations" or e.error == "no_gifts" %}{% translate "no donations" %}{% else %}{{ e.error }}{% endif %}</td></tr>{% endfor %}</tbody></table></details>{% endif %}
+  {% endif %}
+</div>
+<form method="get" action="{% url 'don_tax_print_all' %}" target="_blank" id="sform">
+  <input type="hidden" name="year" value="{{ year }}">
+  <div class="card pad dn-flex">
+    <div class="field" style="margin:0"><label for="signer">{% translate "Signed by" %}</label><select id="signer" name="signer">{% for s in signers %}<option value="{{ s.pk }}" {% if s == default_signer %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <span class="grow"></span>
+    <button class="btn" type="submit" name="only" value="mail">{% translate "Print all that go by mail" %}</button>
+    <button class="btn pri" type="submit">{% translate "Print selected" %}</button>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th><input type="checkbox" id="all" aria-label="{% translate 'Select all' %}"></th><th>{% translate "Household" %}</th><th>{% translate "Delivery" %}</th><th class="num">{% translate "Donations" %}</th><th class="num">{% translate "Total" %}</th><th>{% translate "Sent" %}</th><th></th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td><input type="checkbox" name="h" value="{{ r.h.pk }}" class="pick" aria-label="{{ r.h.name }}"></td>
+      <td><b>{{ r.h.name }}</b> <span class="muted small">{{ r.h.code }}</span>{% if r.names %}<div class="small">{{ r.names|join:", " }}</div>{% endif %}{% if r.h.address_lines %}<div class="small muted">{{ r.h.address_lines|join:", " }}</div>{% endif %}</td>
+      <td class="small">{{ r.h.get_delivery_display }}{% if r.emails %}<div class="muted">{{ r.emails|join:", " }}</div>{% endif %}</td>
+      <td class="num">{{ r.n }}</td><td class="num">{{ r.total|money }}</td>
+      <td class="small">{% if r.sent %}<span class="pill good">{{ r.sent.get_how_display|default:r.sent.how }} {{ r.sent.at|date:"m/d" }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td class="nowrap"><a class="btn sm" href="{% url 'don_tax_print' r.h.pk %}?year={{ year }}" target="_blank">{% translate "Print" %}</a>
+        <a class="btn sm" href="{% url 'don_tax_print' r.h.pk %}?year={{ year }}&amp;format=pdf" target="_blank">PDF</a>
+        {% if r.emails %}{% if email_ready %}<button class="btn sm" type="submit" form="emailform" formaction="{% url 'don_tax_email' r.h.pk %}" data-to="{{ r.emails|join:', ' }}">{% translate "Email PDF" %}</button>{% else %}<a class="btn sm js-mailapp" href="{% url 'don_tax_email' r.h.pk %}?year={{ year }}" data-pdf="{% url 'don_tax_print' r.h.pk %}?year={{ year }}&amp;format=pdf&amp;dl=1" title="{{ r.emails|join:', ' }}">Email</a>{% endif %}{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="7" class="dn-empty">{% if q %}{% translate "Nobody found who gave in this year." %}{% else %}{% translate "No donations from households in this year." %}{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+</form>
+{% if email_ready %}<form method="post" id="emailform" hidden>{% csrf_token %}<input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="signer" value=""></form>
+{% else %}<p class="small muted" style="margin-top:12px">{% translate "Email downloads the statement as a PDF and opens your email program (Mail on a Mac) with the address, subject and letter filled in. Drag the PDF from Downloads into the email and press Send." %}</p>{% endif %}
+<form method="post" action="{% url 'don_tax_mark' %}" id="markform" class="dn-flex" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="year" value="{{ year }}"><input type="hidden" name="how" value="print">
+  <span class="small muted grow">{% translate "After printing, tick the households and mark them as sent, so you know who still needs one." %}</span><button class="btn" type="submit">{% translate "Mark selected as sent" %}</button></form>
+{% endblock %}
+{% block scripts %}<script>
+document.getElementById("all").addEventListener("change", e => document.querySelectorAll(".pick").forEach(c => c.checked = e.target.checked));
+const af = document.getElementById("allform");
+if (af) af.addEventListener("submit", e => {
+  const resend = af.querySelector("[name=resend]")?.checked, b = af.querySelector("button");
+  const n = resend ? b.dataset.all : b.dataset.new;
+  if (!confirm("{% translate 'Email the tax statement (PDF) to' %} " + n + " {% translate 'households? It runs in the background; you can leave this page.' %}{% if year_open %}\n\n{% translate 'The year is not over yet, so the statements only show donations so far.' %}{% endif %}")) { e.preventDefault(); return; }
+  af.querySelector("[name=signer]").value = document.getElementById("signer").value; });
+const bs = document.getElementById("bstat");
+if (bs && bs.dataset.url) setInterval(async () => {
+  try { const r = await (await fetch(bs.dataset.url)).json();
+    if (!r.running) { location.reload(); return; }
+    bs.querySelectorAll("[data-k]").forEach(s => s.textContent = r[s.dataset.k]);
+    document.querySelector(".dn-progress > div").style.width = r.pct + "%"; } catch (err) {}
+}, 5000);
+document.querySelectorAll(".js-mailapp").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault();
+  const s = document.getElementById("signer"), sig = s && s.value ? "&signer=" + s.value : "";
+  const dl = document.createElement("a"); dl.href = a.dataset.pdf + sig; dl.download = ""; document.body.appendChild(dl); dl.click(); dl.remove();
+  setTimeout(() => { window.location.href = a.href + sig; }, 800);
+}));
+const ef = document.getElementById("emailform");
+if (ef) ef.addEventListener("submit", e => { const b = e.submitter;
+  if (b && !confirm("{% translate 'Email the statement (PDF) to' %} " + b.dataset.to + "?")) { e.preventDefault(); return; }
+  ef.querySelector("[name=signer]").value = document.getElementById("signer").value;
+  if (b) setTimeout(() => b.disabled = true, 0); });
+document.getElementById("markform").addEventListener("submit", e => { const f = e.target; f.querySelectorAll("input.cp").forEach(i => i.remove());
+  document.querySelectorAll(".pick:checked").forEach(c => { const i = document.createElement("input"); i.type = "hidden"; i.name = "h"; i.value = c.value; i.className = "cp"; f.appendChild(i); }); });
+</script>{% endblock %}

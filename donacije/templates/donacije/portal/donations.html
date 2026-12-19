@@ -1,0 +1,12 @@
+{% extends "donacije/portal/base.html" %}{% load i18n poruke_tags %}
+{% block content %}
+<div class="dn-flex"><h1 class="grow">{% translate "Donations" %} {{ year }}</h1>
+  <form method="get"><label for="year" class="sr-only">{% translate "Year" %}</label><select id="year" name="year" onchange="this.form.submit()">{% for y in years %}<option {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></form>
+  {% if can_statement %}<a class="btn pri" href="{% url 'portal_statement' year %}" target="_blank">{% translate "Tax statement" %} {{ year }}</a> <a class="btn" href="{% url 'portal_statement' year %}?format=pdf">PDF</a>{% endif %}</div>
+{% if not can_statement %}<p class="muted">{% blocktranslate %}The {{ year }} tax statement is ready after December 31.{% endblocktranslate %}</p>{% endif %}
+<div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>{% translate "Date" %}</th><th>#</th><th>{% translate "Fund" %}</th><th>{% translate "Payment" %}</th><th class="num">{% translate "Amount" %}</th><th></th></tr></thead>
+  <tbody>{% for d in donations %}<tr><td>{{ d.date|date:"m/d/Y" }}</td><td>{{ d.receipt_no }}</td><td class="small">{% for ln in d.lines.all %}{{ ln.fund.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="small">{{ d.method }}</td><td class="num">{{ d.total|money }}</td><td class="nowrap"><a href="{% url 'portal_receipt' d.key %}" target="_blank">{% translate "Receipt" %}</a> · <a href="{% url 'portal_receipt' d.key %}?format=pdf">PDF</a></td></tr>
+  {% empty %}<tr><td colspan="6" class="dn-empty">{% translate "No donations in this year." %}</td></tr>{% endfor %}</tbody>
+  {% if donations %}<tfoot><tr><td colspan="4"><b>{% translate "Total" %}</b></td><td class="num"><b>{{ total|money }}</b></td><td></td></tr></tfoot>{% endif %}</table></div></div>
+<p class="small muted">{% translate "Something missing or wrong? Call the office or tell us on the Family page." %}</p>
+{% endblock %}

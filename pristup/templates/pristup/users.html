@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Users and access" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><h1>{% translate "Users and access" %}</h1><p>{% translate "Each user sees only the modules and parts you tick. The administrator sees everything." %}</p></div>
+  <a class="btn pri" href="{% url 'pristup_user_new' %}">{% translate "New user" %}</a></div>
+<div class="card tbl-wrap"><table class="tbl">
+  <thead><tr><th>{% translate "User" %}</th><th>{% translate "Access" %}</th><th>{% translate "Last sign-in" %}</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}
+    <tr><td><a class="namelink" href="{% url 'pristup_user_edit' r.u.pk %}">{{ r.u.username }}</a>{% if not r.u.is_active %} <span class="pill off">{% translate "Can't sign in" %}</span>{% endif %}<div class="small muted">{{ r.u.get_full_name }}</div></td>
+      <td>{% for l in r.labels %}<span class="pill {% if forloop.first and r.u.is_superuser %}good{% else %}neutral{% endif %}" style="margin:2px">{{ l }}</span>{% empty %}<span class="muted small">{% translate "No access yet" %}</span>{% endfor %}</td>
+      <td class="small muted">{{ r.u.last_login|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</td>
+      <td class="num"><a href="{% url 'pristup_user_edit' r.u.pk %}">{% translate "Edit" %}</a></td></tr>
+  {% endfor %}</tbody></table></div>
+{% endblock %}

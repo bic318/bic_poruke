@@ -1,0 +1,4 @@
+{% load i18n %}<div class="top">
+  <div class="org">{% if org.logo %}<img src="{{ org.logo }}" alt="">{% endif %}<div><b>{{ org.name }}</b>{% for l in org.address %}{{ l }}<br>{% endfor %}{{ org.phone }}{% if org.phone2 %} · {{ org.phone2 }}{% endif %}<br>{{ org.email }} · {{ org.web }}</div></div>
+  <div class="title"><h1>{{ doc_title }}</h1><div class="sub">{{ doc_sub }}</div>{% if org.ein %}<div class="sub">EIN {{ org.ein }}</div>{% endif %}</div>
+</div>

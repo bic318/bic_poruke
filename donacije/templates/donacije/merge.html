@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n poruke_tags humanize %}
+{% block title %}{% translate "Merge households" %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small"><a href="{% url 'ppl' %}">← {% translate "Households" %}</a></div><h1>{% translate "Merge households" %}</h1>
+  <p>{% translate "Donations, people and history move to the household you choose. The old households stay as closed “merged” records, so future QuickBooks imports under their names also go to the new household." %}</p></div></div>
+<form method="post" class="dn-section">{% csrf_token %}
+  {% for i in ids %}<input type="hidden" name="h" value="{{ i }}">{% endfor %}
+  <div class="card pad"><h2>{% translate "Move into" %}</h2>
+    <div class="dn-flex"><input type="search" name="target" value="{{ q }}" class="grow" placeholder="{% translate 'H-1067, name or phone' %}" aria-label="{% translate 'Move into' %}"><button class="btn" name="go" value="find">{% translate "Find" %}</button></div>
+    {% if target %}<div class="dn-chosen" style="margin-top:12px"><div class="grow"><b>{{ target.name }}</b> <span class="muted small">{{ target.code }}</span><div class="small muted">{{ target.address_lines|join:", " }}</div><div class="small">{% blocktranslate with n=target_n|intcomma %}{{ n }} donations now{% endblocktranslate %}</div></div></div>
+    {% elif q %}<p class="dn-down small">{% translate "No household found. Use its H-code, e.g. H-1067." %}</p>{% endif %}</div>
+  <div class="card"><div class="pad"><h2 style="margin:0">{% blocktranslate count n=rows|length %}{{ n }} household to merge{% plural %}{{ n }} households to merge{% endblocktranslate %}</h2></div><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>{% translate "Household" %}</th><th class="num">{% translate "Donations" %}</th><th class="num">{% translate "Total" %}</th><th class="num">{% translate "People" %}</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td><a href="{% url 'ppl_household' r.h.pk %}">{{ r.h.name }}</a> <span class="muted small">{{ r.h.code }}</span></td><td class="num">{{ r.n|intcomma }}</td><td class="num">{{ r.t|money }}</td><td class="num">{{ r.people }}</td></tr>
+    {% for x in r.members %}<tr class="dn-mperson"><td colspan="4"><div class="dn-flex small"><span class="grow">↳ <a href="{% url 'ppl_person' x.m.person.pk %}">{{ x.m.person.display_name }}</a> <span class="muted">({{ x.m.get_role_display }})</span></span>
+      {% if x.twin %}<span class="muted">{% translate "Already there – the two records are combined" %}</span>
+      {% else %}<label for="role_{{ x.m.person_id }}">{% translate "Role in the new household" %}</label>
+      <select id="role_{{ x.m.person_id }}" name="role_{{ x.m.person_id }}" style="min-height:34px">{% for k, l in roles %}<option value="{{ k }}" {% if k == x.role %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endif %}</div></td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="4" class="dn-empty">{% translate "Nothing selected. Tick households on the Households page first." %}</td></tr>{% endfor %}</tbody>
+    {% if rows %}<tfoot><tr><td><b>{% translate "Total" %}</b></td><td class="num"><b>{{ n|intcomma }}</b></td><td class="num"><b>{{ t|money }}</b></td><td></td></tr></tfoot>{% endif %}</table></div></div>
+  {% if target and rows %}<div class="actions"><button class="btn pri" name="go" value="merge" onclick="return confirm('{% translate "Merge now?" %}')">{% blocktranslate with n=n|intcomma name=target.name %}Move {{ n }} donations into {{ name }}{% endblocktranslate %}</button></div>{% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "donacije/portal/base.html" %}{% load i18n poruke_tags %}
+{% block content %}
+<h1>{% blocktranslate with n=me.first_name %}Esselamu alejkum, {{ n }}{% endblocktranslate %}</h1>
+<div class="grid-stats">
+  <div class="stat"><div class="k">{% blocktranslate %}Given in {{ year }}{% endblocktranslate %}</div><div class="v dn-num">{{ ytd.t|default:0|money }}</div><div class="dn-sub">{% blocktranslate count n=ytd.n %}{{ n }} donation{% plural %}{{ n }} donations{% endblocktranslate %}</div></div>
+  <div class="stat"><div class="k">{% blocktranslate with y=year|add:"-1" %}Given in {{ y }}{% endblocktranslate %}</div><div class="v dn-num">{{ last_year|money }}</div><div class="dn-sub"><a href="{% url 'portal_statement' year|add:'-1' %}" target="_blank">{% translate "Tax statement" %}</a></div></div>
+  <div class="stat"><div class="k">{% blocktranslate %}Membership {{ year }}{% endblocktranslate %}</div>
+    {% if member_now %}<div class="v" style="color:var(--green-ink)">✓ {% translate "Paid" %}</div><div class="dn-sub">{{ member_now.amount|money }} · {{ member_now.date|date:"m/d/Y" }}</div>
+    {% else %}<div class="v" style="font-size:20px">{% translate "Not paid yet" %}</div><div class="dn-sub">{% if rate %}{{ category }}: {{ rate|money }}{% endif %}</div>{% endif %}</div>
+</div>
+<div class="two"><div class="a card"><div class="pad dn-flex"><h2 class="grow" style="margin:0">{% translate "Latest donations" %}</h2><a href="{% url 'portal_donations' %}">{% translate "All" %} →</a></div>
+  <div class="tbl-wrap"><table class="tbl"><tbody>{% for d in recent %}<tr><td>{{ d.date|date:"m/d/Y" }}</td><td class="small">{% for ln in d.lines.all %}{{ ln.fund.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="num">{{ d.total|money }}</td><td><a href="{% url 'portal_receipt' d.key %}" target="_blank">{% translate "Receipt" %}</a></td></tr>
+  {% empty %}<tr><td class="dn-empty">{% translate "No donations recorded yet." %}</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="b card pad"><h2>{% translate "Your household" %}</h2>{% for x in people %}<div class="row"><span>{{ x.display_name }}</span><span class="small muted">{% if x.age is not None and x.age < 18 %}{{ x.age }}{% endif %}</span></div>{% endfor %}
+    <p class="small muted">{{ h.address_lines|join:", " }}</p><a class="btn" href="{% url 'portal_family' %}">{% translate "Tell us about family news" %}</a></div></div>
+{% endblock %}

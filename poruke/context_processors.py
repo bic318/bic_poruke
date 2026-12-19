@@ -14,5 +14,10 @@ def app(request):
     if user is not None and user.is_authenticated:
         from .models import Inbound
 
+        from django.utils.functional import SimpleLazyObject
+
+        from .permissions import can_send
+
         ctx["unread_replies"] = Inbound.objects.filter(read_at__isnull=True).count()
+        ctx["CAN_SEND"] = SimpleLazyObject(lambda: can_send(user))     # only "New message" links people can use
     return ctx

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% if e %}{{ e.title }}{% else %}{% translate "New event" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="head"><div class="grow"><div class="small"><a href="{% if e %}{% url 'cal_event' e.pk %}{% else %}{% url 'cal' %}{% endif %}">← {% if e %}{{ e.title }}{% else %}{% translate "Calendar" %}{% endif %}</a></div>
+  <h1>{% if e %}{% translate "Edit event" %}{% else %}{% translate "New event" %}{% endif %}</h1></div></div>
+<form method="post" class="card pad form">{% csrf_token %}
+  {% for f in form %}{% if f.name != "is_cancelled" or e %}<div class="field{% if f.errors %} err{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.help_text %}<div class="small muted">{{ f.help_text }}</div>{% endif %}{% for x in f.errors %}<div class="error">{{ x }}</div>{% endfor %}</div>{% endif %}{% endfor %}
+  <div class="actions"><button class="btn pri">{% translate "Save" %}</button></div>
+</form>
+{% endblock %}

@@ -8,3 +8,7 @@ dj-database-url>=2.1
 psycopg[binary]>=3.1
 gunicorn>=22.0
 python-dotenv>=1.0
+reportlab>=4.2,<6
+pyzipper>=0.3.6,<1      # password-protected (AES) ZIP for backups
+segno>=1.6,<2           # QR code for two-step sign-in setup
+requests>=2.31

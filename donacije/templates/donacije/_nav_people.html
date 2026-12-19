@@ -1,0 +1,4 @@
+{% load i18n %}<div class="nav-sec">{% translate "People" %}</div>
+{% if ACCESS.ppl_view or ACCESS.ppl_private %}<a class="nav {% if nav == 'ppl' %}on{% endif %}" href="{% url 'ppl' %}">{% translate "Households" %}</a>{% endif %}
+{% if ACCESS.ppl_review %}<a class="nav {% if nav == 'ppl_review' %}on{% endif %}" href="{% url 'ppl_review' %}">{% translate "Portal updates" %}{% if portal_pending %} <span class="badge">{{ portal_pending }}</span>{% endif %}</a>{% endif %}
+{% if ACCESS.ppl_private %}<a class="nav {% if nav == 'ppl_settings' %}on{% endif %}" href="{% url 'ppl_settings' %}">{% translate "People settings" %}</a>{% endif %}
